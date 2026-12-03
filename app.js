@@ -466,6 +466,6 @@
   route();
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('sw.js').catch(function () {});
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function () {});
   }
 })();
