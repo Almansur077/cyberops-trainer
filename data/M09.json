@@ -1,0 +1,159 @@
+{
+  "id": "M09",
+  "att": 1,
+  "title_en": "System and Endpoint Protection",
+  "title_ru": "Защита систем и конечных устройств",
+  "summary_ru": "Модуль о том, как защищать отдельные хосты (endpoints): харденинг ОС, патчи, антивирусы, HIDS/HIPS/EDR/DLP, шифрование диска, безопасная загрузка, физическая защита и анализ малвари в песочнице. На экзамене часто спрашивают, какое решение подходит под сценарий и чем отличаются методы обнаружения.",
+  "theory": [
+    {
+      "h_ru": "Безопасность ОС и базовая линия (baseline)",
+      "h_en": "Operating System Security",
+      "ru": "Харденинг ОС — это «закрутить гайки» на системе. Хороший администратор:\n- настраивает ОС против внешних угроз;\n- **удаляет ненужные программы и службы** (меньше дверей — меньше взломов);\n- вовремя ставит патчи и обновления.\nОрганизация должна иметь систематический подход к обновлениям: следить за security-новостями, оценивать применимость обновлений, планировать и ставить их по документированному плану. Ещё один важный приём — **baseline**: эталонное «нормальное» состояние системы, с которым сравнивают текущую работу, чтобы заметить отклонения и уязвимости.",
+      "en": "Hardening an OS means configuring it against outside threats, removing unnecessary programs and services, and applying security patches promptly. A baseline is a reference of expected system behavior used to spot deviations and potential vulnerabilities.",
+      "terms": [["Hardening", "укрепление системы, уменьшение уязвимостей"], ["Baseline", "эталон нормального состояния системы"], ["Unnecessary services", "лишние службы, которые нужно отключить"]]
+    },
+    {
+      "h_ru": "Что важно помнить: rogue AV, fileless, скрипты",
+      "h_en": "Points to Remember",
+      "ru": "- **Rogue antivirus** — фальшивое окно «у вас вирус!», похожее на предупреждение Windows. Клик по нему как раз и ставит малварь.\n- **Fileless malware** — не оставляет файлов на диске, использует легитимные программы (например, **PowerShell**), поэтому её трудно обнаружить и удалить.\n- **Скрипты тоже бывают вредоносными**: Python, Bash, VBA (макросы Office).\n- **Неодобренный софт** (unapproved / non-compliant) нужно сразу удалять — он может мешать сервисам организации.",
+      "en": "Rogue antivirus pop-ups imitate real OS warnings and install malware when clicked. Fileless malware abuses legitimate tools such as PowerShell and is hard to detect. Scripts (Python, Bash, VBA macros) can be malicious. Unapproved software should be removed immediately.",
+      "terms": [["Rogue antivirus", "поддельный антивирус-всплывашка"], ["Fileless malware", "бесфайловая малварь, живёт в памяти и легитимных утилитах"], ["VBA macro", "макрос в документах Office"]]
+    },
+    {
+      "h_ru": "Управление патчами (Patch Management)",
+      "h_en": "Patch Management",
+      "ru": "**Patch** — обновление кода, закрывающее дыру, через которую мог бы пройти вирус, червь или другая малварь. Хорошая практика — **сначала протестировать патч**, потом раскатывать по организации.\n**Автоматизированный сервис патчей** (локальный сервер обновлений) даёт админу контроль:\n- одобрять или отклонять обновления;\n- принудительно обновить системы к определённой дате;\n- получать отчёты, каких обновлений не хватает каждой машине;\n- компьютерам не нужно ходить к вендору — они берут проверенный патч с локального сервера;\n- пользователи не могут отключить или обойти обновления.\nНе забывай про сторонние приложения: Adobe Acrobat, Java, Chrome.",
+      "en": "Patches are code updates that stop new malware from exploiting known flaws. Patches should be tested before deployment. An automated, centrally managed patch service lets administrators approve or decline updates, force installation by a date, get per-system reports, and prevents users from disabling updates. Third-party applications must also be patched.",
+      "terms": [["Patch", "заплатка, обновление безопасности"], ["Automated patch service", "централизованный сервер обновлений"], ["Third-party applications", "сторонние программы (Java, Adobe, Chrome)"]]
+    },
+    {
+      "h_ru": "Решения для защиты хоста",
+      "h_en": "Endpoint Security – host-based solutions",
+      "ru": "- **Host-based firewall** — фильтрует входящий/исходящий трафик самого устройства.\n- **HIDS** — ПО на хосте, мониторит подозрительную активность и обнаруживает вредоносные запросы (системные вызовы, доступ к файлам).\n- **HIPS** — мониторит устройство на известные атаки и аномалии (отклонения в полосе, протоколах, портах) и может их блокировать.\n- **EDR** — непрерывно мониторит, собирает и анализирует данные с endpoint и **реагирует** на угрозы.\n- **DLP** — централизованно следит, чтобы чувствительные данные не утекли и не попали к посторонним.\n- **NGFW** — сетевое устройство: традиционный firewall + дополнительные функции фильтрации.",
+      "en": "A host-based firewall restricts traffic to and from one device. HIDS monitors a host for suspicious activity; HIPS watches for known attacks and anomalies and can block them. EDR continuously monitors, collects and analyzes endpoint data and responds to threats. DLP prevents sensitive data from being lost or accessed by unauthorized users. An NGFW combines a traditional firewall with additional filtering functions.",
+      "terms": [["HIDS", "система обнаружения вторжений на хосте"], ["HIPS", "система предотвращения вторжений на хосте"], ["EDR", "обнаружение и реагирование на endpoint"], ["DLP", "предотвращение утечки данных"]]
+    },
+    {
+      "h_ru": "Шифрование хоста и целостность загрузки",
+      "h_en": "Host Encryption and Boot Integrity",
+      "ru": "- **EFS** (Windows Encrypting File System) — шифрует файлы, папки или весь диск.\n- **FDE** (Full Disk Encryption) — шифрует всё содержимое диска, включая временные файлы. В Windows это **BitLocker**, ему нужен **TPM** — чип на материнской плате, хранящий ключи шифрования, сертификаты и пароли (включается в BIOS).\n- **BitLocker To Go** — шифрует **съёмные** диски, TPM не нужен, расшифровка по паролю.\n**Boot integrity** — уверенность, что система не изменена во время загрузки. Firmware хранится в чипе на плате; **BIOS** запускается первым; **UEFI** — новая версия BIOS со стандартным интерфейсом между ОС, прошивкой и устройствами. **Secure Boot** гарантирует загрузку только доверенного ПО, **Measured Boot** даёт ещё более сильную проверку.",
+      "en": "EFS encrypts files, folders or a whole drive. Full disk encryption protects the entire drive; Windows uses BitLocker, which requires a TPM chip that stores keys, certificates and passwords. BitLocker To Go encrypts removable drives without a TPM. Boot integrity ensures the system was not altered while loading: UEFI replaces BIOS, Secure Boot allows only trusted software to boot, and Measured Boot provides stronger validation.",
+      "terms": [["TPM", "аппаратный модуль для хранения ключей"], ["BitLocker To Go", "шифрование флешек/съёмных дисков"], ["UEFI", "современная замена BIOS"], ["Secure Boot", "загрузка только доверенного ПО"]]
+    },
+    {
+      "h_ru": "Функции безопасности Apple и физическая защита",
+      "h_en": "Apple System Security Features; Physical Protection of Devices",
+      "ru": "Apple (macOS):\n- **Security-focused hardware** — особый CPU, загрузка, AES-движок;\n- **Encrypted storage** — Data Protection и **FileVault**;\n- **Secure boot** — Boot ROM пускает только подлинную ОС Apple;\n- **Secure biometric data** — биометрия обрабатывается отдельно от ОС;\n- **Find My Mac** — найти, заблокировать, стереть удалённо;\n- **XProtect** — сигнатурный антивирус, блокирует запуск малвари;\n- **MRT** (Malware Removal Tool) — удаляет уже существующие заражения;\n- **Gatekeeper** — ставит только подписанный софт от нотариально заверенного Apple разработчика.\nФизическая защита: тросовые замки (cable locks), запертые телеком-комнаты, **клетки Фарадея** (блокируют электромагнитные поля), замки: обычный ключевой (легко взломать), **deadbolt**, **cipher lock** (кнопки в последовательности), **RFID** — метки на радиоволнах для учёта и отслеживания предметов.",
+      "en": "Apple protections include XProtect (signature-based antimalware that blocks execution), MRT (removes existing infections), Gatekeeper (only notarized, signed software), FileVault encryption, secure boot and Find My Mac. Physical protection uses cable locks, locked telecom rooms, Faraday cages, deadbolt and cipher locks, and RFID tags to track assets.",
+      "terms": [["Gatekeeper", "разрешает только подписанные приложения"], ["XProtect", "встроенный сигнатурный антивирус macOS"], ["Faraday cage", "клетка, блокирующая электромагнитное поле"], ["Cipher lock", "кодовый кнопочный замок"]]
+    },
+    {
+      "h_ru": "Антивирусная защита: хостовая и сетевая",
+      "h_en": "Antimalware Protection",
+      "ru": "**Endpoint** — хост в сети, который может обращаться к другим или к которому обращаются (ПК, серверы, принтеры, IP-телефоны). Многие атаки идут **изнутри**, поэтому LAN защищают почти так же, как периметр. Внутри LAN защищают endpoints и сетевую инфраструктуру (коммутаторы: MAC flooding, DHCP-, STP-, VLAN-атаки).\nТри подхода антивирусов:\n- **Signature-based** — узнаёт характерные признаки известной малвари;\n- **Heuristics-based** — узнаёт общие черты, свойственные разным типам малвари;\n- **Behavior-based** — анализирует подозрительное поведение.\nСигнатуры бессильны против **zero-day** и **полиморфной** малвари. Host-based security suite = антивирус + антифишинг + safe browsing + HIPS + firewall (обзоры — **AV-TEST**).\nСетевые средства: **AMP** (защита endpoint от вирусов), **ESA** (фильтрует спам и вредоносные письма до endpoint), **WSA** (фильтрует сайты, блок-листы), **NAC** (пускает в сеть только авторизованные и соответствующие политике системы).",
+      "en": "Antimalware uses signature-based, heuristics-based and behavior-based detection. Signatures do not stop zero-day or polymorphic malware. Host-based security suites combine antivirus, anti-phishing, safe browsing, HIPS and a firewall. Network-level protections include AMP, Email Security Appliance (ESA) for spam and malicious email, Web Security Appliance (WSA) for web filtering, and Network Admission Control (NAC) to admit only compliant systems.",
+      "terms": [["Heuristics-based", "по общим признакам разных семейств малвари"], ["Behavior-based", "по подозрительному поведению"], ["ESA", "фильтрация почты/спама"], ["WSA", "фильтрация веб-сайтов"], ["NAC", "допуск в сеть только соответствующих политике устройств"]]
+    },
+    {
+      "h_ru": "Хостовые firewall и HIDS",
+      "h_en": "Host-Based Intrusion Prevention",
+      "ru": "Персональный firewall — отдельная программа, контролирующая трафик на компьютер и с него; может работать по **профилям** и выдавать алерты. **Distributed firewalls** = хостовые firewall + централизованное управление.\nПримеры: **Windows Defender Firewall** (профили), **iptables** (правила Netfilter в ядре Linux), **nftables** (простая виртуальная машина в ядре Linux), **TCP Wrappers** (правила доступа и логирование в Linux).\n**HIDS** защищает от известной и неизвестной малвари, совмещает антивирус и firewall, делает log analysis, event correlation, integrity checking, policy enforcement, rootkit detection. Стратегии:\n- сигнатуры — для известных угроз;\n- **anomaly-based** — сравнение с нормой, при вторжении логирует, шлёт алерты, блокирует;\n- **policy-based** — останавливает процессы, нарушившие правила (политики можно раздавать централизованно).\nПродукты: Cisco AMP, AlienVault USM, Tripwire, **OSSEC** (центральный сервер + агенты, принимает алерты по syslog).",
+      "en": "Host-based firewalls use predefined profiles to control packets and can alert on suspicious behavior; distributed firewalls add central management. Examples: Windows Defender Firewall, iptables, nftables, TCP Wrappers. HIDS combines antimalware and firewall functions and uses signature, anomaly-based and policy-based detection. Products include Cisco AMP, AlienVault USM, Tripwire and OSSEC.",
+      "terms": [["iptables", "firewall Linux на базе Netfilter"], ["nftables", "firewall Linux с виртуальной машиной в ядре"], ["TCP Wrappers", "контроль доступа и логирование сервисов Linux"], ["Policy-based detection", "обнаружение нарушений заданных правил"], ["OSSEC", "открытая HIDS: менеджер + агенты"]]
+    },
+    {
+      "h_ru": "Безопасность приложений: поверхность атаки, списки, песочницы",
+      "h_en": "Application Security",
+      "ru": "**Attack surface** — сумма всех уязвимостей, доступных атакующему; растёт из-за IoT и BYOD. SANS выделяет три компонента:\n- **Network** — уязвимости сетей;\n- **Software** — уязвимости веб-, облачных и хостовых приложений;\n- **Human** — слабости поведения пользователей.\nУменьшить поверхность помогают **block list** (запрещённые приложения/сайты) и **allow list** (только разрешённые). Настраивается, например, через Local Group Policy Editor; block lists можно получать от security-сервисов (пример — Spamhaus).\n**Sandboxing** — запуск подозрительного файла в безопасной изолированной среде для анализа поведения. Примеры: **Cuckoo Sandbox** (бесплатный), **ANY.RUN** (онлайн, интерактивные отчёты и скриншоты).",
+      "en": "The attack surface is the total of vulnerabilities reachable by an attacker; SANS divides it into network, software and human attack surfaces. Block lists prohibit applications or sites, allow lists permit only approved ones. Sandboxing executes suspicious files in a safe, isolated environment for analysis (Cuckoo Sandbox, ANY.RUN).",
+      "terms": [["Attack surface", "поверхность атаки"], ["Block list / Allow list", "чёрный / белый список"], ["Sandboxing", "запуск в изолированной песочнице"]]
+    }
+  ],
+  "tables": [
+    {"title": "Host-based solutions", "head": ["Solution", "What it does"], "rows": [
+      ["Host-based firewall", "restricts incoming/outgoing traffic of one device"],
+      ["HIDS", "monitors host for suspicious activity, detects malicious requests"],
+      ["HIPS", "detects known attacks and anomalies, can block them"],
+      ["EDR", "continuously monitors, collects, analyzes endpoint data and responds"],
+      ["DLP", "prevents sensitive data loss, misuse, unauthorized access"],
+      ["NGFW", "traditional firewall + extra filtering functions"]
+    ]},
+    {"title": "Antimalware detection approaches", "head": ["Approach", "Detects by", "Weakness"], "rows": [
+      ["Signature-based", "known characteristics of malware files", "useless against zero-day / polymorphic"],
+      ["Heuristics-based", "general features shared by malware types", "false positives possible"],
+      ["Behavior-based", "suspicious behavior analysis", "needs the malware to act"]
+    ]}
+  ],
+  "labs": [
+    {"name": "9.1.14 Lab — Harden a Linux System",
+     "ru": "В лабе мы установили и обновили аудитор Lynis, запустили полное сканирование системы и разобрали отчёт: 2 предупреждения (уязвимые пакеты и iptables без активных правил) и десятки рекомендаций (например, пароль на GRUB). Уязвимые пакеты закрыли обновлением, firewall — добавлением правил iptables и включением ufw. Повторный аудит показал «no warnings». Вывод: аудит + обновления + включённый firewall = харденинг.",
+     "cmds": ["sudo lynis update info", "sudo lynis --auditor <name>", "sudo apt-get update && sudo apt-get upgrade", "sudo iptables -A INPUT -j DROP", "sudo ufw status", "sudo ufw enable"]},
+    {"name": "9.1.16 Lab — Recover Passwords",
+     "ru": "В лабе мы объединили /etc/passwd и /etc/shadow утилитой unshadow и запустили John the Ripper со словарём. Слабые пароли (вроде 123456, password) взломались за секунды, после смены пароля пользователя на сильный он не подобрался. Вывод: словарные атаки очень быстры, нужны длинные сложные пароли.",
+     "cmds": ["sudo ./unshadow /etc/passwd /etc/shadow > mypasswd", "./john --wordlist=password.lst --rules mypasswd --format=crypt", "sudo passwd <user>"]},
+    {"name": "9.3.6 Lab — Recommend Endpoint Security Measures",
+     "ru": "Разбирали кейсы компании: устаревшая Windows XP на SCADA, разрешённые USB и личные ноутбуки, разные антивирусы. Рекомендовали: обновить или изолировать SCADA в отдельной сети, ограничить USB и сканировать носители, внедрить NAC, веб-фильтрацию, единый централизованный антивирус с автообновлением. Предложили корпоративный endpoint-продукт с поведенческим анализом, защитой от ransomware и центральной консолью.",
+     "cmds": []},
+    {"name": "9.4.5 Lab — Online Malware Investigation Tools",
+     "ru": "Расследовали алерты IPS с помощью онлайн-сервисов: статический анализ (VirusTotal-подобный: десятки антивирусов пометили Word-документ как вредоносный, YARA-сигнатуры, закодированная команда PowerShell) и динамический анализ в песочнице (дерево процессов WINWORD.EXE → powershell.exe → скачанный .exe). Это Emotet — банковский троян, полиморфный, распространяется письмами с макросами; приём Living off the Land (использует встроенный PowerShell). Вывод: не открывать вложения и не включать макросы.",
+     "cmds": ["VirusTotal", "ANY.RUN / online sandbox", "YARA"]}
+  ],
+  "traps": [
+    "Signature-based НЕ ловит zero-day и полиморфную малварь — нужны heuristics/behavior-based.",
+    "Heuristics = общие черты разных семейств; behavior = поведение во время работы. Не путай.",
+    "BitLocker требует TPM; BitLocker To Go (съёмные диски) — НЕ требует TPM.",
+    "XProtect блокирует запуск малвари (сигнатуры), MRT удаляет уже заражённое, Gatekeeper разрешает только подписанный софт.",
+    "ESA — почта/спам, WSA — веб-сайты, NAC — допуск устройств в сеть, AMP — защита endpoint от малвари.",
+    "Measured Boot — более сильная проверка, чем Secure Boot; UEFI — новая версия BIOS."
+  ],
+  "questions": [
+    {"type": "mc", "q": "A company wants administrators to approve or decline updates, force installation by a specific date, and prevent users from disabling updates, with all computers receiving verified updates from a local server. What should be implemented?",
+     "options": ["Measured Boot", "Data loss prevention", "an automated patch service", "a host-based firewall"], "answer": 2,
+     "explain_ru": "Все перечисленные возможности (одобрять/отклонять, принудительная дата, отчёты, локальный сервер, пользователи не могут отключить) — это преимущества automated patch service. Measured Boot — про загрузку, DLP — про утечки, host firewall — про трафик.",
+     "keywords": [["automated patch service", "централизованная служба обновлений"], ["patch", "заплатка безопасности"]]},
+    {"type": "mc", "q": "Which antimalware detection approach recognizes general features shared by various types of malware?",
+     "options": ["signature-based", "heuristics-based", "behavior-based", "policy-based"], "answer": 1,
+     "explain_ru": "Heuristics-based ищет общие признаки, характерные для разных типов малвари. Signature-based — конкретные признаки известных файлов, behavior-based — подозрительное поведение, policy-based — стратегия HIDS по нарушению правил.",
+     "keywords": [["heuristics-based", "эвристический — по общим чертам"], ["signature-based", "сигнатурный — по известным образцам"]]},
+    {"type": "mc", "q": "An employee needs to encrypt a USB flash drive on a laptop that has no TPM chip. A password must be entered to decrypt the data. Which Windows tool should be used?",
+     "options": ["BitLocker To Go", "EFS", "FileVault", "Measured Boot"], "answer": 0,
+     "explain_ru": "BitLocker To Go шифрует съёмные носители и не требует TPM, расшифровка — по паролю. Обычный BitLocker (FDE) требует TPM, FileVault — это macOS, Measured Boot — проверка загрузки.",
+     "keywords": [["BitLocker To Go", "шифрование съёмных дисков без TPM"], ["TPM", "чип для хранения ключей"]]},
+    {"type": "mc", "q": "Which security standard ensures that a device boots using only trusted software?",
+     "options": ["UEFI", "Secure Boot", "TPM", "Gatekeeper"], "answer": 1,
+     "explain_ru": "Secure Boot — стандарт, гарантирующий загрузку только доверенного ПО. UEFI — интерфейс прошивки (замена BIOS), TPM — чип для ключей, Gatekeeper — контроль установки приложений в macOS, а не загрузки.",
+     "keywords": [["Secure Boot", "безопасная загрузка доверенного ПО"], ["boot integrity", "целостность процесса загрузки"]]},
+    {"type": "mc", "q": "A security team wants to stop spam and potentially malicious email messages before they reach user endpoints. Which network-based solution meets this requirement?",
+     "options": ["Email Security Appliance (ESA)", "Web Security Appliance (WSA)", "Network Admission Control (NAC)", "Advanced Malware Protection (AMP)"], "answer": 0,
+     "explain_ru": "ESA фильтрует спам и вредоносные письма до того, как они попадут на endpoint. WSA фильтрует веб-сайты, NAC пускает в сеть только соответствующие политике системы, AMP — защита endpoint от вирусов.",
+     "keywords": [["ESA", "фильтрация почты"], ["WSA", "фильтрация веб-трафика"]]},
+    {"type": "mc", "q": "An analyst receives a HIDS alert about a suspicious attachment and wants to execute it and observe its behavior without risking production systems. Which technique should be used?",
+     "options": ["allow listing", "block listing", "baselining", "sandboxing"], "answer": 3,
+     "explain_ru": "Sandboxing позволяет запустить подозрительный файл в изолированной безопасной среде и проанализировать поведение (Cuckoo Sandbox, ANY.RUN). Allow/block lists лишь разрешают или запрещают запуск, baseline — эталон нормы.",
+     "keywords": [["sandboxing", "запуск в изолированной песочнице"], ["Cuckoo Sandbox", "бесплатная песочница для анализа малвари"]]},
+    {"type": "mc", "q": "According to SANS, which component of the attack surface exploits weaknesses in user behavior?",
+     "options": ["software attack surface", "human attack surface", "network attack surface", "cloud attack surface"], "answer": 1,
+     "explain_ru": "SANS выделяет три компонента: network (сети), software (приложения) и human — слабости поведения пользователей. Cloud attack surface отдельным компонентом не является.",
+     "keywords": [["human attack surface", "уязвимость через поведение людей"], ["attack surface", "сумма доступных атакующему уязвимостей"]]},
+    {"type": "mc", "q": "A HIDS shuts down a software process that violated configured rules, logs the event, and alerts personnel. Which detection strategy is being used?",
+     "options": ["signature-based", "anomaly-based", "policy-based", "heuristics-based"], "answer": 2,
+     "explain_ru": "Policy-based: HIDS останавливает процессы, нарушившие правила, логирует и уведомляет; политики можно раздавать централизованно. Anomaly-based реагирует на отклонение от нормы, signature-based — на известные сигнатуры.",
+     "keywords": [["policy-based", "на основе политик/правил"], ["anomaly-based", "на основе отклонений от нормы"]]},
+    {"type": "multi", "q": "Which two examples implement host protection at the network level? (Choose two.)",
+     "options": ["host-based firewall", "Web Security Appliance (WSA)", "Encrypting File System (EFS)", "Network Admission Control (NAC)", "XProtect"], "answer": [1, 3],
+     "explain_ru": "Сетевые средства защиты хостов: AMP, ESA, WSA, NAC. Host-based firewall, EFS и XProtect работают на самом хосте.",
+     "keywords": [["network-based malware protection", "сетевые средства защиты от малвари"], ["NAC", "допуск только соответствующих устройств"]]},
+    {"type": "multi", "q": "Which three actions should an administrator take to harden an operating system? (Choose three.)",
+     "options": ["Enable all default services for compatibility.", "Remove unnecessary programs and services.", "Disable automatic security updates.", "Install security patches and updates in a timely manner.", "Configure the operating system to protect against outside threats.", "Share the administrator account among IT staff."], "answer": [1, 3, 4],
+     "explain_ru": "Харденинг ОС: настроить защиту от внешних угроз, удалить лишние программы и службы, вовремя ставить патчи. Включать всё подряд, отключать обновления и делить админ-аккаунт — наоборот, ослабляет систему.",
+     "keywords": [["hardening", "укрепление системы"], ["unnecessary services", "лишние службы"]]},
+    {"type": "match", "q": "Match the host-based security solution to its description.",
+     "pairs": [["HIPS", "monitors a device for known attacks and anomalies in bandwidth, protocols and ports"], ["EDR", "continuously collects and analyzes endpoint data and responds to threats"], ["DLP", "ensures sensitive data is not lost, misused or accessed by unauthorized users"], ["NGFW", "combines a traditional firewall with other filtering functions"], ["HIDS", "monitors a host for suspicious activity and detects malicious requests"]],
+     "explain_ru": "HIPS — известные атаки и аномалии; EDR — непрерывный сбор, анализ и реагирование; DLP — защита от утечки; NGFW — firewall + доп. фильтрация; HIDS — обнаружение подозрительной активности на хосте.",
+     "keywords": [["EDR", "Endpoint Detection and Response"], ["DLP", "Data Loss Prevention"]]},
+    {"type": "match", "q": "Match the Apple security feature to its function.",
+     "pairs": [["XProtect", "prevents malware execution using signature-based detection"], ["Malware Removal Tool (MRT)", "removes existing infections when detection rules are updated"], ["Gatekeeper", "allows only signed software from Apple-notarized developers"], ["Find My Mac", "locates, locks or remotely erases a lost device"], ["FileVault", "encrypts data storage using the hardware AES engine"]],
+     "explain_ru": "XProtect — сигнатурный антивирус, блокирует запуск; MRT — удаляет существующие заражения; Gatekeeper — только подписанный софт; Find My Mac — поиск и удалённое стирание; FileVault — шифрование диска.",
+     "keywords": [["Gatekeeper", "контроль подписи приложений"], ["XProtect", "антивирус macOS"]]}
+  ]
+}

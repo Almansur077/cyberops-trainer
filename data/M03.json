@@ -1,0 +1,589 @@
+{
+ "id": "M03",
+ "att": 1,
+ "title_en": "Attacking the Foundation",
+ "title_ru": "Атаки на основу сети (TCP/IP)",
+ "summary_ru": "Как устроены заголовки IPv4/IPv6 и почему уязвимости IP, ICMP, TCP и UDP позволяют проводить атаки: спуфинг, ICMP-разведка, Smurf, SYN flood, TCP reset, перехват сессии, UDP flood. На экзамене — поля заголовков и узнавание атаки по описанию.",
+ "theory": [
+  {
+   "h_ru": "IP — протокол без установления соединения",
+   "h_en": "IPv4 and IPv6",
+   "ru": "**IP** — протокол **Layer 3**, **connectionless**: просто доставляет пакеты от источника к получателю через объединённые сети. Он **не отслеживает** поток пакетов — это при необходимости делает **TCP (Layer 4)**.\nГлавная слабость: IP **не проверяет**, что адрес источника действительно принадлежит отправителю. Поэтому атакующий может **подделать source IP (spoofing)** и менять другие поля заголовка. Аналитик должен знать поля заголовков IPv4 и IPv6.",
+   "en": "IP is a connectionless Layer 3 protocol that delivers packets but does not track or manage packet flow; that is done by TCP at Layer 4. IP does not validate whether the source address actually came from that source, so threat actors can spoof source IP addresses and tamper with header fields.",
+   "terms": [
+    [
+     "Connectionless",
+     "без установления соединения"
+    ],
+    [
+     "Spoofed source IP",
+     "поддельный адрес источника"
+    ],
+    [
+     "PDU",
+     "протокольная единица данных (пакет, сегмент)"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Заголовок IPv4",
+   "h_en": "The IPv4 Packet Header",
+   "ru": "- **Version** = 0100 (4).\n- **Internet Header Length (IHL)** — 4 бита, минимум **20 байт**.\n- **DS (DiffServ)** — 8 бит приоритета: 6 бит **DSCP** + 2 бита **ECN**.\n- **Total length** — 2 байта, максимум пакета **65 535 байт** (заголовок + данные).\n- **Identification, Flags, Fragment offset** — для **фрагментации** и сборки пакетов.\n- **TTL** — 8 бит, каждый роутер уменьшает на 1; при 0 пакет отбрасывается и источнику идёт **ICMP Time Exceeded**.\n- **Protocol** — 8 бит, тип полезной нагрузки (какому протоколу верхнего уровня отдать: TCP, UDP, ICMP).\n- **Header checksum** — проверка ошибок в заголовке.\n- **Source / Destination IPv4** — по 32 бита; source всегда **unicast**.\n- **Options and Padding** — переменная длина, дополняется нулями до кратного 32 битам.",
+   "en": "The IPv4 header has a minimum length of 20 bytes. The DS field contains DSCP and ECN bits used for packet priority. TTL is decremented by each router; when it reaches zero the packet is discarded and an ICMP Time Exceeded message is sent. The Protocol field identifies the upper-layer protocol. IPv4 addresses are 32 bits.",
+   "terms": [
+    [
+     "TTL",
+     "время жизни пакета (число хопов)"
+    ],
+    [
+     "DSCP",
+     "код приоритета трафика"
+    ],
+    [
+     "Fragment offset",
+     "смещение фрагмента"
+    ],
+    [
+     "Header checksum",
+     "контрольная сумма заголовка"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Заголовок IPv6",
+   "h_en": "The IPv6 Packet Header",
+   "ru": "Заголовок IPv6 **проще** — полей меньше.\n- **Version** = 0110 (6).\n- **Traffic Class** — 8 бит, аналог DS в IPv4.\n- **Flow Label** — 20 бит: пакеты с одной меткой получают одинаковую обработку роутерами.\n- **Payload Length** — 16 бит, длина данных.\n- **Next Header** — 8 бит, аналог поля **Protocol** IPv4.\n- **Hop Limit** — 8 бит, заменяет **TTL**; при 0 — **ICMPv6 Time Exceeded**.\n- **Source / Destination** — по **128 бит**.\nСоответствия: DS ↔ Traffic Class, Protocol ↔ Next Header, TTL ↔ Hop Limit.",
+   "en": "The IPv6 header contains fewer fields than IPv4. Traffic Class is equivalent to the IPv4 DS field. Next Header is equivalent to the IPv4 Protocol field. Hop Limit replaces TTL. The Flow Label (20 bits) tells routers to handle packets of the same flow the same way. IPv6 addresses are 128 bits.",
+   "terms": [
+    [
+     "Hop Limit",
+     "лимит хопов (аналог TTL)"
+    ],
+    [
+     "Next Header",
+     "следующий заголовок (аналог Protocol)"
+    ],
+    [
+     "Flow Label",
+     "метка потока"
+    ],
+    [
+     "Traffic Class",
+     "класс трафика (аналог DS)"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Атаки на IP и ICMP",
+   "h_en": "IP Vulnerabilities and ICMP Attacks",
+   "ru": "Виды IP-атак: **ICMP attacks**, **DoS**, **DDoS** (скоординированно с множества машин), **address spoofing**, **MitM** (встать между источником и получателем, подслушивать или менять пакеты), **session hijacking** (через физический доступ к сети + MitM перехватить сессию).\n**ICMP** несёт диагностику и сообщения об ошибках. Атакующие используют его для **разведки**: карта топологии, какие хосты живы, **OS fingerprinting**, состояние firewall; а также для DoS/DDoS (ICMP flood).\nСообщения ICMP и их злоупотребление:\n- **echo request/reply** — проверка хостов и DoS;\n- **unreachable** — разведка и сканирование;\n- **mask reply** — карта внутренней IP-сети;\n- **redirects** — заставить хост слать трафик через скомпрометированное устройство → **MitM**;\n- **router discovery** — внедрить фальшивые маршруты в таблицу хоста.",
+   "en": "Threat actors use ICMP for reconnaissance, such as mapping the network, discovering live hosts, OS fingerprinting, and determining firewall state, as well as for DoS floods. ICMP redirects can lure a host into sending traffic through a compromised device for a MitM attack. ICMP router discovery injects bogus route entries. ICMP mask reply can map an internal network.",
+   "terms": [
+    [
+     "ICMP",
+     "протокол служебных и диагностических сообщений"
+    ],
+    [
+     "OS fingerprinting",
+     "определение ОС хоста"
+    ],
+    [
+     "ICMP redirect",
+     "перенаправление маршрута"
+    ],
+    [
+     "Session hijacking",
+     "перехват сессии"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Amplification/reflection и спуфинг адресов",
+   "h_en": "Amplification and Reflection, Address Spoofing Attacks",
+   "ru": "**Amplification and reflection** — атакующий шлёт запросы от имени жертвы (с её IP в source) многим узлам, а их ответы «отражаются» и **усиливаются** на жертву. Пример — **Smurf attack**: ICMP echo на широковещательный адрес с поддельным IP жертвы → все хосты отвечают жертве.\n**IP spoofing** — пакеты с ложным source IP, чтобы скрыть себя или выдать себя за другого.\n- **Non-blind spoofing** — атакующий **видит** трафик между хостом и целью, изучает ответы (используется для **перехвата сессии**).\n- **Blind spoofing** — атакующий **не видит** трафик; используется для **DoS**.\n**MAC spoofing** — при доступе во внутреннюю сеть меняют свой MAC на MAC жертвы; коммутатор **перезаписывает запись CAM-таблицы** и шлёт кадры жертвы на порт атакующего.",
+   "en": "Amplification and reflection techniques, such as the Smurf attack, use spoofed requests so that many replies overwhelm a target. IP spoofing creates packets with false source address information. In non-blind spoofing the attacker can see the traffic and replies; blind spoofing is used in DoS attacks. In MAC spoofing the switch updates its CAM table and forwards the victim's frames to the attacker.",
+   "terms": [
+    [
+     "Smurf attack",
+     "ICMP-атака с отражением и усилением"
+    ],
+    [
+     "Blind spoofing",
+     "слепой спуфинг — ответы не видны (DoS)"
+    ],
+    [
+     "Non-blind spoofing",
+     "атакующий видит ответы (захват сессии)"
+    ],
+    [
+     "CAM table",
+     "таблица MAC-адресов коммутатора"
+    ]
+   ]
+  },
+  {
+   "h_ru": "TCP: сервисы и рукопожатие",
+   "h_en": "TCP Segment Header and TCP Services",
+   "ru": "Сегмент TCP идёт сразу после IP-заголовка; в нём есть поле **Control Bits** с флагами (URG, ACK, PSH, RST, SYN, FIN).\nСервисы TCP:\n- **Reliable delivery** — подтверждения (ACK); нет ACK вовремя — повторная отправка.\n- **Flow control** — подтверждается сразу несколько сегментов, а не каждый по отдельности.\n- **Stateful communication** — соединение открывается **three-way handshake**: **SYN → SYN-ACK → ACK**.\nЗакрытие — **четырёхшаговый обмен**: клиент FIN → сервер ACK → сервер FIN → клиент ACK.",
+   "en": "TCP provides reliable delivery through acknowledgments, flow control, and stateful communication. A TCP connection is opened with a three-way handshake (SYN, SYN-ACK, ACK). A session is normally terminated with a four-way exchange using a FIN and an ACK from each endpoint.",
+   "terms": [
+    [
+     "Three-way handshake",
+     "трёхэтапное рукопожатие SYN/SYN-ACK/ACK"
+    ],
+    [
+     "Flow control",
+     "управление потоком"
+    ],
+    [
+     "Stateful",
+     "с отслеживанием состояния"
+    ],
+    [
+     "Control bits",
+     "флаги TCP"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Атаки на TCP",
+   "h_en": "TCP Attacks",
+   "ru": "- **TCP SYN flood** — атакующий шлёт много SYN с **поддельными случайными IP**; жертва отвечает SYN-ACK и ждёт ACK, который не приходит. Копятся **half-open connections**, и легитимные пользователи получают отказ.\n- **TCP reset attack** — отправка сегмента с битом **RST**, который мгновенно рвёт соединение между двумя хостами (вместо нормального FIN/ACK).\n- **TCP session hijacking** — захват уже аутентифицированной сессии: подделать IP одного хоста, **угадать следующий sequence number** и отправить ACK. Атакующий может **отправлять, но не получать** данные.\n- Также **TCP port scans** — разведка открытых портов.",
+   "en": "A TCP SYN flood sends SYN requests with spoofed source addresses, leaving the target with many half-open connections. A TCP reset attack uses the RST bit to abruptly terminate a connection. In TCP session hijacking the attacker spoofs one host's IP, predicts the next sequence number, and sends an ACK; the attacker can send but not receive data.",
+   "terms": [
+    [
+     "SYN flood",
+     "флуд SYN-запросами"
+    ],
+    [
+     "Half-open connection",
+     "полуоткрытое соединение"
+    ],
+    [
+     "RST",
+     "флаг сброса соединения"
+    ],
+    [
+     "Sequence number",
+     "порядковый номер сегмента"
+    ]
+   ]
+  },
+  {
+   "h_ru": "UDP и атаки на него",
+   "h_en": "UDP Segment Header and UDP Attacks",
+   "ru": "**UDP** — connectionless, без повторной передачи, упорядочивания и flow control, поэтому **меньше накладных расходов** и заголовок намного меньше, чем у TCP. Используется **DNS, DHCP, TFTP, NFS, SNMP**, VoIP и стриминг. «Unreliable» не значит «плохой» — надёжность при необходимости делает приложение (DHCP просто переотправит запрос).\nАтаки:\n- **Нет шифрования по умолчанию** — трафик можно прочитать и изменить. Контрольная сумма (16 бит) **опциональна**, а если есть — атакующий пересчитает её под новые данные.\n- **UDP flood** — инструментами вроде **UDP Unicorn** или **LOIC (Low Orbit Ion Cannon)** заваливают сервер UDP-пакетами (часто со спуфнутого адреса), перебирая порты; на закрытые порты сервер отвечает **ICMP port unreachable**, и канал забивается → эффект DoS.",
+   "en": "UDP is a connectionless transport protocol with lower overhead than TCP, used by DNS, DHCP, TFTP, NFS, and SNMP. UDP is not protected by encryption by default, and its checksum is optional. A UDP flood, launched with tools like UDP Unicorn or LOIC, sweeps through ports so the server replies with ICMP port unreachable messages, consuming bandwidth similar to a DoS.",
+   "terms": [
+    [
+     "UDP flood",
+     "флуд UDP-пакетами"
+    ],
+    [
+     "LOIC",
+     "Low Orbit Ion Cannon — инструмент флуда"
+    ],
+    [
+     "Datagram",
+     "датаграмма UDP"
+    ],
+    [
+     "ICMP port unreachable",
+     "ответ «порт недоступен»"
+    ]
+   ]
+  }
+ ],
+ "tables": [
+  {
+   "title": "IPv4 vs IPv6 header fields",
+   "head": [
+    "IPv4",
+    "IPv6",
+    "Purpose"
+   ],
+   "rows": [
+    [
+     "Version 0100",
+     "Version 0110",
+     "IP version"
+    ],
+    [
+     "Differentiated Services (DS)",
+     "Traffic Class",
+     "priority / QoS"
+    ],
+    [
+     "Protocol",
+     "Next Header",
+     "upper-layer payload type"
+    ],
+    [
+     "TTL",
+     "Hop Limit",
+     "decremented by each router; 0 = discard + ICMP Time Exceeded"
+    ],
+    [
+     "Total length (max 65,535 B)",
+     "Payload Length",
+     "length"
+    ],
+    [
+     "32-bit addresses",
+     "128-bit addresses",
+     "source / destination"
+    ],
+    [
+     "Identification/Flags/Fragment offset",
+     "-",
+     "fragmentation"
+    ],
+    [
+     "-",
+     "Flow Label (20 bit)",
+     "same handling for a flow"
+    ]
+   ]
+  },
+  {
+   "title": "ICMP messages abused by attackers",
+   "head": [
+    "ICMP message",
+    "Misuse"
+   ],
+   "rows": [
+    [
+     "echo request / echo reply",
+     "host verification, DoS"
+    ],
+    [
+     "unreachable",
+     "reconnaissance and scanning"
+    ],
+    [
+     "mask reply",
+     "map an internal IP network"
+    ],
+    [
+     "redirects",
+     "lure host through compromised device (MitM)"
+    ],
+    [
+     "router discovery",
+     "inject bogus routes into host routing table"
+    ]
+   ]
+  }
+ ],
+ "labs": [],
+ "traps": [
+  "Hop Limit в IPv6 заменяет TTL, Next Header — аналог Protocol, Traffic Class — аналог DS. Не перепутай.",
+  "Blind spoofing — для DoS (ответы не нужны); non-blind — для перехвата сессии (атакующий видит ответы).",
+  "SYN flood оставляет half-open соединения; TCP reset использует бит RST; session hijacking требует угадать sequence number.",
+  "При TCP session hijacking атакующий может ОТПРАВЛЯТЬ, но не получать данные.",
+  "Минимальный заголовок IPv4 — 20 байт; максимальный пакет — 65 535 байт; адрес IPv4 — 32 бита, IPv6 — 128 бит.",
+  "UDP используют DNS, DHCP, TFTP, NFS, SNMP — не HTTP/SSH."
+ ],
+ "questions": [
+  {
+   "type": "mc",
+   "q": "A server becomes unresponsive. The analyst sees thousands of incoming TCP SYN packets from random source addresses, with the server holding many connections waiting for a final ACK. Which attack is occurring?",
+   "options": [
+    "TCP reset attack",
+    "TCP SYN flood attack",
+    "TCP session hijacking",
+    "UDP flood attack"
+   ],
+   "answer": 1,
+   "explain_ru": "Много SYN со спуфнутых адресов и half-open connections, ожидающих ACK, — TCP SYN flood. Reset рвёт соединение флагом RST, hijacking захватывает сессию, UDP flood использует UDP.",
+   "keywords": [
+    [
+     "SYN flood",
+     "флуд SYN"
+    ],
+    [
+     "half-open connections",
+     "полуоткрытые соединения"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "Which IPv6 header field replaces the IPv4 TTL field?",
+   "options": [
+    "Flow Label",
+    "Next Header",
+    "Hop Limit",
+    "Traffic Class"
+   ],
+   "answer": 2,
+   "explain_ru": "Hop Limit уменьшается каждым роутером, как TTL. Next Header — аналог Protocol, Traffic Class — аналог DS, Flow Label — метка потока.",
+   "keywords": [
+    [
+     "Hop Limit",
+     "лимит хопов"
+    ],
+    [
+     "TTL",
+     "Time-to-Live в IPv4"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "Which field in the IPv4 header identifies the upper-layer protocol, such as TCP or UDP, carried in the packet?",
+   "options": [
+    "Protocol",
+    "Differentiated Services",
+    "Header checksum",
+    "Identification"
+   ],
+   "answer": 0,
+   "explain_ru": "Поле Protocol (8 бит) указывает тип полезной нагрузки. DS — приоритет, checksum — проверка ошибок заголовка, Identification — фрагментация.",
+   "keywords": [
+    [
+     "Protocol field",
+     "поле протокола верхнего уровня"
+    ],
+    [
+     "Next Header",
+     "аналог в IPv6"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "What happens when a router receives an IPv4 packet and decrements the TTL value to zero?",
+   "options": [
+    "The router forwards the packet with the highest priority.",
+    "The router fragments the packet into smaller pieces.",
+    "The router resets the TTL to its initial value and forwards it.",
+    "The router discards the packet and sends an ICMP Time Exceeded message to the source."
+   ],
+   "answer": 3,
+   "explain_ru": "TTL = 0 → пакет отбрасывается, а источнику отправляется ICMP Time Exceeded. Это защищает от бесконечной петли маршрутизации.",
+   "keywords": [
+    [
+     "TTL",
+     "время жизни пакета"
+    ],
+    [
+     "ICMP Time Exceeded",
+     "сообщение «время истекло»"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "An attacker sends ICMP messages to a host that cause it to send all of its traffic through a compromised device, creating a man-in-the-middle position. Which ICMP message type is being abused?",
+   "options": [
+    "ICMP mask reply",
+    "ICMP redirects",
+    "ICMP unreachable",
+    "ICMP echo reply"
+   ],
+   "answer": 1,
+   "explain_ru": "ICMP redirects заставляют хост отправлять трафик через скомпрометированное устройство → MitM. Mask reply — карта сети, unreachable — разведка, echo — проверка хостов и DoS.",
+   "keywords": [
+    [
+     "ICMP redirects",
+     "ICMP-перенаправление"
+    ],
+    [
+     "MitM",
+     "человек посередине"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "A threat actor sends ICMP echo requests to a broadcast address using the victim's IP as the source address, so that all hosts reply to the victim and overwhelm it. What is this technique called?",
+   "options": [
+    "Smurf attack (amplification and reflection)",
+    "TCP session hijacking",
+    "non-blind spoofing",
+    "ICMP router discovery attack"
+   ],
+   "answer": 0,
+   "explain_ru": "Это Smurf attack — классический пример amplification and reflection: запросы с поддельным адресом жертвы, ответы многих хостов отражаются на жертву.",
+   "keywords": [
+    [
+     "Smurf attack",
+     "смурф-атака"
+    ],
+    [
+     "amplification and reflection",
+     "усиление и отражение"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "An attacker on the internal network changes the MAC address of their host to match the MAC address of a target server. What will the switch do?",
+   "options": [
+    "It will drop all frames from both hosts.",
+    "It will send an ICMP redirect to the attacker.",
+    "It will update the CAM table entry and forward frames destined for the server to the attacker's port.",
+    "It will flood the frames to all ports permanently."
+   ],
+   "answer": 2,
+   "explain_ru": "При MAC spoofing коммутатор перезаписывает запись в CAM-таблице и отправляет кадры, предназначенные жертве, на порт атакующего.",
+   "keywords": [
+    [
+     "MAC spoofing",
+     "подмена MAC-адреса"
+    ],
+    [
+     "CAM table",
+     "таблица коммутации"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "An attacker abruptly terminates an established connection between two hosts by sending a forged TCP segment instead of the normal FIN/ACK exchange. Which TCP control bit is used?",
+   "options": [
+    "SYN",
+    "FIN",
+    "PSH",
+    "RST"
+   ],
+   "answer": 3,
+   "explain_ru": "TCP reset attack использует бит RST, который немедленно рвёт соединение. Нормальное закрытие — четырёхшаговый обмен FIN/ACK.",
+   "keywords": [
+    [
+     "RST",
+     "флаг сброса"
+    ],
+    [
+     "TCP reset attack",
+     "атака сбросом TCP"
+    ]
+   ]
+  },
+  {
+   "type": "multi",
+   "q": "Which three application-layer protocols commonly use UDP as their transport protocol? (Choose three.)",
+   "options": [
+    "DHCP",
+    "HTTP",
+    "DNS",
+    "SNMP",
+    "SSH",
+    "SMTP"
+   ],
+   "answer": [
+    0,
+    2,
+    3
+   ],
+   "explain_ru": "По слайдам UDP используют DNS, DHCP, TFTP, NFS и SNMP. HTTP, SSH и SMTP работают поверх TCP.",
+   "keywords": [
+    [
+     "UDP",
+     "протокол без соединения"
+    ],
+    [
+     "DNS, DHCP, SNMP",
+     "типичные UDP-протоколы"
+    ]
+   ]
+  },
+  {
+   "type": "multi",
+   "q": "To carry out a TCP session hijacking attack, which two actions must the threat actor perform? (Choose two.)",
+   "options": [
+    "Predict the next sequence number.",
+    "Send a flood of UDP packets to closed ports.",
+    "Spoof the IP address of one of the hosts.",
+    "Send an ICMP mask reply.",
+    "Reset the TTL to zero."
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explain_ru": "Для TCP session hijacking нужно подделать IP одного хоста, угадать следующий sequence number и отправить ACK. Остальное относится к другим атакам.",
+   "keywords": [
+    [
+     "session hijacking",
+     "перехват сессии"
+    ],
+    [
+     "sequence number",
+     "порядковый номер"
+    ]
+   ]
+  },
+  {
+   "type": "match",
+   "q": "Match the IP attack to its description.",
+   "pairs": [
+    [
+     "DDoS",
+     "a coordinated attack from multiple source machines"
+    ],
+    [
+     "MitM",
+     "attacker transparently monitors and alters traffic between source and destination"
+    ],
+    [
+     "blind spoofing",
+     "the attacker cannot see the replies; used for DoS"
+    ],
+    [
+     "non-blind spoofing",
+     "the attacker can see the replies from the target victim"
+    ],
+    [
+     "session hijacking",
+     "taking over a session after gaining access to the physical network"
+    ]
+   ],
+   "explain_ru": "DDoS — много источников; MitM — посередине; blind — ответы не видны (DoS); non-blind — ответы видны; session hijacking — захват сессии через физический доступ + MitM.",
+   "keywords": [
+    [
+     "blind spoofing",
+     "слепой спуфинг"
+    ],
+    [
+     "non-blind spoofing",
+     "неслепой спуфинг"
+    ]
+   ]
+  },
+  {
+   "type": "match",
+   "q": "Match the IPv4 header field to its function.",
+   "pairs": [
+    [
+     "Differentiated Services",
+     "determines the priority of each packet"
+    ],
+    [
+     "Fragment offset",
+     "used to reassemble fragmented packets"
+    ],
+    [
+     "Header checksum",
+     "detects errors in the IP header"
+    ],
+    [
+     "Internet Header Length",
+     "header length with a minimum of 20 bytes"
+    ]
+   ],
+   "explain_ru": "DS — приоритет (DSCP+ECN); Identification/Flags/Fragment offset — фрагментация и сборка; Header checksum — ошибки заголовка; IHL — длина заголовка, минимум 20 байт.",
+   "keywords": [
+    [
+     "DSCP",
+     "приоритет трафика"
+    ],
+    [
+     "fragmentation",
+     "фрагментация"
+    ]
+   ]
+  }
+ ]
+}

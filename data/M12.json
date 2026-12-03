@@ -1,0 +1,168 @@
+{
+  "id": "M12",
+  "att": 1,
+  "title_en": "System and Network Defense",
+  "title_ru": "Защита систем и сети",
+  "summary_ru": "Самый объёмный модуль: физическая безопасность и биометрия, безопасная разработка приложений, харденинг сетевых сервисов и протоколов, сегментация (VLAN, DMZ, Zero Trust), защита беспроводных и мобильных устройств, отказоустойчивость (high availability, N+1, RAID, STP, бэкапы, питание) и встроенные/IoT-системы. На экзамене много вопросов на порты, протоколы, WPA2/EAP и термины резервирования.",
+  "theory": [
+    {
+      "h_ru": "Физическая безопасность: барьеры, биометрия, наблюдение",
+      "h_en": "Physical Security",
+      "ru": "**Барьеры** — внешний и самый заметный слой: периметральный забор, ворота, **bollards** (столбики против автомобилей), шлагбаумы, будки охраны. Высота забора:\n- **1 м** — отпугивает только случайных прохожих;\n- **2 м** — случайный нарушитель не перелезет;\n- **2,5 м** — лишь немного задержит решительного злоумышленника; для высокой защиты — колючая/спиральная проволока сверху.\n**Биометрия** — физиологические или поведенческие признаки (лицо, отпечаток, геометрия руки, радужка, сетчатка, подпись, голос). Главный фактор выбора — **accuracy**. Ошибки:\n- **Type I — false rejection** (своего не пустили; плохо для бизнеса);\n- **Type II — false acceptance** (пустили чужого) — **самая важная** ошибка для систем доступа.\nОбщая метрика точности — **CER (Crossover Error Rate)**.\n**Наблюдение**: видеонаблюдение (на всех входах, выходах, погрузке, лестницах), охрана и сопровождающие (гибкие решения, но дорого и ошибки), **RFID-метки** — не нужна прямая видимость, читают много меток сразу, отслеживают вынос активов.",
+      "en": "Physical barriers include fences, gates, bollards and vehicle barriers; 1 m deters casual trespassers, 2 m is too high for casual climbers, 2.5 m only delays a determined intruder. Biometrics use physiological or behavioral traits; a Type I error is a false rejection and a Type II error is a false acceptance, the most important for access control. CER measures overall accuracy. RFID asset tags need no line of sight and can track assets leaving a secure area.",
+      "terms": [["Bollard", "столбик против проезда автомобилей"], ["Type I error", "ложный отказ (false rejection)"], ["Type II error", "ложный допуск (false acceptance)"], ["CER", "точка равенства ошибок I и II рода"]]
+    },
+    {
+      "h_ru": "Безопасность приложений",
+      "h_en": "Application Security",
+      "ru": "Этапы разработки: **development/testing** (менее строгая среда, version control, sandbox, QA) → **staging** (максимально похожа на production, проверка security-настроек) → **production**. **Provisioning** — создание/обновление ПО, **deprovisioning** — удаление.\nБезопасные техники кодинга:\n- **Normalization** — приведение ввода к простейшей форме, помогает целостности БД и выявлению вредного ввода;\n- **Stored procedure** — заранее скомпилированные SQL-запросы в БД;\n- **Obfuscation** (скрытие случайными символами) и **camouflage** (замена реалистичными фиктивными данными) — против reverse engineering;\n- **Code reuse**, **SDK** и сторонние библиотеки — экономят время, но их уязвимости затрагивают многие приложения.\n**Validation rules**: size, format, consistency, range, check digit. **Integrity checks**: hash-функции (MD5, SHA-1, SHA-256, SHA-512), **checksum**, version control (два пользователя не меняют один объект одновременно), бэкапы, авторизация (например, read-only).\n**Code signing** доказывает подлинность ПО и что код не изменён; **secure cookies** передаются только через HTTPS.",
+      "en": "Secure development moves from development and testing to staging and production, with provisioning and deprovisioning. Secure coding techniques: normalization, stored procedures, obfuscation and camouflage, careful code reuse and SDKs. Validation rules check size, format, consistency, range and check digit. Integrity checks use hash functions such as checksums. Code signing proves software authenticity; secure cookies should be sent only over HTTPS.",
+      "terms": [["Normalization", "приведение данных к простейшей форме"], ["Obfuscation", "запутывание кода/данных"], ["Code signing", "цифровая подпись программы"], ["Checksum", "контрольная сумма"]]
+    },
+    {
+      "h_ru": "Харденинг сетевых сервисов",
+      "h_en": "Network Hardening: Network and Routing Services",
+      "ru": "**Port scanner** шлёт сообщение на каждый порт и по ответу понимает, открыт ли он; им пользуются и админы, и злоумышленники. Открытыми должны быть только нужные порты.\n- **DHCP** — раздаёт IP-адреса; атака — rogue DHCP; защита — **DHCP snooping**, физическая защита сервера, патчи, firewall, логи, закрытие неиспользуемых портов.\n- **DNS** — переводит имена в IP; **DNSSEC** использует **цифровые подписи**. Чек-лист: обновлять ПО, скрыть version string, разделить внутренний и внешний DNS, ограничить zone transfers, подписывать зоны, логировать.\n- **ICMP** — сообщения об ошибках, **ping**; злоупотребляют для разведки, DoS и covert channel — поэтому ICMP часто фильтруют.\n- **RIP** — маршрутизация по числу хопов, **максимум 15**; защищать аутентификацией и патчами.\n- **NTP** — синхронизация часов; важно для логов, syslog и **цифровых сертификатов**; защита — **NTP authentication**.",
+      "en": "Port scanners reveal open ports, so only necessary ports should be exposed. DHCP snooping blocks rogue DHCP servers. DNSSEC uses digital signatures to protect DNS. ICMP (ping) can be abused for reconnaissance, DoS and covert channels and is often filtered. RIP allows a maximum of 15 hops and should use authentication. NTP synchronizes clocks for accurate logs and certificates; use NTP authentication.",
+      "terms": [["DHCP snooping", "защита от поддельных DHCP-серверов"], ["DNSSEC", "DNS с цифровыми подписями"], ["Covert channel", "скрытый канал передачи"], ["NTP authentication", "проверка доверенного сервера времени"]]
+    },
+    {
+      "h_ru": "Безопасные протоколы",
+      "h_en": "Telnet, SSH, SCP and Secure Protocols",
+      "ru": "- **Telnet (TCP 23)** — передаёт логин, пароль и данные **открытым текстом**, Wireshark всё видит.\n- **SSH (TCP 22)** — зашифрованное удалённое подключение, используем вместо Telnet.\n- **SCP** — безопасное копирование файлов поверх SSH.\n- **SNMP** — сбор статистики с устройств; **SNMPv3** — с криптографией против прослушивания и подмены.\n- **HTTP (80)** — почти без защиты; **SSL → TLS** (TLS — более новая и безопасная замена) дают **HTTPS**.\n- **FTP** — логин/пароль открытым текстом; **FTPS** добавляет TLS/SSL.\n- Почта: **POP (110)**, **IMAP (143)** — шифровать SSL/TLS; **MIME** — вложения; **S/MIME** — подписанные и зашифрованные письма: аутентификация, целостность, **nonrepudiation**.",
+      "en": "Telnet (TCP 23) sends credentials and data in plaintext; SSH (TCP 22) encrypts remote sessions and SCP transfers files over SSH. SNMPv3 uses cryptography. TLS is the more secure replacement for SSL and provides HTTPS. FTPS adds TLS/SSL to FTP. POP (110) and IMAP (143) should use SSL/TLS; S/MIME signs and encrypts email for authentication, integrity and nonrepudiation.",
+      "terms": [["SSH", "защищённый удалённый доступ, TCP 22"], ["Telnet", "небезопасный удалённый доступ, TCP 23"], ["S/MIME", "подписанная и зашифрованная почта"], ["Nonrepudiation", "невозможность отказаться от авторства"]]
+    },
+    {
+      "h_ru": "Сегментация: VLAN, DMZ, Zero Trust",
+      "h_en": "Network Hardening: Segmentation",
+      "ru": "**VLAN** — логическая группировка устройств на коммутаторах (LAN — физическое подключение, VLAN — логическое). Порты назначаются во VLAN, **trunk** переносит трафик многих VLAN между коммутаторами. VLAN изолирует чувствительные данные (например, отдел HR) и **ограничивает broadcast**.\n**DMZ** — маленькая сеть между доверенной частной сетью и Интернетом; там размещают **веб- и почтовые серверы**.\nЗоны риска:\n- LAN — риск низкий, доверие высокое;\n- Extranet — риск средне-низкий;\n- DMZ — риск средне-высокий, доверие средне-низкое;\n- Internet — риск высокий, доверие низкое.\nТрафик: **east-west** — между серверами внутри ЦОД, **north-south** — в/из сети организации. **Zero Trust** — никому не доверять автоматически, постоянно мониторить всех пользователей независимо от роли.",
+      "en": "VLANs logically segment a network, isolate sensitive data and limit broadcast traffic; trunks carry multiple VLANs between switches. A DMZ is a small network between the trusted LAN and the Internet that hosts web and mail servers. Risk zones: LAN (low risk), extranet, DMZ (medium-high risk), Internet (high risk). East-west traffic moves between servers in the data center; north-south traffic enters and leaves the network. Zero Trust continuously monitors all users regardless of role.",
+      "terms": [["VLAN", "виртуальная логическая сеть"], ["Trunk", "канал для нескольких VLAN между коммутаторами"], ["DMZ", "демилитаризованная зона"], ["East-west traffic", "трафик между серверами внутри ЦОД"]]
+    },
+    {
+      "h_ru": "Безопасность беспроводных сетей",
+      "h_en": "Hardening Wireless Devices",
+      "ru": "Эволюция:\n- **WEP** — первый протокол, ключи 64/128 бит, слабый;\n- **WPA** — ответ на слабости WEP, **WPA-PSK** — самая частая конфигурация, ключи 256 бит, **MIC** (проверка целостности), **TKIP** (управление ключами);\n- **WPA2** (2006) — **обязательный AES**, TKIP заменён на **CCMP**;\n- **WPA3** — сильная криптография и улучшенный обмен ключами;\n- **WPS** — подключение по PIN, PIN подбирается brute-force → **отключать**.\nАутентификация 802.11: **open system** (любой может подключиться) и **shared key**.\n**EAP** — фреймворк аутентификации: AP запрашивает у пользователя ID, передаёт на сервер аутентификации, затем пароль, сервер подтверждает. Варианты: EAP-TLS, PEAP, EAP-TTLS, EAP-FAST.\n**Rogue access point** — поддельная точка, имитирующая настоящую и крадущая данные. Защита — **mutual authentication** (обе стороны проверяют друг друга).",
+      "en": "WEP was the first wireless protocol; WPA added MIC, TKIP and 256-bit keys; WPA2 made AES mandatory and replaced TKIP with CCMP; WPA3 strengthens cryptography and key exchange. WPS PINs can be brute-forced, so WPS should be disabled. 802.11 offers open system and shared key authentication. EAP is an authentication framework (EAP-TLS, PEAP, EAP-TTLS, EAP-FAST). Mutual authentication prevents rogue access points.",
+      "terms": [["CCMP", "протокол шифрования WPA2 на основе AES"], ["TKIP", "протокол управления ключами WPA"], ["WPS", "подключение по PIN — уязвимо"], ["Rogue AP", "поддельная точка доступа"]]
+    },
+    {
+      "h_ru": "Мобильные устройства",
+      "h_en": "Hardening Mobile Devices",
+      "ru": "Способы связи: **Wi-Fi, Bluetooth**, **NFC** (бесконтактная оплата через электромагнитное поле), **Infrared** (ИК, ближняя связь, пульт ТВ), **USB** — единственный **проводной**, может работать как модем и для форензики.\nВладение: **corporate-owned**, **COPE** (corporate-owned personally enabled), **BYOD**.\n**MDM**-методы:\n- **storage segmentation / containerization** — отдельный зашифрованный контейнер для рабочих данных (изоляция приложений, удаление контейнера, удалённая очистка);\n- **content management** — контроль облачных сервисов (Dropbox, Google Drive) через identity management;\n- **application management** — whitelisting подписанных приложений.\nУгрозы: кража, потеря, неавторизованный доступ, риски ОС, приложений, сети. **Jailbreaking** (Apple) и **rooting** (Android) снимают ограничения; **sideloading** — установка неодобренных приложений в обход настроек (менее инвазивно, но тоже риск). Защита: screen lock, биометрия, **context-aware authentication** (ML по обычному поведению), **remote wiping**, full device encryption. **GPS** — точность около 5 м; geofencing в push-уведомлениях может использоваться для кражи данных.",
+      "en": "Mobile devices communicate via Wi-Fi, Bluetooth, NFC, infrared and USB (the only wired method). MDM methods include storage segmentation/containerization, content management and application management (whitelisting). Jailbreaking (iOS) and rooting (Android) bypass security; sideloading installs unapproved apps. Safeguards: screen locks, biometrics, context-aware authentication, remote wiping and full device encryption.",
+      "terms": [["NFC", "бесконтактная связь на малом расстоянии"], ["COPE", "корпоративное устройство с личным использованием"], ["Containerization", "изолированный контейнер для рабочих данных"], ["Sideloading", "установка приложений в обход магазина"]]
+    },
+    {
+      "h_ru": "Высокая доступность и резервирование",
+      "h_en": "Cybersecurity Resilience: High Availability and Redundancy",
+      "ru": "**High availability** — минимум простоев. Три принципа: **устранить single points of failure**, обеспечить **reliable crossover** (резервное питание, связь), **обнаруживать отказы сразу** (мониторинг).\n**Five nines** — 99,999% доступности, простой менее **5,26 минут в год**. Шаги: стандартизация систем, **clustering** (группа устройств выглядит как одно), shared component systems.\n**Single point of failure** — элемент, отказ которого валит всю систему (железо, процесс, данные, коммунальная услуга, даже ключевой сотрудник).\n**N+1** — у каждого компонента (N) есть минимум один резерв (+1), как запаска в машине; это не полное резервирование.\n**RAID**: **mirroring** (копия на втором диске), **striping** (данные разбиты по дискам), **parity** (striping + контрольные суммы). Кроме RAID 0, потеря одного диска не приводит к потере данных.\n**STP** — блокирует избыточные пути, предотвращая петли; при отказе разблокирует резервный порт.\n**Router redundancy** — виртуальный IP шлюза; при отказе активного роутера резервный берёт роль — **first-hop redundancy**.\n**Location redundancy**: synchronous (реальное время, большая полоса, площадки рядом), asynchronous (почти реальное время, меньше полосы), point-in-time (периодически). **Fault tolerance** — работа при отказе компонентов (data mirroring); **IOS resilience** — защищённый **primary bootset**.",
+      "en": "High availability rests on eliminating single points of failure, providing reliable crossover and detecting failures as they occur. Five nines means 99.999% availability, under 5.26 minutes of downtime per year. N+1 redundancy gives each component at least one backup. RAID uses mirroring, striping and parity. STP keeps redundant links loop-free. First-hop redundancy lets a standby router take over the virtual gateway IP. Location redundancy can be synchronous, asynchronous or point-in-time.",
+      "terms": [["Single point of failure", "единая точка отказа"], ["Five nines", "99,999% доступности"], ["N+1 redundancy", "один резерв на каждый компонент"], ["First-hop redundancy", "резервирование шлюза по умолчанию"]]
+    },
+    {
+      "h_ru": "Бэкапы, питание, HVAC, физические объекты",
+      "h_en": "System and Data Backups, Power, HVAC",
+      "ru": "**Backups** — одна из самых эффективных защит от потери данных; хранить **off-site**. Учитывать: **frequency** (полный бэкап раз в неделю/месяц + частичные; много частичных = дольше восстановление), **storage** (ротация на удалённую площадку), **security** (пароль на бэкап), **validation** (проверять целостность).\nПитание: ЦОД на отдельной линии, два и более ввода от разных подстанций, power conditioning, резервное питание, **UPS** для корректного выключения.\nТермины:\n- Excess: **spike** (кратковременно высокое напряжение), **surge** (длительно высокое);\n- Loss: **fault** (кратковременная потеря), **blackout** (полная потеря);\n- Degradation: **sag/dip** (кратковременно низкое), **brownout** (длительно низкое), **inrush current** (начальный бросок тока).\n**HVAC** — температура, влажность, воздух; «умные» HVAC с доступом подрядчиков расширяют круг лиц с доступом → риск. Меры для объектов: контроль доступа и CCTV, правила для гостей, тесты физической безопасности, шифрованные бейджи, DR и BC планы, обучение, учёт активов.",
+      "en": "Back up data regularly and store it off-site, considering frequency, storage, security (password-protect) and validation. Power best practices: separate supply, redundant feeds, power conditioning, backup power and UPS. Spike = momentary high voltage, surge = prolonged high voltage, fault = momentary loss, blackout = complete loss, sag = momentary low voltage, brownout = prolonged low voltage. HVAC controls temperature, humidity and airflow; contractor access to smart HVAC is a risk.",
+      "terms": [["UPS", "источник бесперебойного питания"], ["Brownout", "длительное пониженное напряжение"], ["Spike", "кратковременный скачок напряжения"], ["HVAC", "отопление, вентиляция, кондиционирование"]]
+    },
+    {
+      "h_ru": "Встроенные системы, IoT, VoIP и deception",
+      "h_en": "Embedded and Specialized Systems",
+      "ru": "**Stuxnet** — червь, атаковавший **SCADA**/ICS. SCADA проектировали без связи с Интернетом, поэтому безопасность не учитывали; защита — **отделить SCADA-сеть от LAN**.\n**IoT** сильно расширяет attack surface; заражённые умные устройства использовались для крупнейших DDoS. IoT использует **RTOS** (уязвимости: code injection, DoS, priority inversion). Проверка — сканер **Shodan**; связь — сотовая, радио, **Zigbee** (WPAN). Защита: защищённый Wi-Fi, знать все устройства и их функции, защитить смартфоны и приложения.\n**Embedded systems** уязвимы к **timing attack** — разновидности **side-channel attack** (по времени ответа, энергопотреблению, излучению, звуку). **SoC** (Raspberry Pi, Arduino, FPGA) — часто слабая аутентификация и нет патчей.\n**VoIP**: шифровать голос, SSH для шлюзов, менять пароли по умолчанию, IDS против ARP poisoning, сильная аутентификация против registration spoofing, proxy impersonation, call hijacking, VoIP-aware firewall.\nСпецсистемы: медицина (кардиостимуляторы), авто (трекинг, jamming, spoofing), авиация и дроны (GPS spoofing, deauth).\n**Deception**: **honeypot** (одна приманка-сервер), **honeynet** (сеть приманок), **honeyfile** (фальшивый файл), **DNS sinkhole** (не даёт резолвить вредоносные домены).",
+      "en": "Stuxnet targeted SCADA systems; separate the SCADA network from the LAN. IoT devices use RTOS, expand the attack surface and have been used in massive DDoS attacks; Shodan finds vulnerable IoT devices; Zigbee is a WPAN protocol. Timing attacks on embedded systems are side-channel attacks. VoIP needs encryption, SSH, changed defaults, IDS and strong authentication. Deception technologies include honeypots, honeynets, honeyfiles and DNS sinkholes.",
+      "terms": [["SCADA", "система управления промышленными процессами"], ["Side-channel attack", "атака по побочным каналам"], ["Honeypot", "сервер-приманка"], ["DNS sinkhole", "блокировка резолва вредоносных доменов"]]
+    }
+  ],
+  "tables": [
+    {"title": "Insecure vs secure protocols", "head": ["Insecure (port)", "Secure alternative", "Note"], "rows": [
+      ["Telnet (TCP 23)", "SSH (TCP 22)", "SSH encrypts credentials and data"],
+      ["FTP", "FTPS / SCP", "FTPS adds TLS/SSL; SCP runs over SSH"],
+      ["HTTP (80)", "HTTPS (SSL/TLS)", "TLS replaces SSL"],
+      ["SNMPv1/v2", "SNMPv3", "cryptography against eavesdropping/tampering"],
+      ["POP (110), IMAP (143)", "POP/IMAP over SSL/TLS, S/MIME", "S/MIME = signed + encrypted email"],
+      ["DNS", "DNSSEC", "digital signatures"]
+    ]},
+    {"title": "EAP methods", "head": ["Method", "Client cert", "Server cert", "Deploy", "Security"], "rows": [
+      ["EAP-TLS", "Yes", "Yes", "Difficult", "High"],
+      ["PEAP", "No", "Yes", "Moderate", "Medium"],
+      ["EAP-TTLS", "No", "Yes", "Moderate", "Medium"],
+      ["EAP-FAST", "No", "No", "Easy", "Medium"]
+    ]},
+    {"title": "Power events", "head": ["Category", "Term", "Meaning"], "rows": [
+      ["Excess", "Spike / Surge", "momentary / prolonged high voltage"],
+      ["Loss", "Fault / Blackout", "momentary / complete loss of power"],
+      ["Degradation", "Sag (dip) / Brownout", "momentary / prolonged low voltage"],
+      ["Degradation", "Inrush current", "initial surge of power"]
+    ]}
+  ],
+  "labs": [
+    {"name": "12.2.11 Lab — Investigating OWASP",
+     "ru": "В лабе изучали OWASP Top 10 (выбирали категории, описывали их и способы предотвращения), а также страницы сообщества OWASP: Vulnerabilities (уязвимость — изъян в приложении, который может эксплуатировать злоумышленник) и Attacks (атака — техника эксплуатации уязвимости). Вывод: OWASP — главный открытый источник знаний о безопасности веб-приложений.",
+     "cmds": ["https://owasp.org/Top10", "owasp.org/www-community/vulnerabilities", "owasp.org/www-community/attacks"]},
+    {"name": "12.7.13 Packet Tracer — Implement Physical Security with IoT Devices",
+     "ru": "Подключили IoT-устройства (сирену, дверь, датчик движения, веб-камеру) к домашней Wi-Fi сети через DHCP, связали дверь и сирену IoT-кабелем, создали IoT-сервер регистрации и зарегистрировали на нём устройства. Через веб-браузер ПК управляли устройствами и наблюдали, как открытие двери включает сирену, а датчик движения реагирует. Вывод: сервер регистрации позволяет удалённо мониторить и управлять IoT-средствами физической безопасности.",
+     "cmds": ["IoT registration server", "DHCP", "ALT+click (взаимодействие с устройством в PT)"]}
+  ],
+  "traps": [
+    "Type II (false acceptance) — самая важная ошибка биометрии для контроля доступа; Type I — false rejection.",
+    "WPA2 = обязательный AES + CCMP вместо TKIP. WPS отключать — PIN подбирается brute-force.",
+    "EAP-TLS — единственный с сертификатами и на клиенте, и на сервере; EAP-FAST — без сертификатов.",
+    "SSH — TCP 22, Telnet — TCP 23; RIP — максимум 15 хопов; POP 110, IMAP 143, HTTP 80.",
+    "Spike/sag — кратковременно, surge/brownout — длительно; blackout — полная потеря питания.",
+    "Honeypot — одна приманка, honeynet — сеть приманок, honeyfile — файл-приманка, DNS sinkhole — блок доменов.",
+    "USB — единственный проводной способ связи мобильного устройства; sideloading менее инвазивен, чем jailbreaking/rooting."
+  ],
+  "questions": [
+    {"type": "mc", "q": "Which biometric error type is normally considered the most important for an access control system because it allows an impostor to gain entry?",
+     "options": ["Type I error – false rejection", "Type II error – false acceptance", "crossover error rate", "enrollment error"], "answer": 1,
+     "explain_ru": "Type II (false acceptance) пускает того, кого пускать нельзя — поэтому считается самой важной ошибкой. Type I (false rejection) вредит бизнесу, но не безопасности. CER — метрика общей точности.",
+     "keywords": [["false acceptance", "ложный допуск — ошибка II рода"], ["false rejection", "ложный отказ — ошибка I рода"]]},
+    {"type": "mc", "q": "A network administrator must manage routers remotely and prevent credentials from being captured in Wireshark. Which protocol and port should be used?",
+     "options": ["Telnet over TCP port 23", "HTTP over TCP port 80", "SSH over TCP port 22", "POP over TCP port 110"], "answer": 2,
+     "explain_ru": "SSH (TCP 22) шифрует сеанс, включая логин и пароль. Telnet (TCP 23) передаёт всё открытым текстом — в Wireshark виден пароль. HTTP и POP не предназначены для управления и тоже не шифруют.",
+     "keywords": [["SSH", "защищённое удалённое подключение"], ["plaintext", "открытый текст"]]},
+    {"type": "mc", "q": "A company wants Internet users to reach its public web and mail servers without giving them access to the internal LAN. Where should these servers be placed?",
+     "options": ["in a VLAN on the internal LAN", "in a DMZ", "in the extranet zone", "behind the internal router"], "answer": 1,
+     "explain_ru": "DMZ — небольшая сеть между доверенной LAN и Интернетом; веб- и почтовые серверы ставят именно туда, чтобы не компрометировать внутреннюю сеть.",
+     "keywords": [["DMZ", "демилитаризованная зона"], ["untrusted network", "недоверенная сеть (Интернет)"]]},
+    {"type": "mc", "q": "Which wireless security standard introduced the mandatory use of AES and replaced TKIP with CCMP?",
+     "options": ["WEP", "WPA", "WPS", "WPA2"], "answer": 3,
+     "explain_ru": "WPA2 (2006) сделал AES обязательным и заменил TKIP на CCMP. WPA ввёл TKIP и MIC, WEP — первый слабый протокол, WPS — подключение по PIN.",
+     "keywords": [["WPA2", "AES + CCMP"], ["TKIP", "протокол ключей WPA"]]},
+    {"type": "mc", "q": "Which EAP method requires both a client certificate and a server certificate and provides the highest security?",
+     "options": ["PEAP", "EAP-FAST", "EAP-TTLS", "EAP-TLS"], "answer": 3,
+     "explain_ru": "EAP-TLS требует сертификаты на клиенте и сервере, сложен во внедрении, но даёт высокую защиту. PEAP и EAP-TTLS требуют только серверный сертификат, EAP-FAST — никаких.",
+     "keywords": [["EAP-TLS", "взаимные сертификаты"], ["PEAP", "только серверный сертификат"]]},
+    {"type": "mc", "q": "An employee installs an unapproved app from a third-party app store by bypassing the approved app settings, without jailbreaking or rooting the phone. What is this called?",
+     "options": ["sideloading", "rooting", "jailbreaking", "containerization"], "answer": 0,
+     "explain_ru": "Sideloading — установка неодобренных приложений в обход настроек; менее инвазивно, чем jailbreaking (Apple) или rooting (Android), но тоже риск. Containerization — разделение рабочих и личных данных.",
+     "keywords": [["sideloading", "установка приложений в обход магазина"], ["rooting", "получение полного админ-доступа на Android"]]},
+    {"type": "mc", "q": "A data center keeps one standby server, one standby power supply, one standby switch and one standby router ready to come online if a primary component fails. Which concept is this?",
+     "options": ["five nines", "N+1 redundancy", "clustering", "point-in-time replication"], "answer": 1,
+     "explain_ru": "N+1 — у каждого компонента (N) есть минимум один резервный (+1), как запасное колесо. Five nines — цель 99,999%, clustering — группа устройств как одно целое, point-in-time — периодическая репликация.",
+     "keywords": [["N+1 redundancy", "резерв +1 на каждый компонент"], ["single point of failure", "единая точка отказа"]]},
+    {"type": "mc", "q": "Monitoring equipment in a server room reports a prolonged period of low voltage. Which power event is this?",
+     "options": ["brownout", "sag", "surge", "blackout"], "answer": 0,
+     "explain_ru": "Brownout — длительное пониженное напряжение. Sag/dip — кратковременное понижение, surge — длительное повышение, blackout — полная потеря питания.",
+     "keywords": [["brownout", "длительно низкое напряжение"], ["sag", "кратковременно низкое напряжение"]]},
+    {"type": "multi", "q": "An administrator is replacing insecure protocols on the network. Which two protocols are secure choices because they use cryptography? (Choose two.)",
+     "options": ["Telnet", "SCP", "FTP", "SNMPv3", "HTTP"], "answer": [1, 3],
+     "explain_ru": "SCP передаёт файлы поверх SSH, SNMPv3 использует криптографию против прослушивания и подмены. Telnet, FTP и HTTP передают данные (и пароли) открытым текстом.",
+     "keywords": [["SCP", "безопасное копирование через SSH"], ["SNMPv3", "защищённая версия SNMP"]]},
+    {"type": "multi", "q": "Which three design principles are high availability systems based on? (Choose three.)",
+     "options": ["providing for reliable crossover", "obscurity", "eliminating single points of failure", "point-in-time replication", "detecting failures as they occur", "using WPS"], "answer": [0, 2, 4],
+     "explain_ru": "Три принципа high availability: устранение single points of failure, reliable crossover и обнаружение отказов по мере возникновения. Obscurity — стратегия defense-in-depth, point-in-time — вид репликации.",
+     "keywords": [["high availability", "высокая доступность"], ["reliable crossover", "надёжное переключение на резерв"]]},
+    {"type": "match", "q": "Match the network service security measure to its description.",
+     "pairs": [["DHCP snooping", "prevents rogue servers from providing IP addresses to clients"], ["DNSSEC", "uses digital signatures to protect name resolution"], ["NTP authentication", "verifies that the time server is trusted"], ["S/MIME", "sends digitally signed and encrypted email messages"], ["SCP", "securely transfers files using SSH"]],
+     "explain_ru": "DHCP snooping — против поддельных DHCP; DNSSEC — подписи для DNS; NTP authentication — доверенный сервер времени; S/MIME — подписанная и зашифрованная почта; SCP — копирование файлов поверх SSH.",
+     "keywords": [["DHCP snooping", "защита DHCP"], ["DNSSEC", "защищённый DNS"]]},
+    {"type": "match", "q": "Match the deception technology to its description.",
+     "pairs": [["Honeypot", "a single decoy system that mimics a server to lure attackers"], ["Honeynet", "a collection of decoy systems that mimics the network"], ["Honeyfile", "a dummy file with no real information that attracts attackers"], ["DNS sinkhole", "prevents resolution of specified malicious hostnames"]],
+     "explain_ru": "Honeypot — одна система-приманка; honeynet — сеть приманок; honeyfile — фальшивый файл; DNS sinkhole — не даёт резолвить вредоносные домены и уводит пользователей от них.",
+     "keywords": [["honeypot", "приманка для атакующего"], ["deception technology", "технологии обмана"]]}
+  ]
+}

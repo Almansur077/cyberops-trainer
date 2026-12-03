@@ -1,0 +1,175 @@
+{
+  "id": "M22",
+  "att": 2,
+  "title_en": "Governance and Compliance",
+  "title_ru": "Управление (governance) и соответствие требованиям (compliance)",
+  "summary_ru": "Модуль о том, кто в организации принимает решения по кибербезопасности, какие бывают политики безопасности, этика специалиста, законы США о киберпреступлениях и приватности, а также фреймворки ISO 27000, NIST, CIS, CSA CCM, SOC 2 и CMMC. На экзамене много вопросов «закон → о чём он» и «роль → что делает».",
+  "theory": [
+    {
+      "h_ru": "IT security governance и роли в управлении данными",
+      "h_en": "Governance and data governance roles",
+      "ru": "**Governance** определяет, кто имеет право принимать решения о рисках кибербезопасности, обеспечивает подотчётность и контроль, чтобы стратегия безопасности соответствовала целям бизнеса и законам. Ключевые роли:\n- **Data owner** — владелец данных: присваивает классификацию, решает, кто и по каким критериям получает доступ.\n- **Data controller** — определяет цели и способ обработки персональных данных.\n- **Data processor** — обрабатывает персональные данные по поручению controller.\n- **Data custodian** — технически реализует классификацию и контроли по правилам владельца (админ, который «держит ключи»).\n- **Data steward** — следит, чтобы данные служили бизнесу и соответствовали регуляторным требованиям.\n- **Data protection officer (DPO)** — курирует всю стратегию защиты данных.",
+      "en": "IT security governance defines who has authority to make decisions about cybersecurity risk and provides accountability and oversight. The data owner classifies assets and sets access criteria. The data custodian implements the technical controls defined by the owner. The data controller decides why and how personal data is processed, while the data processor processes it on the controller's behalf.",
+      "terms": [["Data owner", "владелец данных — классифицирует и решает о доступе"], ["Data custodian", "хранитель — технически реализует контроли"], ["Data controller", "определяет цели обработки персональных данных"], ["Data processor", "обрабатывает данные по поручению controller"], ["Data steward", "следит за соответствием данных бизнесу и регуляторике"], ["Data protection officer", "ответственный за стратегию защиты данных"]]
+    },
+    {
+      "h_ru": "Политика кибербезопасности и её виды",
+      "h_en": "Cybersecurity policies",
+      "ru": "**Cybersecurity policy** — документ высокого уровня: видение, цели, область действия и ответственность. Она показывает приверженность руководства безопасности, задаёт стандарты поведения, делает закупку и использование систем единообразными, определяет последствия нарушений и даёт команде безопасности поддержку топ-менеджмента. Виды:\n- **Master cybersecurity policy** — «генеральный план» всей программы безопасности.\n- **System-specific policy** — для конкретных устройств/систем: стандарты на разрешённое ПО, конфигурации ОС, железо, hardening.\n- **Issue-specific policy** — для отдельных операционных вопросов и ситуаций, где нужны более детальные указания.",
+      "en": "A cybersecurity policy is a high-level document describing the organization's security vision, goals, scope and responsibilities. A master policy is the strategic blueprint of the security program. A system-specific policy standardizes approved software, OS configurations, hardware and hardening for particular systems. An issue-specific policy addresses particular operational issues or conditions.",
+      "terms": [["Master cybersecurity policy", "главная политика, стратегический план"], ["System-specific policy", "политика для конкретных систем/устройств"], ["Issue-specific policy", "политика по конкретной проблеме/ситуации"]]
+    },
+    {
+      "h_ru": "Типы политик безопасности",
+      "h_en": "Types of security policies",
+      "ru": "Типичные политики в организации:\n- **Identification and authentication policy** — кто получает доступ к ресурсам и как проверяется личность.\n- **Password policy** — минимальные требования к паролям.\n- **Acceptable use policy (AUP)** — правила использования сетевых ресурсов.\n- **Remote access policy** — как подключаться удалённо и что доступно извне.\n- **Network maintenance policy** — процедуры обновления ОС и приложений.\n- **Incident handling policy** — как сообщать об инцидентах и реагировать.\n- **Data policy** — где хранятся данные, как классифицируются, обрабатываются и уничтожаются.\n- **Credential policy** — правила составления учётных данных.\n- **Organizational policy** — как в целом выполняется работа.",
+      "en": "An acceptable use policy defines the rules for accessing and using network resources. A remote access policy explains how to connect remotely and what can be accessed. A network maintenance policy covers updating operating systems and applications. An incident handling policy explains how to report and respond to security incidents. A data policy sets rules for storing, classifying, handling and disposing of data.",
+      "terms": [["Acceptable use policy (AUP)", "правила использования ресурсов сети"], ["Remote access policy", "политика удалённого доступа"], ["Incident handling policy", "политика обработки инцидентов"], ["Network maintenance policy", "политика обновления ОС и приложений"]]
+    },
+    {
+      "h_ru": "Этика специалиста по кибербезопасности",
+      "h_en": "Ethics of a cybersecurity specialist",
+      "ru": "Этика — «внутренний голос», подсказывающий, что правильно. Специалист должен учитывать и закон, и интересы организации. Три подхода из курса:\n- **Utilitarian ethics** — важны последствия: правильно то, что приносит наибольшее благо наибольшему числу людей.\n- **Rights approach** — у человека есть право на собственный выбор и фундаментальные права (правда, приватность, безопасность, справедливое применение законов), которые нельзя нарушать.\n- **Common good approach** — этично то, что выгодно всему сообществу.\nComputer Ethics Institute (Вашингтон) создал **Ten Commandments of Computer Ethics** — в основном список того, чего нельзя делать с компьютером.",
+      "en": "Utilitarian ethics judges an action by its consequences: the greatest good for the greatest number. The rights approach holds that individuals have fundamental rights, such as privacy and truth, that others' decisions must not violate. The common good approach favors actions that benefit the whole community. The Computer Ethics Institute published the Ten Commandments of Computer Ethics.",
+      "terms": [["Utilitarian ethics", "утилитаризм — наибольшее благо для большинства"], ["Rights approach", "подход прав личности"], ["Common good approach", "подход общего блага"], ["Ten Commandments of Computer Ethics", "10 заповедей компьютерной этики"]]
+    },
+    {
+      "h_ru": "Киберпреступность и источники права в США",
+      "h_en": "Cybercrime and cyber laws",
+      "ru": "Три категории киберпреступлений:\n- **Computer-targeted** — компьютер является целью (malware, взлом, DoS).\n- **Computer-assisted** — компьютер используется как инструмент (кража, мошенничество).\n- **Computer-incidental** — компьютер лишь хранит информацию, связанную с преступлением (например, нелегально скачанные видео).\nКиберпреступность растёт быстрее законов. С ней борются FBI IC3, InfraGard, SIIA. Три источника права в США: **statutory law** (законы Конгресса, напр. CFAA), **administrative law** (деятельность агентств — FCC, FTC), **common law** (судебные прецеденты). **FISMA** (2002) обязывает федеральные агентства иметь программу ИБ: оценка рисков, ежегодная инвентаризация ИТ-систем, политики и процедуры, обучение осведомлённости, тестирование контролей, реагирование на инциденты, план непрерывности операций.",
+      "en": "Cybercrime is computer-targeted (the computer is the victim), computer-assisted (the computer is the tool) or computer-incidental (the computer merely holds evidence). U.S. law comes from statutory, administrative and common law. FISMA requires federal agencies to run an information security program including risk assessments, an annual IT inventory, awareness training, control testing, incident response and continuity of operations.",
+      "terms": [["Computer-targeted crime", "компьютер — цель атаки"], ["Computer-assisted crime", "компьютер — инструмент преступления"], ["Computer-incidental crime", "компьютер лишь хранит улики"], ["Statutory law", "законы, принятые Конгрессом"], ["Administrative law", "право административных агентств"], ["Common law", "прецедентное право"], ["FISMA", "закон об ИБ федеральных агентств"]]
+    },
+    {
+      "h_ru": "Отраслевые законы и законы об уведомлении об утечках",
+      "h_en": "Industry-specific laws and breach notification laws",
+      "ru": "- **GLBA** (финансы) — ограничивает передачу данных третьим лицам, даёт клиентам право **opt-out**.\n- **SOX** (2002, бухучёт публичных компаний) — после корпоративных скандалов.\n- **PCI DSS** (платёжные карты) — формально добровольный контрактный стандарт, но за несоблюдение: повышенные комиссии, штрафы до $500 000, потеря права принимать карты.\n- **Криптография** — импорт/экспорт регулирует Bureau of Industry and Security (Dept. of Commerce); страны могут ограничивать импорт из-за бэкдоров, анонимности граждан, «слишком высокой» приватности.\nОрганизации, собирающие данные, должны быть хорошими data custodians. Законы: **ECPA** (1986) — защищает email и телефонные переговоры от перехвата; **CFAA** (1986) — запрещает несанкционированный доступ к компьютерам, торговлю паролями, передачу вредоносного кода.",
+      "en": "GLBA affects the financial industry and gives individuals opt-out control over information sharing. SOX overhauled accounting standards for publicly traded companies. PCI DSS is a contractual standard protecting cardholder data; non-compliance can lead to fines and loss of card processing. ECPA protects electronic communications from unauthorized interception. CFAA prohibits unauthorized access to computers and trafficking in passwords.",
+      "terms": [["GLBA", "Gramm-Leach-Bliley Act — финансовый сектор, opt-out"], ["SOX", "Sarbanes-Oxley — отчётность публичных компаний"], ["PCI DSS", "стандарт защиты данных платёжных карт"], ["ECPA", "защита электронных коммуникаций"], ["CFAA", "закон против несанкционированного доступа"]]
+    },
+    {
+      "h_ru": "Законы о приватности и международное право",
+      "h_en": "Protecting privacy and international laws",
+      "ru": "Единого федерального закона о приватности в США нет, есть набор:\n- **Privacy Act of 1974** — честные практики обработки PII в федеральных агентствах.\n- **FOIA** — доступ к госзаписям, «презумпция раскрытия», 9 исключений.\n- **FERPA** — образовательные записи, принцип **opt-in**; права переходят к студенту в 18 лет или при поступлении в вуз.\n- **COPPA** — дети **до 13 лет**, нужно согласие родителей на сбор данных.\n- **CIPA** — защита детей **до 17 лет** от непристойного контента в интернете.\n- **VPPA** — данные о прокате видео; поправка 2013 позволяет (Netflix) хранить историю с согласия до 2 лет.\n- **HIPAA** — медицинская информация; электронные подписи: целостность, аутентификация, nonrepudiation.\n- **California SB 1386** — уведомлять людей об утечке их данных.\n- **Privacy policies** и **PIA** (privacy impact assessment) — обеспечивают правильную обработку PII.\nМеждународно: **Convention on Cybercrime** — первый международный договор (65 стран) о цифровых преступлениях; **EPIC** — некоммерческий центр за приватность.",
+      "en": "FERPA governs access to education records on an opt-in basis. COPPA protects children under 13 and requires parental consent before collecting their data. CIPA protects children under 17 from offensive internet content. HIPAA sets national standards for safeguarding health information. A privacy impact assessment (PIA) ensures PII is handled properly. The Convention on Cybercrime is the first international treaty addressing internet crime.",
+      "terms": [["PII", "персональные данные, позволяющие идентифицировать человека"], ["COPPA", "защита детей до 13 лет онлайн"], ["CIPA", "защита детей до 17 лет от вредного контента"], ["FERPA", "образовательные записи, opt-in"], ["HIPAA", "защита медицинской информации"], ["PIA", "оценка влияния на приватность"], ["Convention on Cybercrime", "первый международный договор о киберпреступлениях"]]
+    },
+    {
+      "h_ru": "ISO/IEC 27000 и двенадцать доменов",
+      "h_en": "The twelve domains of cybersecurity (ISO 27000)",
+      "ru": "**ISO/IEC 27000** — серия стандартов (ISO и IEC) с требованиями к **ISMS** — системе менеджмента ИБ (все административные, технические и операционные контроли). 12 независимых доменов: risk assessment (первый шаг управления рисками), security policy, organization of information security (модель governance), asset management (инвентаризация и классификация активов), human resources security (приём, перевод, увольнение), physical and environmental security, communications and operations management (технические контроли сетей и систем), information systems acquisition, development and maintenance, access controls, information security incident management, business continuity management, compliance. В отличие от модели OSI, это **peer model**: домены, а не слои, и каждый связан с остальными.",
+      "en": "ISO/IEC 27000 is a family of standards that define requirements for an information security management system (ISMS). It is organized into twelve independent domains such as risk assessment, asset management, human resources security, access controls, incident management, business continuity management and compliance. Unlike the layered OSI model, it is a peer model built from domains.",
+      "terms": [["ISMS", "система менеджмента информационной безопасности"], ["Asset management", "инвентаризация и классификация активов"], ["Human resources security", "безопасность при найме/переводе/увольнении"], ["Business continuity management", "сохранение критичных процессов после сбоя"], ["Compliance (domain)", "соответствие политикам, стандартам, законам"]]
+    },
+    {
+      "h_ru": "Control objectives, controls, SOA, состояния данных",
+      "h_en": "Control objectives and controls; ISO and the CIA triad, states of data, safeguards",
+      "ru": "- **Control objectives (ISO 27001)** — высокоуровневые требования к ISMS, служат чек-листом аудита; прохождение аудита = соответствие ISO 27001.\n- **Controls (ISO 27002)** — как именно достичь целей. Пример: цель — контролировать доступ к сети через аутентификацию; контроль — пароли от 8 символов разных типов.\n- ISO 27000 универсален, поэтому организация выбирает применимые домены и контроли через **statement of applicability (SOA)** под свои приоритеты CIA.\n- Контроли охватывают три состояния данных: **in transit** (отвечает сетевая команда), **in process** (программисты, операторы ввода), **at rest** (поддержка железа/хранилищ).\n- **Safeguards**: политику задаёт топ-менеджмент, а реализуют её ИТ-специалисты.",
+      "en": "Control objectives (ISO 27001) state high-level ISMS requirements and serve as an audit checklist. Controls (ISO 27002) describe how to achieve those objectives. Organizations tailor the framework with a statement of applicability (SOA) based on their confidentiality, integrity and availability priorities. ISO controls address data in transit, at rest and in process.",
+      "terms": [["Control objective", "цель контроля (ISO 27001)"], ["Control", "конкретная мера (ISO 27002)"], ["Statement of applicability (SOA)", "заявление о применимости контролей"], ["Data at rest / in transit / in process", "данные хранятся / передаются / обрабатываются"]]
+    },
+    {
+      "h_ru": "NIST Workforce Framework, CIS Controls, CSA CCM, SOC 2, CMMC",
+      "h_en": "NIST Workforce Framework, CIS Controls, Cloud Controls Matrix, compliance attestations",
+      "ru": "- **NIST National Cybersecurity Workforce Framework** — 7 категорий работ: Operate and maintain, Protect and defend, Investigate, Collect and operate (denial and deception, сбор информации), Analyze (оценка для разведки), Oversee and govern (руководство), Securely provision (проектирование и создание безопасных систем).\n- **CIS Critical Security Controls** — три уровня: **basic** (мало ресурсов: инвентаризация железа и ПО, управление уязвимостями, контроль админ-привилегий, безопасные конфигурации, логи), **foundational** (+ защита почты/браузера, антималварь, порты, восстановление данных, boundary defense, need to know, Wi-Fi), **organizational** (+ обучение, безопасность приложений, реагирование на инциденты, пентесты и red team).\n- **CSA Cloud Controls Matrix (CCM)** — 197 control objectives в 17 доменах, де-факто стандарт облачной безопасности.\n- **SSAE 18 SOC 2** — независимый аудит контролей (security, availability, processing integrity, confidentiality, privacy): **Type I** — на момент времени, **Type II** — за период не менее 6 месяцев.\n- **CMMC** — для подрядчиков Министерства обороны США (DoD), 5 уровней от basic cyber hygiene до защиты от APT.",
+      "en": "The NIST Workforce Framework groups cybersecurity work into seven categories such as Protect and Defend, Investigate and Securely Provision. CIS controls are tiered into basic, foundational and organizational controls according to available resources. The CSA Cloud Controls Matrix is the de-facto standard for cloud security assurance. A SOC 2 Type I report covers a point in time, while Type II covers at least six months. CMMC certifies DoD suppliers across five levels.",
+      "terms": [["Securely provision", "проектирование и создание безопасных ИТ-систем"], ["Oversee and govern", "руководство и управление кибербезопасностью"], ["CIS basic controls", "базовые контроли для организаций с малыми ресурсами"], ["CSA CCM", "матрица облачных контролей"], ["SOC 2 Type I / Type II", "аудит на момент / за ≥6 месяцев"], ["CMMC", "сертификация подрядчиков DoD, 5 уровней"]]
+    }
+  ],
+  "tables": [
+    {"title": "U.S. laws and standards — what they protect", "head": ["Law / standard", "Area", "Key point"], "rows": [
+      ["FISMA (2002)", "Federal agencies", "Security program: risk assessment, annual IT inventory, training, IR, continuity"],
+      ["GLBA", "Finance", "Limits sharing with third parties, customer opt-out"],
+      ["SOX (2002)", "Corporate accounting", "Financial standards of publicly traded firms"],
+      ["PCI DSS", "Payment cards", "Contractual; fines up to $500,000, loss of card processing"],
+      ["ECPA (1986)", "Communications", "Email/phone protected from interception"],
+      ["CFAA (1986)", "Computer access", "Unauthorized access, password trafficking, damaging code"],
+      ["Privacy Act 1974", "Federal records", "Fair information practices for PII"],
+      ["FOIA", "Government records", "Public access, presumption of disclosure, 9 exemptions"],
+      ["FERPA", "Education records", "Opt-in; rights pass to student at 18"],
+      ["COPPA", "Children < 13", "Parental consent before collecting data"],
+      ["CIPA (2000)", "Children < 17", "Block offensive internet content"],
+      ["VPPA", "Video rentals", "2013 amendment: consent, up to 2 years"],
+      ["HIPAA", "Health info", "Safeguards; e-signatures: integrity, authentication, nonrepudiation"],
+      ["California SB 1386", "Breach notice", "Notify affected individuals"]
+    ]},
+    {"title": "NIST Workforce Framework — 7 categories", "head": ["Category", "Meaning"], "rows": [
+      ["Operate and maintain", "Support and administration of IT systems"],
+      ["Protect and defend", "Identify, analyze, mitigate threats"],
+      ["Investigate", "Investigate cyber events and attacks"],
+      ["Collect and operate", "Denial and deception ops, collection of info"],
+      ["Analyze", "Evaluate incoming info for intelligence value"],
+      ["Oversee and govern", "Leadership, management, advocacy"],
+      ["Securely provision", "Design, procure, build secure systems"]
+    ]}
+  ],
+  "labs": [
+    {"name": "22.1.6 Lab — Develop Cybersecurity Policies and Procedures",
+     "ru": "В лабе мы разбирали разницу между policy (общее требование руководства), standard (обязательное измеримое правило), guideline (рекомендация) и procedure (пошаговая инструкция). По сценарию медицинской компании проанализировали результаты аудита/пентеста (учётки уволенных сотрудников, слабые пароли, WEP, незашифрованные данные, непропатченные серверы, firewall «разрешить всё»), выбрали 5 самых опасных уязвимостей и для каждой предложили политику. Затем написали политику с процедурой и план распространения и оценки (обучение, подпись об ознакомлении, фишинг-тесты, аудиты, метрики).",
+     "cmds": ["SANS Security Policy Project templates"]},
+    {"name": "22.2.14 Lab — Create Your Personal Code of Ethical Conduct",
+     "ru": "Изучили подходы к этическим решениям: utilitarian, rights, common good, fairness/justice (и virtue). Сравнили профессиональные кодексы: Ten Commandments of Computer Ethics, (ISC)2, ACM. Составили личный кодекс из 10 пунктов по убыванию важности и ответили на рефлексивные вопросы (пример неэтичного поведения компании после утечки, слабость утилитаризма — может оправдать вред меньшинству).",
+     "cmds": []},
+    {"name": "22.2.15 Lab — Recommend Security Measures to Meet Compliance Requirements",
+     "ru": "Изучали HIPAA Security Rule: PHI/ePHI, три группы safeguards (administrative, physical, technical) и технические стандарты §164.312 — access control, audit controls, integrity, person or entity authentication, transmission security; шаги бывают required и addressable. Для небольшой стоматологической клиники подобрали реальные меры (уникальные учётки, автоблокировка экрана, шифрование дисков, MFA, TLS, резервные копии). Сравнили с 12 требованиями PCI DSS: многие контроли общие.",
+     "cmds": []}
+  ],
+  "traps": [
+    "Data owner решает и классифицирует, а data custodian технически реализует контроли — не путай.",
+    "Data controller определяет ЦЕЛИ обработки, data processor обрабатывает ПО ПОРУЧЕНИЮ controller.",
+    "COPPA — дети до 13 лет (согласие родителей), CIPA — дети до 17 лет (фильтрация контента).",
+    "FERPA работает по принципу opt-in, а GLBA даёт клиентам opt-out.",
+    "Control objectives — ISO 27001 (что нужно), controls — ISO 27002 (как сделать); SOA — выбор применимых контролей.",
+    "SOC 2 Type I — на конкретный момент времени, Type II — за период минимум 6 месяцев."
+  ],
+  "questions": [
+    {"type": "mc", "q": "A database administrator configures encryption and access permissions on a file server exactly as specified by the department manager who classified the data. Which data governance role is the administrator performing?",
+     "options": ["data owner", "data steward", "data custodian", "data processor"], "answer": 2,
+     "explain_ru": "Data custodian технически реализует классификацию и контроли по правилам, которые установил владелец (data owner). Data owner сам классифицирует и решает о доступе, steward следит за соответствием бизнесу и регуляторике, processor обрабатывает персональные данные по поручению controller.",
+     "keywords": [["data custodian", "реализует технические контроли"], ["data owner", "классифицирует данные и определяет доступ"]]},
+    {"type": "mc", "q": "Which type of cybersecurity policy establishes standardization for approved applications, operating system configurations, hardware, and hardening countermeasures for particular devices?",
+     "options": ["issue-specific policy", "system-specific policy", "master cybersecurity policy", "acceptable use policy"], "answer": 1,
+     "explain_ru": "System-specific policy разрабатывается для конкретных устройств и систем и стандартизирует ПО, конфигурации и hardening. Master — общий стратегический план, issue-specific — по отдельной операционной проблеме, AUP — правила использования ресурсов сети.",
+     "keywords": [["system-specific policy", "политика для конкретных систем"], ["hardening", "усиление защиты системы"]]},
+    {"type": "mc", "q": "During an investigation, police find that an employee's workstation was used only to store illegally downloaded movies. The computer was not used to attack anyone. Which category of cybercrime does this represent?",
+     "options": ["computer-assisted crime", "computer-targeted crime", "cyber espionage", "computer-incidental crime"], "answer": 3,
+     "explain_ru": "Computer-incidental — компьютер лишь хранит информацию, связанную с преступлением, но не является ни целью, ни инструментом. Computer-targeted — компьютер атакован (malware, DoS), computer-assisted — компьютер используется для кражи или мошенничества.",
+     "keywords": [["computer-incidental", "компьютер только хранит улики"], ["computer-assisted", "компьютер — инструмент"]]},
+    {"type": "mc", "q": "An online retailer stores and processes customer credit card numbers. Which standard must the retailer comply with to avoid higher transaction fees and possible loss of the ability to process payment cards?",
+     "options": ["PCI DSS", "GLBA", "SOX", "FERPA"], "answer": 0,
+     "explain_ru": "PCI DSS — контрактный стандарт защиты данных держателей карт; за несоблюдение — повышенные комиссии, штрафы до $500 000 и потеря права обрабатывать карты. GLBA — финансовые организации и opt-out, SOX — бухгалтерия публичных компаний, FERPA — образовательные записи.",
+     "keywords": [["cardholder data", "данные держателя карты"], ["PCI DSS", "стандарт индустрии платёжных карт"]]},
+    {"type": "mc", "q": "A security manager justifies a decision by saying that it produces the greatest good for the greatest number of people. Which ethical perspective is being applied?",
+     "options": ["rights approach", "common good approach", "utilitarian ethics", "fairness approach"], "answer": 2,
+     "explain_ru": "Utilitarian ethics оценивает действие по последствиям: наибольшее благо для наибольшего числа людей. Rights approach защищает фундаментальные права каждого, common good — благо сообщества в целом.",
+     "keywords": [["utilitarian", "утилитарный — по последствиям"], ["greatest good", "наибольшее благо"]]},
+    {"type": "mc", "q": "A U.S. gaming website wants to collect email addresses from users who are 11 years old. Which law requires the site to obtain parental consent first?",
+     "options": ["CIPA", "COPPA", "FERPA", "VPPA"], "answer": 1,
+     "explain_ru": "COPPA защищает приватность детей до 13 лет и требует согласия родителей на сбор их данных. CIPA — защита детей до 17 лет от непристойного контента, FERPA — образовательные записи, VPPA — данные о прокате видео.",
+     "keywords": [["COPPA", "Children's Online Privacy Protection — дети до 13"], ["parental consent", "согласие родителей"]]},
+    {"type": "match", "q": "Match the U.S. law to the area it primarily addresses.",
+     "pairs": [["GLBA", "information sharing by financial institutions"], ["SOX", "accounting standards of publicly traded companies"], ["HIPAA", "safeguarding individuals' health information"], ["FERPA", "access to education records"], ["CFAA", "unauthorized access to computer systems"]],
+     "explain_ru": "GLBA — финансы (opt-out), SOX — корпоративная отчётность после скандалов, HIPAA — медицинские данные, FERPA — образовательные записи (opt-in), CFAA — несанкционированный доступ и торговля паролями.",
+     "keywords": [["GLBA", "Gramm-Leach-Bliley Act"], ["SOX", "Sarbanes-Oxley Act"], ["CFAA", "Computer Fraud and Abuse Act"]]},
+    {"type": "mc", "q": "An organization adopting ISO 27000 wants to document which control objectives and controls apply to its environment based on its confidentiality, integrity, and availability priorities. Which document should it produce?",
+     "options": ["statement of applicability (SOA)", "privacy impact assessment (PIA)", "master cybersecurity policy", "attestation report"], "answer": 0,
+     "explain_ru": "Statement of applicability (SOA) позволяет выбрать из универсального ISO 27000 подходящие цели и контроли под приоритеты CIA. PIA касается обработки PII, master policy — стратегический план, attestation report — результат аудита SOC.",
+     "keywords": [["statement of applicability", "заявление о применимости"], ["CIA triad", "конфиденциальность, целостность, доступность"]]},
+    {"type": "mc", "q": "A client asks a cloud service provider for an independent audit report proving that its security controls have been operating effectively over a period of at least six months. Which report should the provider supply?",
+     "options": ["SOC 2 Type I", "CMMC level 1", "CSA Cloud Controls Matrix", "SOC 2 Type II"], "answer": 3,
+     "explain_ru": "SSAE 18 SOC 2 Type II подтверждает, что контроли управлялись в течение периода не менее 6 месяцев. Type I — только на конкретный момент времени. CMMC — для подрядчиков DoD, CCM — матрица облачных контролей, а не отчёт аудита.",
+     "keywords": [["Type II", "за период ≥ 6 месяцев"], ["Type I", "на момент времени"], ["attestation", "подтверждение аудитором"]]},
+    {"type": "multi", "q": "Which three elements does FISMA require federal agencies to include in their information security programs? (Choose three.)",
+     "options": ["opt-out provisions for customers", "risk assessments", "parental consent procedures", "an annual inventory of IT systems", "security awareness training", "a SOC 2 attestation report"], "answer": [1, 3, 4],
+     "explain_ru": "FISMA требует: risk assessments, annual inventory of IT systems, политики и процедуры, security awareness training, тестирование контролей, incident response, continuity of operations plan. Opt-out — это GLBA, parental consent — COPPA, SOC 2 — добровольный аудит сервис-провайдеров.",
+     "keywords": [["FISMA", "Federal Information Security Management Act"], ["annual inventory", "ежегодная инвентаризация"]]},
+    {"type": "multi", "q": "A small organization with limited resources and expertise wants to start with the CIS basic controls. Which two controls belong to this group? (Choose two.)",
+     "options": ["inventory and control of hardware and software assets", "penetration tests and red team exercises", "continuous vulnerability management", "security awareness and training program", "boundary defense"], "answer": [0, 2],
+     "explain_ru": "Basic controls: инвентаризация железа и ПО, continuous vulnerability management, контроль админ-привилегий, безопасные конфигурации, мониторинг логов. Boundary defense — foundational, обучение и red team/пентесты — organizational.",
+     "keywords": [["basic controls", "базовые контроли CIS"], ["foundational", "средний уровень"], ["organizational", "высший уровень"]]},
+    {"type": "match", "q": "Match the ISO 27000 domain to its description.",
+     "pairs": [["Asset management", "inventory and classification scheme for information assets"], ["Human resources security", "procedures for employees joining, moving within, and leaving"], ["Business continuity management", "maintaining and recovering critical activities after a disruption"], ["Risk assessment", "first step that determines the value of risk for a threat"], ["Compliance", "ensuring conformance with policies, standards, and regulations"]],
+     "explain_ru": "Asset management — инвентаризация активов; human resources security — приём/перевод/увольнение; business continuity — восстановление критичных процессов; risk assessment — первый шаг управления рисками; compliance — соответствие политикам и законам.",
+     "keywords": [["asset management", "управление активами"], ["business continuity", "непрерывность бизнеса"]]}
+  ]
+}

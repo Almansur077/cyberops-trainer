@@ -1,0 +1,593 @@
+{
+ "id": "M02",
+ "att": 1,
+ "title_en": "Securing Networks",
+ "title_ru": "Защита сетей",
+ "summary_ru": "Почему сети нужно защищать, откуда приходят атаки (attack vectors, потеря данных), базовые термины threat / vulnerability / risk / exploit, 4 стратегии управления риском и типы злоумышленников. Очень «терминологический» модуль — на экзамене спрашивают определения и сопоставления.",
+ "theory": [
+  {
+   "h_ru": "Зачем нужна сетевая безопасность",
+   "h_en": "Networks Are Targets / Reasons for Network Security",
+   "ru": "Сети атакуют постоянно — это видно на онлайн-картах угроз (например, Kaspersky Cyberthreat Real-Time Map). Безопасность сети напрямую связана с **business continuity** (непрерывностью бизнеса). Взлом может остановить e-commerce, привести к потере данных, нарушить приватность и целостность информации, вызвать потерю выручки, кражу интеллектуальной собственности, иски и даже угрозу общественной безопасности.\nИнструменты для админов: **Cisco Talos Intelligence Group** (threat intelligence) и **Cisco PSIRT** (Product Security Incident Response Team — реагирование на уязвимости в продуктах Cisco). В видео модуля подчёркивается подход **Defense in Depth** — многоуровневая защита.",
+   "en": "Network security directly relates to an organization's business continuity. Breaches can disrupt e-commerce, cause loss of business data, threaten privacy, and compromise information integrity. Cisco Talos and Cisco PSIRT help administrators develop threat mitigation techniques. A layered defense-in-depth approach is recommended.",
+   "terms": [
+    [
+     "Business continuity",
+     "непрерывность бизнеса"
+    ],
+    [
+     "Cisco Talos",
+     "группа Cisco по разведке угроз"
+    ],
+    [
+     "PSIRT",
+     "команда Cisco по инцидентам безопасности продуктов"
+    ],
+    [
+     "Defense in depth",
+     "эшелонированная (многоуровневая) защита"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Векторы атак: внутренние и внешние",
+   "h_en": "Vectors of Network Attacks",
+   "ru": "**Attack vector** — путь, по которому злоумышленник получает доступ к серверу, хосту или сети. Векторы бывают извне и изнутри.\nВнутренний пользователь (сотрудник) может случайно или намеренно:\n- скопировать конфиденциальные данные на флешку, в почту, мессенджер;\n- скомпрометировать внутренние серверы или сетевые устройства;\n- отключить критичное соединение и вызвать простой;\n- вставить заражённую флешку в корпоративный ПК.\nВажно: **внутренние угрозы могут причинить больше вреда, чем внешние** — у сотрудника уже есть доступ и знание сети.",
+   "en": "An attack vector is a path by which a threat actor can gain access to a server, host, or network. Attack vectors can originate from inside or outside the corporate network. Internal threats have the potential to cause greater damage than external threats because insiders already have access.",
+   "terms": [
+    [
+     "Attack vector",
+     "вектор атаки — путь проникновения"
+    ],
+    [
+     "Internal threat",
+     "внутренняя угроза"
+    ],
+    [
+     "Network outage",
+     "отказ/простой сети"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Векторы потери данных",
+   "h_en": "Data Loss Vectors",
+   "ru": "**Data loss / exfiltration** — когда данные намеренно или случайно утекают, крадутся или теряются.\n- **Email / social networking** — самый частый вектор: перехваченные письма и сообщения IM.\n- **Unencrypted devices** — украденный ноутбук без шифрования отдаёт все данные.\n- **Cloud storage devices** — слабые настройки доступа к облаку.\n- **Removable media** — несанкционированное копирование на USB или потеря флешки.\n- **Hard copy** — бумаги нужно уничтожать (шредер), иначе их достанут из мусора.\n- **Improper access control** — слабые или украденные пароли; **пароли — первая линия защиты**.",
+   "en": "The most common data loss vector is email and social networking. A stolen laptop exposes data if it is not encrypted. Weak cloud security settings can lead to data loss. Passwords are the first line of defense; weak or stolen passwords give attackers easy access.",
+   "terms": [
+    [
+     "Data exfiltration",
+     "вывод (утечка) данных"
+    ],
+    [
+     "Removable media",
+     "съёмные носители"
+    ],
+    [
+     "Hard copy",
+     "бумажные копии"
+    ],
+    [
+     "Improper access control",
+     "неправильный контроль доступа"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Угроза, уязвимость, риск, эксплойт, поверхность атаки",
+   "h_en": "Threat, Vulnerability, Attack Surface, Exploit, Risk",
+   "ru": "- **Asset** — то, что ценно: данные, интеллектуальная собственность, серверы, смартфоны.\n- **Threat** — потенциальная опасность для актива.\n- **Vulnerability** — слабость в системе или её дизайне, которую может использовать угроза.\n- **Attack surface** — **сумма всех уязвимостей**, доступных атакующему (все точки входа и выхода данных).\n- **Exploit** — механизм использования уязвимости. **Remote exploit** работает по сети без учётной записи на цели; **local exploit** — у атакующего уже есть пользовательский или админский доступ (не обязательно физический!).\n- **Risk** — **вероятность**, что конкретная угроза использует конкретную уязвимость и причинит ущерб.\nАналогия: дом — актив; открытое окно — уязвимость; вор — угроза; отмычка — эксплойт; шанс, что вор залезет, — риск.",
+   "en": "A threat is a potential danger to an asset. A vulnerability is a weakness that a threat could exploit. The attack surface is the total sum of vulnerabilities accessible to an attacker. An exploit is the mechanism used to leverage a vulnerability; it can be remote or local. Risk is the likelihood that a threat will exploit a vulnerability and cause an undesirable consequence.",
+   "terms": [
+    [
+     "Threat",
+     "угроза"
+    ],
+    [
+     "Vulnerability",
+     "уязвимость"
+    ],
+    [
+     "Attack surface",
+     "поверхность атаки"
+    ],
+    [
+     "Exploit",
+     "эксплойт — способ использовать уязвимость"
+    ],
+    [
+     "Risk",
+     "риск — вероятность ущерба"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Четыре стратегии управления риском",
+   "h_en": "Risk Management Strategies",
+   "ru": "Risk management балансирует стоимость защиты и выгоду от защиты актива.\n- **Risk acceptance** — защита дороже самого риска → принимаем риск, ничего не делаем.\n- **Risk avoidance** — полностью убираем деятельность/устройство, которое создаёт риск (теряем и пользу от него).\n- **Risk reduction** — уменьшаем вероятность или ущерб мерами защиты. **Самая распространённая стратегия**.\n- **Risk transfer** — перекладываем риск на третью сторону, например **страховую компанию**.\nПример: сервер со старой ОС. Accept — оставить как есть; avoid — выключить сервер; reduce — поставить firewall и патчи; transfer — купить киберстраховку.",
+   "en": "Risk acceptance: the cost of mitigation outweighs the cost of the risk, so no action is taken. Risk avoidance: eliminate the activity or device that presents the risk. Risk reduction: take action to decrease exposure or impact; it is the most commonly used strategy. Risk transfer: shift some or all of the risk to a willing third party such as an insurer.",
+   "terms": [
+    [
+     "Risk acceptance",
+     "принятие риска"
+    ],
+    [
+     "Risk avoidance",
+     "избегание риска"
+    ],
+    [
+     "Risk reduction",
+     "снижение риска (самое частое)"
+    ],
+    [
+     "Risk transfer",
+     "передача риска (страховка)"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Хакеры: white, grey, black hat",
+   "h_en": "Hacker vs. Threat Actor",
+   "ru": "Слово «hacker» многозначно: от талантливого программиста до преступника. В курсе используют термин **threat actor**.\n- **White hat** — этичные хакеры, действуют легально, например делают **penetration tests** с разрешения.\n- **Grey hat** — нарушают закон или этику, но не ради личной выгоды и не ради вреда. Пример: взломал сеть без разрешения и **публично раскрыл уязвимость**.\n- **Black hat** — преступники, ломают ради выгоды или из злого умысла.",
+   "en": "White hat hackers are ethical hackers who use their skills for legal purposes, such as authorized penetration testing. Grey hat hackers commit questionable acts but not for personal gain or to cause damage, for example compromising a network without permission and then disclosing the vulnerability publicly. Black hat hackers are criminals who violate security for personal gain or malicious reasons.",
+   "terms": [
+    [
+     "White hat",
+     "этичный хакер"
+    ],
+    [
+     "Grey hat",
+     "«серый» хакер — без разрешения, но без корысти"
+    ],
+    [
+     "Black hat",
+     "хакер-преступник"
+    ],
+    [
+     "Penetration test",
+     "тест на проникновение"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Эволюция злоумышленников",
+   "h_en": "Evolution of Threat Actors",
+   "ru": "- **Script kiddies** — появились в 1990-х; подростки/новички, запускают **готовые скрипты и инструменты**, обычно не ради денег.\n- **Vulnerability brokers** — обычно grey hat; ищут эксплойты и сообщают вендорам, иногда за вознаграждение (bug bounty).\n- **Hacktivists** — grey hat, протестуют против политических/социальных идей: публикуют статьи и видео, сливают данные, проводят **DDoS**.\n- **Cybercriminals** — black hat, работают сами или на крупные преступные организации; цель — **деньги**. Живут в подпольной экономике: покупают/продают эксплойты, инструменты, украденные персональные данные и интеллектуальную собственность.\n- **State-sponsored** — работают на государство: шпионаж, кража гос. секретов, саботаж сетей других стран. «White или black» — зависит от точки зрения.",
+   "en": "Script kiddies are inexperienced actors who run existing scripts and tools, typically not for profit. Vulnerability brokers discover exploits and report them to vendors, sometimes for rewards. Hacktivists protest political or social ideas by leaking information and launching DDoS attacks. Cybercriminals are motivated by money. State-sponsored hackers steal government secrets, gather intelligence, and sabotage foreign networks.",
+   "terms": [
+    [
+     "Script kiddie",
+     "новичок с чужими инструментами"
+    ],
+    [
+     "Vulnerability broker",
+     "брокер уязвимостей"
+    ],
+    [
+     "Hacktivist",
+     "хактивист — хакер-активист"
+    ],
+    [
+     "State-sponsored",
+     "госхакеры"
+    ]
+   ]
+  },
+  {
+   "h_ru": "IOC, IOA и обмен информацией об угрозах",
+   "h_en": "Cyber Threat Indicators and Threat Sharing",
+   "ru": "Кибербезопасность — **общая ответственность** всех пользователей.\n- **IOC (Indicators of Compromise)** — улики уже случившейся атаки: признаки файлов malware, IP-адреса серверов атакующих, имена файлов, характерные изменения в системе. Помогают понять, **что произошло**.\n- **IOA (Indicators of Attack)** — фокус на **мотивации и стратегии** атакующего, как он будет использовать уязвимости. Дают **проактивный** подход: защищаясь от стратегии, предотвращаешь будущие похожие атаки.\nОбмен: американское агентство **CISA** бесплатно автоматизирует обмен через **AIS (Automated Indicator Sharing)** между правительством и частным сектором. CISA и **NCSA** проводят каждый **октябрь** «National Cybersecurity Awareness Month» (темы: соцсети, приватность, обновления ПО, безопасные покупки, Wi-Fi, защита данных клиентов).",
+   "en": "IOCs are evidence that an attack has occurred, such as malware file features, attacker IP addresses, and filenames. IOAs focus on the attacker's motivation and strategy, enabling a proactive approach. CISA uses Automated Indicator Sharing (AIS) to share verified threat indicators between the government and private sector. National Cybersecurity Awareness Month takes place every October.",
+   "terms": [
+    [
+     "IOC",
+     "индикатор компрометации — что уже случилось"
+    ],
+    [
+     "IOA",
+     "индикатор атаки — стратегия атакующего, проактивно"
+    ],
+    [
+     "AIS",
+     "автоматический обмен индикаторами (CISA)"
+    ],
+    [
+     "NCSAM",
+     "месяц осведомлённости о кибербезопасности (октябрь)"
+    ]
+   ]
+  }
+ ],
+ "tables": [
+  {
+   "title": "Risk management strategies",
+   "head": [
+    "Strategy",
+    "What happens",
+    "Clue"
+   ],
+   "rows": [
+    [
+     "Risk acceptance",
+     "no action taken",
+     "mitigation costs more than the risk"
+    ],
+    [
+     "Risk avoidance",
+     "remove the activity/device",
+     "eliminate exposure completely"
+    ],
+    [
+     "Risk reduction",
+     "apply controls",
+     "most commonly used"
+    ],
+    [
+     "Risk transfer",
+     "third party takes it",
+     "insurance company"
+    ]
+   ]
+  },
+  {
+   "title": "Threat actors",
+   "head": [
+    "Actor",
+    "Hat",
+    "Motivation"
+   ],
+   "rows": [
+    [
+     "Script kiddies",
+     "-",
+     "fun, using existing tools, not profit"
+    ],
+    [
+     "Vulnerability brokers",
+     "grey",
+     "report exploits to vendors for rewards"
+    ],
+    [
+     "Hacktivists",
+     "grey",
+     "political / social protest, DDoS, leaks"
+    ],
+    [
+     "Cybercriminals",
+     "black",
+     "money"
+    ],
+    [
+     "State-sponsored",
+     "white or black",
+     "espionage, sabotage for a government"
+    ]
+   ]
+  }
+ ],
+ "labs": [
+  {
+   "name": "2.1.7 Packet Tracer — Investigate a Threat Landscape",
+   "ru": "В Packet Tracer изучали три вектора угроз. 1) Домашний роутер: одна из радиочастот (гостевая сеть) работала без шифрования и без изоляции гостей, поэтому посторонний мог добраться до веб-камеры; рекомендация — сменить дефолтный пароль, включить WPA2/WPA3 на всех радио, изоляцию гостей, отключить ненужные радио. 2) Фишинговое письмо со ссылкой — при открытии запускался симулированный ransomware. 3) В кафе поддельная точка доступа (rogue AP) раздавала через свой DHCP адрес DNS-сервера атакующего, тот подменял популярный домен на вредоносный сервер (DNS hijacking) → ransomware. Вывод: нужна defense in depth и бдительность пользователей.",
+   "cmds": [
+    "ipconfig",
+    "ping",
+    "router web GUI (Wireless Security, Guest Network)"
+   ]
+  }
+ ],
+ "traps": [
+  "Risk — это ВЕРОЯТНОСТЬ ущерба, а не сама слабость (это vulnerability) и не сама опасность (это threat).",
+  "Attack surface — СУММА всех доступных уязвимостей, а attack vector — ПУТЬ проникновения.",
+  "Local exploit не означает физический доступ — просто у атакующего уже есть учётка на системе.",
+  "Risk reduction — самая частая стратегия; страховка — это risk transfer.",
+  "Hacktivists и vulnerability brokers — grey hat; cybercriminals — black hat.",
+  "IOC — улики уже случившейся атаки (реактивно), IOA — стратегия атакующего (проактивно)."
+ ],
+ "questions": [
+  {
+   "type": "mc",
+   "q": "A company decides that the cost of protecting an old, low-value kiosk computer is higher than the potential loss if it is compromised, so it takes no action. Which risk management strategy is being used?",
+   "options": [
+    "risk avoidance",
+    "risk reduction",
+    "risk transfer",
+    "risk acceptance"
+   ],
+   "answer": 3,
+   "explain_ru": "Когда стоимость защиты больше стоимости самого риска и ничего не делают — risk acceptance. Avoidance убрал бы компьютер, reduction добавил бы меры, transfer переложил бы риск на страховщика.",
+   "keywords": [
+    [
+     "risk acceptance",
+     "принятие риска"
+    ],
+    [
+     "cost outweighs",
+     "защита дороже риска"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "An organization purchases cyber insurance to cover financial losses from a possible data breach. Which risk management strategy does this represent?",
+   "options": [
+    "risk transfer",
+    "risk acceptance",
+    "risk avoidance",
+    "risk reduction"
+   ],
+   "answer": 0,
+   "explain_ru": "Перекладывание риска на третью сторону (insurance company) — risk transfer.",
+   "keywords": [
+    [
+     "risk transfer",
+     "передача риска"
+    ],
+    [
+     "third party",
+     "третья сторона, страховщик"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "Which term describes the likelihood that a particular threat will exploit a specific vulnerability of an asset and result in an undesirable consequence?",
+   "options": [
+    "exploit",
+    "attack surface",
+    "risk",
+    "threat"
+   ],
+   "answer": 2,
+   "explain_ru": "Likelihood (вероятность) + undesirable consequence = risk. Exploit — механизм использования уязвимости, attack surface — сумма уязвимостей, threat — потенциальная опасность.",
+   "keywords": [
+    [
+     "risk",
+     "риск"
+    ],
+    [
+     "likelihood",
+     "вероятность"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "A threat actor uses a vulnerability in a web service to compromise a server over the Internet without having any account on the target system. What type of exploit is this?",
+   "options": [
+    "local exploit",
+    "remote exploit",
+    "physical exploit",
+    "privilege exploit"
+   ],
+   "answer": 1,
+   "explain_ru": "Remote exploit работает через сеть без предварительного доступа и без учётной записи на цели. Local exploit требует, чтобы у атакующего уже был пользовательский/админский доступ.",
+   "keywords": [
+    [
+     "remote exploit",
+     "удалённый эксплойт"
+    ],
+    [
+     "local exploit",
+     "локальный — нужна учётка"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "A teenager with little technical knowledge downloads ready-made hacking tools from the Internet and uses them to disrupt a school website just for fun. Which type of threat actor is this?",
+   "options": [
+    "hacktivist",
+    "vulnerability broker",
+    "state-sponsored hacker",
+    "script kiddie"
+   ],
+   "answer": 3,
+   "explain_ru": "Неопытный человек, запускающий готовые скрипты и инструменты не ради прибыли, — script kiddie.",
+   "keywords": [
+    [
+     "script kiddie",
+     "новичок с чужими инструментами"
+    ],
+    [
+     "existing scripts",
+     "готовые скрипты"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "A group leaks confidential documents and launches DDoS attacks against a government website to protest a new law. Which type of threat actor is described?",
+   "options": [
+    "hacktivists",
+    "cybercriminals",
+    "script kiddies",
+    "vulnerability brokers"
+   ],
+   "answer": 0,
+   "explain_ru": "Политический/социальный протест, утечки и DDoS — hacktivists (grey hat). Cybercriminals работают ради денег, vulnerability brokers сообщают уязвимости вендорам.",
+   "keywords": [
+    [
+     "hacktivist",
+     "хактивист"
+    ],
+    [
+     "protest",
+     "протест — ключевой мотив"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "A person breaks into a company network without permission and then publicly discloses the vulnerability, without stealing anything. How is this person classified?",
+   "options": [
+    "white hat hacker",
+    "black hat hacker",
+    "grey hat hacker",
+    "state-sponsored hacker"
+   ],
+   "answer": 2,
+   "explain_ru": "Без разрешения (не white), но без выгоды и вреда (не black) — grey hat. Пример из курса: взломал и публично раскрыл уязвимость.",
+   "keywords": [
+    [
+     "grey hat",
+     "«серый» хакер"
+    ],
+    [
+     "without permission",
+     "без разрешения"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "An analyst notices that a sales manager copied the customer database to a personal USB flash drive before leaving the company. Which data loss vector does this represent?",
+   "options": [
+    "hard copy",
+    "cloud storage devices",
+    "email/social networking",
+    "removable media"
+   ],
+   "answer": 3,
+   "explain_ru": "Несанкционированное копирование на USB — вектор removable media. Hard copy — бумага, cloud — облако, email/social networking — переписка и соцсети.",
+   "keywords": [
+    [
+     "removable media",
+     "съёмные носители"
+    ],
+    [
+     "data loss vector",
+     "вектор утечки данных"
+    ]
+   ]
+  },
+  {
+   "type": "multi",
+   "q": "Which two statements describe indicators of compromise (IOC) and indicators of attack (IOA)? (Choose two.)",
+   "options": [
+    "IOCs include features of malware files and IP addresses of servers used in attacks.",
+    "IOAs focus on the motivation and strategies behind an attack.",
+    "IOCs are used only by threat actors to plan attacks.",
+    "IOAs are a list of passwords captured during an attack.",
+    "IOCs can be shared only inside one organization."
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "explain_ru": "IOC — улики атаки (признаки malware, IP, имена файлов); IOA — мотивация и стратегия атакующего, проактивный подход. IOC как раз рекомендуется распространять (AIS).",
+   "keywords": [
+    [
+     "IOC",
+     "индикатор компрометации"
+    ],
+    [
+     "IOA",
+     "индикатор атаки, стратегия"
+    ]
+   ]
+  },
+  {
+   "type": "multi",
+   "q": "Which three are data loss vectors described in the course? (Choose three.)",
+   "options": [
+    "unencrypted devices",
+    "improper access control",
+    "hard copy",
+    "risk transfer",
+    "attack surface",
+    "vulnerability broker"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Векторы потери данных: email/social networking, unencrypted devices, cloud storage, removable media, hard copy, improper access control. Risk transfer — стратегия риска, attack surface — сумма уязвимостей, vulnerability broker — тип злоумышленника.",
+   "keywords": [
+    [
+     "unencrypted devices",
+     "незашифрованные устройства"
+    ],
+    [
+     "improper access control",
+     "плохой контроль доступа"
+    ],
+    [
+     "hard copy",
+     "бумажные документы"
+    ]
+   ]
+  },
+  {
+   "type": "match",
+   "q": "Match the security term to its definition.",
+   "pairs": [
+    [
+     "threat",
+     "a potential danger to an asset"
+    ],
+    [
+     "vulnerability",
+     "a weakness in a system or its design"
+    ],
+    [
+     "exploit",
+     "the mechanism used to leverage a weakness"
+    ],
+    [
+     "attack surface",
+     "the total sum of weaknesses accessible to an attacker"
+    ],
+    [
+     "attack vector",
+     "a path used to access a server, host, or network"
+    ]
+   ],
+   "explain_ru": "Threat — опасность; vulnerability — слабость; exploit — механизм использования; attack surface — сумма всех уязвимостей; attack vector — путь проникновения.",
+   "keywords": [
+    [
+     "attack surface",
+     "поверхность атаки"
+    ],
+    [
+     "attack vector",
+     "вектор атаки"
+    ]
+   ]
+  },
+  {
+   "type": "match",
+   "q": "Match the risk management strategy to the example.",
+   "pairs": [
+    [
+     "risk avoidance",
+     "removing a vulnerable service entirely"
+    ],
+    [
+     "risk reduction",
+     "installing a firewall and applying patches"
+    ],
+    [
+     "risk transfer",
+     "buying an insurance policy"
+    ],
+    [
+     "risk acceptance",
+     "doing nothing because protection costs more than the loss"
+    ]
+   ],
+   "explain_ru": "Avoidance — убрать источник риска; reduction — меры защиты; transfer — страховка; acceptance — ничего не делать.",
+   "keywords": [
+    [
+     "risk avoidance",
+     "избегание"
+    ],
+    [
+     "risk reduction",
+     "снижение"
+    ]
+   ]
+  }
+ ]
+}

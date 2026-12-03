@@ -1,0 +1,687 @@
+{
+ "id": "M01",
+ "att": 1,
+ "title_en": "Cybersecurity Threats, Vulnerabilities, and Attacks",
+ "title_ru": "Угрозы, уязвимости и атаки",
+ "summary_ru": "Обзорный модуль: где атакуют (threat domains), как обманывают людей (social engineering), какие бывают вредоносные программы, сетевые, беспроводные и прикладные атаки. На экзамене больше всего вопросов на узнавание атаки по описанию — учи определения.",
+ "theory": [
+  {
+   "h_ru": "Домены угроз и виды угроз",
+   "h_en": "Threat Domains and Types of Cyber Threats",
+   "ru": "**Threat domain** — зона контроля или защиты, через которую атакующий может попасть в систему. Входы: физический доступ, Wi-Fi за пределами здания, Bluetooth/NFC, вложения в письмах, слабые звенья цепочки поставок (supply chain), соцсети компании, флешки, облачные приложения.\nКатегории угроз:\n- Software attacks — DoS, вирус\n- Software errors — баг, приложение упало, XSS\n- Sabotage — свой сотрудник ломает базу, дефейс сайта\n- Human error — ошибка ввода, неправильно настроенный firewall\n- Theft — украли ноутбук\n- Hardware failures — умер диск\n- Utility interruption — отключили свет, протёк спринклер\n- Natural disasters — пожар, наводнение\n**Internal threats** — текущие/бывшие сотрудники и подрядчики (случайно или намеренно). **External threats** — внешние хакеры, используют уязвимости и социальную инженерию.",
+   "en": "A threat domain is an area of control, authority, or protection that attackers can exploit to gain access to a system. Cyber threats can be internal (employees, former employees, contract partners) or external (amateur or skilled attackers). A firewall misconfiguration is an example of human error; a stolen laptop is theft; a power outage is a utility interruption.",
+   "terms": [
+    [
+     "Threat domain",
+     "область, через которую можно атаковать систему"
+    ],
+    [
+     "Internal threat",
+     "внутренняя угроза (сотрудник, подрядчик)"
+    ],
+    [
+     "Sabotage",
+     "саботаж — умышленный вред изнутри"
+    ],
+    [
+     "Utility interruption",
+     "перебой коммунальных услуг (электричество, вода)"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Угрозы по доменам: пользователи, устройства, LAN, облака, приложения",
+   "h_en": "User, Device, LAN, Cloud and Application Threats",
+   "ru": "- **User domain** — все, кто пользуется системой (сотрудники, клиенты, партнёры). Пользователь — **самое слабое звено** (weakest link): не знает политик, ворует данные, качает лишнее, уничтожает данные.\n- **Devices** — оставленные включёнными ПК, файлы из ненадёжных источников, чужие USB, устаревшее ПО/железо.\n- **LAN** — доступ в серверные/щитовые, rogue-пользователи в Wi-Fi, сканирование портов, плохо настроенные firewall.\n- **Private cloud** — серверы одной организации, доступные через Интернет: сканирование, ошибки конфигурации роутеров/firewall, удалённые пользователи скачивают данные.\n- **Public cloud** — общие сервисы провайдера. Модели: **SaaS** (готовое ПО через браузер), **PaaS** (платформа для разработки и запуска своих приложений), **IaaS** (виртуальные серверы, хранилища, сети).\n- **Application domain** — критичные системы и данные: простой серверов при обслуживании, потеря данных, уязвимости веб-приложений.",
+   "en": "Users are considered the weakest link in information security. SaaS delivers centrally hosted software accessed through a browser or app. PaaS lets an organization develop, run, and manage its own applications on the provider's hardware. IaaS provides virtualized computing resources such as servers, storage, and networking.",
+   "terms": [
+    [
+     "Weakest link",
+     "самое слабое звено — пользователь"
+    ],
+    [
+     "SaaS",
+     "ПО как услуга (Gmail, Office 365)"
+    ],
+    [
+     "PaaS",
+     "платформа как услуга — для разработчиков"
+    ],
+    [
+     "IaaS",
+     "инфраструктура как услуга — виртуальные серверы"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Сложные угрозы, backdoor, rootkit и источники threat intelligence",
+   "h_en": "Threat Complexity, Backdoors, Rootkits, Threat Intelligence",
+   "ru": "Уязвимости появляются из-за ошибок программирования, слабостей протоколов и неправильной конфигурации.\n- **APT (Advanced Persistent Threat)** — долгая скрытная операция с шпионскими приёмами, несколькими участниками и сложным malware.\n- **Algorithm attack** — используют алгоритм легитимного ПО, чтобы вызвать непредусмотренное поведение.\n- **Backdoor** — обход обычной аутентификации; **RAT** (remote administrative tool) ставит backdoor и даёт админ-контроль.\n- **Rootkit** — меняет саму ОС, создаёт backdoor, обычно через **privilege escalation** (повышение привилегий).\nИсточники разведки: **CVE** (словарь известных уязвимостей), **dark web** (не индексируется поисковиками), **IOC** (indicator of compromise — сигнатуры malware, домены), **AIS** от CISA — обмен индикаторами в реальном времени через форматы **STIX** и **TAXII**.",
+   "en": "An APT is a continuous, stealthy attack using espionage tactics, multiple actors, and sophisticated malware. A rootkit modifies the operating system to create a backdoor and often relies on privilege escalation. CVE is a public dictionary of known vulnerabilities. AIS uses STIX and TAXII to share threat indicators in real time.",
+   "terms": [
+    [
+     "APT",
+     "продвинутая постоянная угроза — долгая скрытная атака"
+    ],
+    [
+     "Rootkit",
+     "руткит — меняет ОС, прячет backdoor"
+    ],
+    [
+     "RAT",
+     "программа удалённого администрирования (троян-бэкдор)"
+    ],
+    [
+     "IOC",
+     "индикатор компрометации — улика взлома"
+    ],
+    [
+     "STIX / TAXII",
+     "стандарты формата и передачи threat intelligence"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Социальная инженерия и её приёмы",
+   "h_en": "Social Engineering and Tactics",
+   "ru": "**Social engineering** — нетехническая атака: манипулируют человеком, чтобы он сделал что-то или выдал секрет.\n- **Pretexting** — ложь/выдуманный сценарий ради доступа к данным («я из IT, назовите пароль»).\n- **Quid pro quo** («что-то за что-то») — просят данные в обмен на подарок/услугу.\n- **Identity fraud** — используют украденную личность, чтобы получить товары/услуги.\nПсихологические рычаги (tactics): **authority** (авторитет), **intimidation** (запугивание), **consensus** (все так делают), **scarcity** (осталось мало), **urgency** (срочно!), **familiarity** (знакомый человек), **trust** (доверие).",
+   "en": "Social engineering is a non-technical strategy that manipulates people into performing actions or divulging confidential information. Pretexting means lying to gain access to privileged data. Quid pro quo offers something (like a gift) in exchange for personal information. Common tactics include authority, intimidation, consensus, scarcity, urgency, familiarity, and trust.",
+   "terms": [
+    [
+     "Pretexting",
+     "выдуманный предлог для получения данных"
+    ],
+    [
+     "Quid pro quo",
+     "услуга в обмен на информацию"
+    ],
+    [
+     "Urgency",
+     "давление срочностью"
+    ],
+    [
+     "Scarcity",
+     "давление дефицитом («осталось 2 штуки»)"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Физические и прочие методы обмана",
+   "h_en": "Shoulder Surfing, Dumpster Diving, Impersonation, Tailgating and Other Deception",
+   "ru": "- **Shoulder surfing** — подглядывание через плечо за PIN/паролем (можно и через бинокль или камеру).\n- **Dumpster diving** — копание в мусоре. Защита: шредер или **burn bags** (мешки для сжигания).\n- **Impersonation** — выдавать себя за другого человека.\n- **Hoax** — обман/ложное предупреждение, вредит не меньше реальной атаки.\n- **Piggybacking / tailgating** — пройти в охраняемую зону следом за сотрудником. Защита — **mantrap**: две двери, внутренняя открывается только после закрытия внешней.\nДругие методы: **invoice scam** (фейковый счёт), **watering hole** (заражают сайт, который часто посещают жертвы), **typosquatting** (домен с опечаткой, gooogle.com), **prepending** (добавление «SAFE»/«RE:» в тему письма), **influence campaigns** (кампании влияния, дезинформация).\nЗащита: обучение сотрудников, не давать данные незнакомым, не кликать по ссылкам, не поддаваться давлению.",
+   "en": "Shoulder surfing is observing someone to obtain PINs or passwords. Dumpster diving is searching trash for discarded information. Tailgating/piggybacking is following an authorized person into a restricted area; a mantrap prevents it. A watering hole attack compromises a website the targets regularly visit. Typosquatting relies on users mistyping a URL.",
+   "terms": [
+    [
+     "Tailgating",
+     "проход «хвостом» за сотрудником"
+    ],
+    [
+     "Mantrap",
+     "шлюз из двух дверей"
+    ],
+    [
+     "Watering hole",
+     "заражение сайта, который посещают жертвы"
+    ],
+    [
+     "Typosquatting",
+     "регистрация доменов с опечатками"
+    ],
+    [
+     "Hoax",
+     "ложное предупреждение / розыгрыш"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Вредоносные программы: вирус, червь, троян, logic bomb, ransomware",
+   "h_en": "Malware: Virus, Worm, Trojan Horse, Logic Bomb, Ransomware",
+   "ru": "- **Virus** — при запуске копирует себя и **прикрепляется к другим файлам** (нужен носитель и действие пользователя).\n- **Worm** — размножается **сам**, используя уязвимости в сети.\n- **Trojan horse** — маскируется под полезную программу, скрывает истинную цель.\n- **Logic bomb** — спит до **триггера** (дата, запись в БД), потом удаляет файлы, портит записи, даже может вывести из строя железо (вентиляторы, CPU, диски).\n- **Ransomware** — **шифрует данные** и требует выкуп; даже после оплаты доступ часто не возвращают. Распространяется через фишинг и уязвимости.",
+   "en": "A virus attaches itself to other files and replicates when executed. A worm replicates independently by exploiting network vulnerabilities. A Trojan horse hides its malicious intent behind a legitimate appearance. A logic bomb stays dormant until a trigger event occurs. Ransomware holds data captive, usually by encrypting it, until a payment is made.",
+   "terms": [
+    [
+     "Virus",
+     "вирус — прикрепляется к файлам"
+    ],
+    [
+     "Worm",
+     "червь — сам распространяется по сети"
+    ],
+    [
+     "Trojan horse",
+     "троян — маскировка под нормальную программу"
+    ],
+    [
+     "Logic bomb",
+     "логическая бомба — срабатывает по триггеру"
+    ],
+    [
+     "Ransomware",
+     "вымогатель — шифрует данные"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Сетевые атаки: DoS, DNS, Layer 2, MitM, zero-day, keylogger",
+   "h_en": "Cyber Attacks: DoS, DNS, Layer 2, MitM, Zero-Day, Keylogging",
+   "ru": "- **DoS** — простая атака, прерывает сервис. Два вида: **огромный объём трафика** и **специально искажённые пакеты** (maliciously formatted packets).\n- **DNS**: **domain reputation** (следить за репутацией своего домена/IP), **DNS spoofing / cache poisoning** (подмена записей в кэше резолвера → трафик уходит к атакующему), **domain hijacking** (захват DNS-информации жертвы), **URL redirection**.\n- **Layer 2**: спуфинг **MAC, ARP, IP**; **MAC flooding** — забивают таблицу коммутатора фейковыми MAC.\n- **MitM** — перехват/подмена связи между двумя устройствами; **MitMo (man-in-the-mobile)** — захват мобильного устройства и вывод данных.\n- **Zero-day** — эксплойт уязвимости до того, как производитель о ней узнал/выпустил патч (zero hour — момент обнаружения).\n- **Keylogger** — записывает нажатия клавиш (программный или аппаратный); ловится anti-spyware.\nЗащита: firewall отбрасывает внешние пакеты с внутренними адресами источника, патчи, распределение нагрузки, блокировка внешнего **ICMP** против DoS/DDoS.",
+   "en": "The two main types of DoS attack are an overwhelming quantity of traffic and maliciously formatted packets. DNS spoofing (cache poisoning) introduces false data into a DNS resolver cache. MAC flooding overwhelms a switch with fake MAC addresses. A zero-day attack exploits a vulnerability before the vendor knows about it or releases a patch.",
+   "terms": [
+    [
+     "DNS cache poisoning",
+     "отравление кэша DNS"
+    ],
+    [
+     "Domain hijacking",
+     "захват домена"
+    ],
+    [
+     "MAC flooding",
+     "переполнение таблицы MAC коммутатора"
+    ],
+    [
+     "Zero-day",
+     "уязвимость без патча"
+    ],
+    [
+     "Keylogger",
+     "кейлоггер — перехват нажатий клавиш"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Атаки на беспроводные и мобильные устройства",
+   "h_en": "Wireless and Mobile Device Attacks",
+   "ru": "- **Grayware** — нежелательное приложение (реклама, отслеживание геолокации), не обязательно malware.\n- **SMiShing** — фишинг через SMS.\n- **Rogue access point** — точка доступа, установленная без разрешения. **Evil twin** — точка атакующего, выглядящая как «лучшее» подключение → MitM.\n- **RF jamming** — глушение сигнала; частота, модуляция и мощность глушилки должны совпадать с целью.\n- **Bluejacking** — отправка нежелательных сообщений/картинок по Bluetooth. **Bluesnarfing** — **кража** данных (контакты, письма) по Bluetooth.\n- **WEP** — слабое шифрование, нет управления ключами; заменён на **WPA/WPA2** (ключ WPA2 нельзя извлечь, просто наблюдая трафик).\nЗащита: сменить настройки по умолчанию, включить аутентификацию и шифрование, ставить AP вне firewall или в **DMZ**, искать rogue AP утилитами (например, **NetStumbler**), политика гостевого Wi-Fi, **remote access VPN**.",
+   "en": "A rogue access point is installed on a network without explicit authorization. An evil twin mimics a legitimate access point to lure users and perform MitM. Bluejacking sends unauthorized messages via Bluetooth, while bluesnarfing copies information from the target device. WEP had no key management and was replaced by WPA and WPA2.",
+   "terms": [
+    [
+     "Evil twin",
+     "«злой двойник» — поддельная точка доступа"
+    ],
+    [
+     "Bluesnarfing",
+     "кража данных по Bluetooth"
+    ],
+    [
+     "Bluejacking",
+     "спам-сообщения по Bluetooth"
+    ],
+    [
+     "Grayware",
+     "нежелательное, но не явно вредоносное ПО"
+    ],
+    [
+     "Smishing",
+     "SMS-фишинг"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Атаки на приложения",
+   "h_en": "Application Attacks",
+   "ru": "- **XSS (cross-site scripting)** — в веб-страницу внедряют скрипт, он выполняется в браузере жертвы и крадёт cookies/session tokens.\n- **Injection**: **SQL** (вредный SQL в поле ввода, нет фильтрации), **XML**, **DLL** (приложение вызывает вредную DLL), **LDAP** (запросы к каталогу).\n- **Buffer overflow** — запись за пределы буфера → крах, утечка, повышение привилегий.\n- **RCE (remote code execution)** — выполнение команд с правами пользователя приложения. **Metasploit Framework** — инструмент для создания и запуска эксплойтов (пентест).\n- **CSRF** — несанкционированные команды из браузера пользователя к доверенному сайту.\n- **Race condition (TOC/TOU)** — заставляют выполнить операции одновременно вместо последовательности.\n- **Improper input handling**, **error handling** (по сообщениям об ошибках узнают имена хостов, таблиц).\n- **API attack**, **replay** (перехват и повтор валидной передачи), **directory traversal** (чтение файлов вне каталога сайта), **resource exhaustion** (исчерпание ресурсов сервера, а не канала).\nЗащита: писать надёжный код, **считать любой ввод враждебным** (validate input), обновлять ПО.",
+   "en": "XSS injects malicious scripts into web pages that run in the victim's browser. SQL injection inserts malicious SQL statements into an entry field that is not properly filtered. A buffer overflow writes data beyond the boundaries of a buffer. A replay attack resends a captured valid transmission. Resource exhaustion targets the server's hardware resources rather than network bandwidth.",
+   "terms": [
+    [
+     "XSS",
+     "межсайтовый скриптинг"
+    ],
+    [
+     "SQL injection",
+     "SQL-инъекция"
+    ],
+    [
+     "Buffer overflow",
+     "переполнение буфера"
+    ],
+    [
+     "Directory traversal",
+     "выход за пределы каталога сайта"
+    ],
+    [
+     "Replay attack",
+     "повтор перехваченных данных"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Спам, фишинг и другие атаки",
+   "h_en": "Spam, Phishing, Vishing, Pharming, Whaling and Other Attacks",
+   "ru": "**Spam** — нежелательная рассылка, часто с ботнетов. Признаки: нет темы, просят обновить данные аккаунта, ошибки в тексте, длинные непонятные ссылки, срочное вложение.\n- **Phishing** — выдают себя за легитимную организацию, чтобы получить данные или поставить malware.\n- **Spear phishing** — персональное письмо конкретному человеку.\n- **Vishing** — голосом/по телефону.\n- **Pharming** — перенаправление на поддельную копию сайта.\n- **Whaling** — фишинг на «крупную рыбу» (руководители, политики, знаменитости).\nЗащита: спам-фильтры ISP, антивирус, проверка вложений, обучение, **APWG** (Anti-Phishing Working Group), обновления.\nДругие атаки: **physical attacks**, **adversarial AI** (отравление данных для ML), **supply chain attacks** (через поставщиков), **cloud-based attacks**.",
+   "en": "Phishing uses fraudulent messages from someone posing as a legitimate entity. Spear phishing targets a specific individual with customized content. Vishing uses voice communication. Pharming misdirects users to a fake version of a legitimate website. Whaling targets high-profile individuals such as senior executives.",
+   "terms": [
+    [
+     "Spear phishing",
+     "целевой фишинг на конкретного человека"
+    ],
+    [
+     "Vishing",
+     "голосовой фишинг"
+    ],
+    [
+     "Pharming",
+     "перенаправление на поддельный сайт"
+    ],
+    [
+     "Whaling",
+     "фишинг на топ-менеджеров"
+    ],
+    [
+     "APWG",
+     "международная антифишинговая группа"
+    ]
+   ]
+  }
+ ],
+ "tables": [
+  {
+   "title": "Malware and deception — how to tell them apart",
+   "head": [
+    "Term",
+    "Key clue in the question",
+    "RU"
+   ],
+   "rows": [
+    [
+     "Virus",
+     "attaches to other files, needs execution",
+     "вирус"
+    ],
+    [
+     "Worm",
+     "self-replicates via network vulnerabilities",
+     "червь"
+    ],
+    [
+     "Trojan horse",
+     "looks legitimate, hides intent",
+     "троян"
+    ],
+    [
+     "Logic bomb",
+     "waits for a trigger (date, DB entry)",
+     "логическая бомба"
+    ],
+    [
+     "Ransomware",
+     "encrypts data, demands payment",
+     "вымогатель"
+    ],
+    [
+     "Rootkit",
+     "modifies OS, privilege escalation, backdoor",
+     "руткит"
+    ],
+    [
+     "Bluesnarfing",
+     "copies data over Bluetooth",
+     "кража по Bluetooth"
+    ],
+    [
+     "Evil twin",
+     "fake AP that looks like a better connection",
+     "поддельная точка доступа"
+    ]
+   ]
+  },
+  {
+   "title": "Phishing family",
+   "head": [
+    "Attack",
+    "Channel / target"
+   ],
+   "rows": [
+    [
+     "Phishing",
+     "mass email/IM from a fake legitimate sender"
+    ],
+    [
+     "Spear phishing",
+     "customized email to one person"
+    ],
+    [
+     "Whaling",
+     "high-profile targets (executives)"
+    ],
+    [
+     "Vishing",
+     "voice / phone"
+    ],
+    [
+     "Smishing",
+     "SMS text messages"
+    ],
+    [
+     "Pharming",
+     "redirect to fake website"
+    ]
+   ]
+  }
+ ],
+ "labs": [
+  {
+   "name": "1.2.13 Lab — Explore Social Engineering Techniques",
+   "ru": "В лабе разбирали интерактивные сценарии социальной инженерии: baiting (заражённая флешка как приманка), shoulder surfing, pretexting, phishing / spear phishing / whaling, scareware, ransomware и tailgating. Отмечали психологические рычаги — срочность, выдуманную личность, давление. В конце сделали плакат по кибербезопасности (тема — фишинг). Вывод: против социальной инженерии главное — обучение пользователей плюс организационные и технические меры.",
+   "cmds": []
+  }
+ ],
+ "traps": [
+  "Virus прикрепляется к файлу и требует запуска; worm распространяется сам по сети; trojan маскируется под полезную программу.",
+  "Bluejacking = просто шлёт сообщения; bluesnarfing = КРАДЁТ данные (snarf — «стащить»).",
+  "Pharming — перенаправление на фейковый сайт; whaling — фишинг на руководителей; vishing — голос; smishing — SMS.",
+  "Pretexting = ложь/выдуманный предлог; quid pro quo = обмен «услуга за информацию».",
+  "Resource exhaustion бьёт по железу сервера (CPU/RAM), а классический DoS — по пропускной способности сети.",
+  "Firewall misconfiguration в классификации угроз — это human error, а не software error."
+ ],
+ "questions": [
+  {
+   "type": "mc",
+   "q": "A security guard notices that a visitor without a badge entered the server room by closely following an employee through the secured door. Which deception technique was used?",
+   "options": [
+    "shoulder surfing",
+    "dumpster diving",
+    "tailgating",
+    "impersonation"
+   ],
+   "answer": 2,
+   "explain_ru": "Проход в охраняемую зону следом за авторизованным сотрудником — tailgating (piggybacking). Shoulder surfing — подглядывание, dumpster diving — мусор, impersonation — выдача себя за другого человека.",
+   "keywords": [
+    [
+     "tailgating",
+     "проход «хвостом» за сотрудником"
+    ],
+    [
+     "mantrap",
+     "защита: шлюз из двух дверей"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "An employee reports that all files on a workstation have been encrypted and a message demands payment in cryptocurrency to restore access. Which type of malware is responsible?",
+   "options": [
+    "logic bomb",
+    "ransomware",
+    "worm",
+    "rootkit"
+   ],
+   "answer": 1,
+   "explain_ru": "Шифрование данных + требование выкупа = ransomware. Logic bomb ждёт триггер, worm самораспространяется, rootkit меняет ОС и прячет backdoor.",
+   "keywords": [
+    [
+     "ransomware",
+     "вымогатель, шифрует данные"
+    ],
+    [
+     "encrypting data",
+     "ключевой признак"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "A disgruntled programmer inserts code into a payroll application that will delete database records if his name is ever removed from the employee table. What type of malware is this?",
+   "options": [
+    "Trojan horse",
+    "virus",
+    "backdoor",
+    "logic bomb"
+   ],
+   "answer": 3,
+   "explain_ru": "Код, который бездействует до события-триггера (запись в БД, дата), — logic bomb. Trojan маскируется, virus прикрепляется к файлам, backdoor даёт обходной доступ.",
+   "keywords": [
+    [
+     "logic bomb",
+     "логическая бомба"
+    ],
+    [
+     "trigger",
+     "условие срабатывания"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "Which type of malware replicates independently by exploiting vulnerabilities in networks without needing to attach to a host program?",
+   "options": [
+    "worm",
+    "virus",
+    "Trojan horse",
+    "grayware"
+   ],
+   "answer": 0,
+   "explain_ru": "Worm распространяется сам, используя уязвимости сети. Virus должен прикрепиться к другому файлу, trojan маскируется под легитимное ПО, grayware — просто нежелательное приложение.",
+   "keywords": [
+    [
+     "worm",
+     "червь"
+    ],
+    [
+     "replicates independently",
+     "размножается самостоятельно"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "A user at a coffee shop connects to a Wi-Fi network with a strong signal named like the shop's network. Later it is discovered that the attacker captured all of the user's traffic. Which attack occurred?",
+   "options": [
+    "bluejacking",
+    "RF jamming",
+    "evil twin",
+    "MAC flooding"
+   ],
+   "answer": 2,
+   "explain_ru": "Поддельная точка доступа, которая выглядит как лучшее подключение, — evil twin (вариант rogue AP + MitM). Bluejacking — сообщения по Bluetooth, RF jamming глушит сигнал, MAC flooding атакует коммутатор.",
+   "keywords": [
+    [
+     "evil twin",
+     "поддельная точка доступа"
+    ],
+    [
+     "rogue access point",
+     "несанкционированная AP"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "An attacker within range copies the contact list and emails from a victim's phone using a Bluetooth connection. What is this attack called?",
+   "options": [
+    "bluejacking",
+    "smishing",
+    "bluesnarfing",
+    "vishing"
+   ],
+   "answer": 2,
+   "explain_ru": "Копирование (кража) данных по Bluetooth — bluesnarfing. Bluejacking только отправляет нежелательные сообщения. Smishing — SMS, vishing — голос.",
+   "keywords": [
+    [
+     "bluesnarfing",
+     "кража данных по Bluetooth"
+    ],
+    [
+     "bluejacking",
+     "отправка сообщений по Bluetooth"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "A web developer discovers that a login form passes user input directly into a database query, allowing an attacker to enter ' OR 1=1 -- to bypass authentication. Which attack does this describe?",
+   "options": [
+    "cross-site scripting",
+    "SQL injection",
+    "buffer overflow",
+    "directory traversal"
+   ],
+   "answer": 1,
+   "explain_ru": "Ввод SQL-кода в поле, которое не фильтруется, — SQL injection. XSS внедряет скрипт в браузер жертвы, buffer overflow пишет за пределы памяти, directory traversal читает файлы вне каталога сайта.",
+   "keywords": [
+    [
+     "SQL injection",
+     "SQL-инъекция"
+    ],
+    [
+     "input validation",
+     "проверка ввода — защита"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "The CEO of a company receives a personalized email that appears to come from the board of directors asking to urgently approve a wire transfer. Which type of attack is this?",
+   "options": [
+    "pharming",
+    "spam",
+    "vishing",
+    "whaling"
+   ],
+   "answer": 3,
+   "explain_ru": "Фишинг, нацеленный на высокопоставленных людей (CEO, политиков), — whaling. Pharming перенаправляет на фальшивый сайт, vishing идёт по телефону, spam — массовая реклама.",
+   "keywords": [
+    [
+     "whaling",
+     "фишинг на руководителей"
+    ],
+    [
+     "high-profile individuals",
+     "высокопоставленные цели"
+    ]
+   ]
+  },
+  {
+   "type": "multi",
+   "q": "Which two are the main types of denial-of-service (DoS) attacks? (Choose two.)",
+   "options": [
+    "sending an overwhelming quantity of traffic",
+    "capturing keystrokes from the keyboard",
+    "sending maliciously formatted packets",
+    "installing a rogue access point",
+    "poisoning the ARP cache of a host"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explain_ru": "Cisco выделяет два вида DoS: overwhelming quantity of traffic (заваливание трафиком) и maliciously formatted packets (искажённые пакеты, которые получатель не может обработать). Остальное — другие атаки.",
+   "keywords": [
+    [
+     "overwhelming quantity of traffic",
+     "огромный объём трафика"
+    ],
+    [
+     "maliciously formatted packets",
+     "специально искажённые пакеты"
+    ]
+   ]
+  },
+  {
+   "type": "multi",
+   "q": "An organization wants to protect its wireless network against rogue access points and eavesdropping. Which three measures are recommended? (Choose three.)",
+   "options": [
+    "Change the default configuration settings and enable authentication and encryption.",
+    "Use WEP for all access points.",
+    "Use a tool such as NetStumbler to detect rogue access points.",
+    "Require employees to use a remote access VPN for WLAN access.",
+    "Disable the firewall to improve wireless performance.",
+    "Allow guests unrestricted access to the internal network."
+   ],
+   "answer": [
+    0,
+    2,
+    3
+   ],
+   "explain_ru": "Рекомендации модуля: менять дефолтные настройки и включать аутентификацию/шифрование, искать rogue AP (NetStumbler), использовать remote access VPN, плюс политика гостевого доступа и DMZ. WEP устарел и небезопасен.",
+   "keywords": [
+    [
+     "NetStumbler",
+     "утилита поиска точек доступа"
+    ],
+    [
+     "remote access VPN",
+     "удалённый VPN-доступ"
+    ],
+    [
+     "WEP",
+     "устаревший небезопасный протокол"
+    ]
+   ]
+  },
+  {
+   "type": "match",
+   "q": "Match the social engineering technique to its description.",
+   "pairs": [
+    [
+     "pretexting",
+     "lying to gain access to privileged data"
+    ],
+    [
+     "quid pro quo",
+     "requesting personal information in exchange for a gift"
+    ],
+    [
+     "identity fraud",
+     "using a stolen identity to obtain goods or services"
+    ],
+    [
+     "watering hole",
+     "compromising a website the target group frequently visits"
+    ],
+    [
+     "typosquatting",
+     "registering domains that rely on users mistyping a URL"
+    ]
+   ],
+   "explain_ru": "Pretexting — ложный предлог; quid pro quo — «что-то за что-то»; identity fraud — использование чужой личности; watering hole — заражение сайта, где «пасутся» жертвы; typosquatting — домены с опечатками.",
+   "keywords": [
+    [
+     "pretexting",
+     "предлог"
+    ],
+    [
+     "quid pro quo",
+     "обмен"
+    ],
+    [
+     "watering hole",
+     "«водопой»"
+    ]
+   ]
+  },
+  {
+   "type": "match",
+   "q": "Match the public cloud service model to its description.",
+   "pairs": [
+    [
+     "SaaS",
+     "centrally hosted software accessed through a web browser"
+    ],
+    [
+     "PaaS",
+     "a platform to develop, run and manage the organization's own applications"
+    ],
+    [
+     "IaaS",
+     "virtualized servers, storage and other infrastructure components"
+    ]
+   ],
+   "explain_ru": "SaaS — готовое ПО через браузер; PaaS — платформа для собственных приложений; IaaS — виртуальная инфраструктура (серверы, хранилище).",
+   "keywords": [
+    [
+     "SaaS",
+     "Software as a Service"
+    ],
+    [
+     "PaaS",
+     "Platform as a Service"
+    ],
+    [
+     "IaaS",
+     "Infrastructure as a Service"
+    ]
+   ]
+  }
+ ]
+}

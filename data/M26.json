@@ -1,0 +1,197 @@
+{
+  "id": "M26",
+  "att": 2,
+  "title_en": "Risk Management and Security Controls",
+  "title_ru": "Управление рисками и меры (контроли) безопасности",
+  "summary_ru": "Модуль о том, как измерить риск (количественно через AV, EF, SLE, ARO, ALE и качественно через матрицу рисков), как на него ответить (принять, снизить, избежать, передать) и какие контроли выбрать (administrative/technical/physical; preventive/detective/corrective и др.). На экзамене любят задачи на ALE и классификацию контролей.",
+  "theory": [
+    {
+      "h_ru": "Что такое риск и уровни риска",
+      "h_en": "Risk Types",
+      "ru": "**Risk** — вероятность потери из-за угрозы (злонамеренного действия или неожиданного события), повреждающей ИС или активы. **Risk impact** — ущерб от события: потеря актива или нарушение сервиса.\nЦель risk management — снизить угрозы до **приемлемого уровня** и поддерживать его контролями.\nУровни угрозы:\n- **High Risk — Negligence (халатность)**: никаких мер не принято, ущерб может быть катастрофическим;\n- **Lower Risk — Due care (должная забота)**: разумные шаги, снижающие потенциальную потерю;\n- **Acceptable Risk — Due diligence (должная осмотрительность)**: разумные шаги для устранения риска, несколько контролей; риск остаётся, но приемлем.\nРиск может быть внутренним, внешним или обоими; важно повышать **risk awareness** сотрудников.",
+      "en": "Risk is the probability of loss due to a threat that damages information systems or organizational assets; risk impact is the damage caused by such an event. Negligence means no controls are applied and risk is high. Exercising due care lowers risk, and exercising due diligence with multiple controls brings risk to an acceptable level.",
+      "terms": [["Risk impact", "ущерб от реализации риска"], ["Negligence", "халатность — ничего не сделано"], ["Due care", "должная забота — разумные меры"], ["Due diligence", "должная осмотрительность — несколько контролей, риск приемлем"], ["Acceptable risk", "приемлемый риск"]]
+    },
+    {
+      "h_ru": "Процесс управления рисками",
+      "h_en": "The Risk Management Process",
+      "ru": "Risk management — формальный процесс: измеряем влияние угрозы и стоимость контролей. Риск нельзя убрать полностью, но можно держать на приемлемом уровне. **Стоимость контрмеры не должна превышать ценность защищаемого актива.**\nЭтапы:\n- **Frame the Risk** — определить угрозы по всей организации (сбой сервисов, атаки, репутация, юр. ответственность, потеря ИС);\n- **Assess the Risk** — оценить серьёзность; приоритизация по деньгам (**quantitative**) или по шкале влияния (**qualitative**);\n- **Respond to the Risk** — план действий: устранить, снизить, передать или принять;\n- **Monitor the Risk** — постоянно отслеживать результат; особенно следить за **принятыми** рисками. Инструмент — **risk register** (ПО или облачный сервис с данными о рисках и контролях).",
+      "en": "Risk management is a formal process that measures the impact of a threat and the cost of controls to mitigate it; the cost of a countermeasure should not exceed the value of the asset. Its stages are frame the risk, assess the risk, respond to the risk, and monitor the risk. A risk register records identified risks along with implemented controls and response strategies.",
+      "terms": [["Frame the risk", "определить (очертить) угрозы"], ["Assess the risk", "оценить серьёзность"], ["Respond to the risk", "выбрать ответ на риск"], ["Monitor the risk", "мониторинг рисков"], ["Risk register", "реестр рисков"]]
+    },
+    {
+      "h_ru": "Источники угроз и методика оценки",
+      "h_en": "Threat Source Types and Risk Assessment Methodology",
+      "ru": "**Threat** — возможность, что уязвимость будет найдена и использована; **threat vector** — путь, которым атакующий воздействует на цель.\nТипы источников угроз (внутренние или внешние):\n- **Adversarial** — люди, группы, организации, государства;\n- **Accidental** — действия без злого умысла (ошибки);\n- **Structural** — отказы оборудования и ПО;\n- **Environmental** — внешние катастрофы, природные или техногенные (пожары, наводнения).\nМетодика: вероятность атаки человека оценивают по **skill level, motive, opportunity, size**; уязвимость — по **ease of discovery, exploitability, awareness, intrusion detection**. Используют оценки + исторические данные, затем определяют величину ущерба (от very low до extremely high / от insignificant до catastrophic).",
+      "en": "A threat is the potential that a vulnerability will be identified and exploited, and a threat vector is the path an attacker uses to reach the target. Threat sources are categorized as adversarial, accidental, structural, or environmental. Likelihood of human threats depends on skill level, motive, opportunity, and size, while vulnerability factors include ease of discovery, exploitability, awareness, and intrusion detection.",
+      "terms": [["Threat vector", "путь (вектор) атаки"], ["Adversarial", "злонамеренный источник (люди, группы, государства)"], ["Accidental", "случайный, без злого умысла"], ["Structural", "отказ оборудования/ПО"], ["Environmental", "внешние катастрофы"]]
+    },
+    {
+      "h_ru": "Количественный анализ рисков (ALE)",
+      "h_en": "Quantitative Risk Analysis",
+      "ru": "Четыре цели risk analysis: определить активы и их ценность; найти уязвимости и угрозы; количественно оценить вероятность и ущерб; сопоставить ущерб со стоимостью контрмеры.\n**Quantitative** — присваивает числа (деньги):\n- **Asset value (AV)** — стоимость замены актива (или доход от него);\n- **Exposure factor (EF)** — доля актива, теряемая при угрозе (полная потеря = 1.0 = 100%);\n- **SLE = AV × EF** — ущерб от одного события;\n- **Annualized rate of occurrence (ARO)** — вероятность/частота за год; может быть **> 100%** (раз в 2 года = 0.5, дважды в год = 2);\n- **ALE = SLE × ARO** — ожидаемые годовые потери; подсказывает, сколько разумно тратить на защиту в год.\nПример: AV $20 000, EF 0.5 → SLE $10 000; ARO 0.2 → ALE $2 000.",
+      "en": "Quantitative risk analysis assigns numeric values: asset value, exposure factor (percentage of the asset lost), annualized rate of occurrence (expected yearly frequency, which can exceed 100%), and annual loss expectancy. SLE equals asset value multiplied by exposure factor, and ALE equals SLE multiplied by ARO. ALE guides how much an organization should spend to protect an asset.",
+      "terms": [["Asset value (AV)", "ценность актива"], ["Exposure factor (EF)", "коэффициент воздействия — доля потери"], ["SLE", "ожидаемый ущерб от одного события"], ["ARO", "ожидаемая частота за год"], ["ALE", "ожидаемые годовые потери"]]
+    },
+    {
+      "h_ru": "Качественный анализ и матрица рисков",
+      "h_en": "Qualitative Risk Analysis",
+      "ru": "**Qualitative** анализ использует мнения и сценарии: строит **вероятность угрозы против её влияния** (например, отказ сервера вероятен, но влияние незначительное).\n**Risk matrix** — таблица likelihood × impact для приоритизации: каким рискам нужен ответ. Если матрица раскрашена цветами — это **risk heat map**.\nКоличественный подход удобен для материальных активов (железо, здания), качественный — для нематериального (репутация).",
+      "en": "Qualitative risk analysis uses opinions and scenarios to plot the likelihood of a threat against its impact. A risk matrix helps prioritize which risks need a response, and a color-coded risk matrix is called a risk heat map.",
+      "terms": [["Qualitative risk analysis", "качественный анализ рисков"], ["Risk matrix", "матрица рисков (вероятность × влияние)"], ["Risk heat map", "цветная тепловая карта рисков"], ["Likelihood", "вероятность"]]
+    },
+    {
+      "h_ru": "Снижение риска (mitigation): 4 стратегии",
+      "h_en": "Risk Mitigation",
+      "ru": "**Mitigation** — уменьшение вероятности или тяжести потери (аутентификация, права на файлы, межсетевые экраны). У мер есть и негатив (стоимость, неудобства), нужен баланс.\nЧетыре способа:\n- **Accept the risk and periodically reassess** — краткосрочно принять риск, подготовив contingency plans;\n- **Reduce the risk by implementing controls** — внедрить контроли, регулярные обновления и патчи;\n- **Avoid the risk by totally changing the approach** — полностью изменить подход;\n- **Transfer the risk to a third party** — аутсорсинг, **страховка**, контракты на обслуживание, найм специалистов.\nХороший план может сочетать две и более стратегии. Связь с M25: avoidance / reduction / sharing / retention.",
+      "en": "Risk mitigation reduces the likelihood or severity of loss and must balance the negative impact of controls against the benefit. Common strategies are accepting the risk and periodically reassessing, reducing it by implementing controls, avoiding it by changing the approach, and transferring it to a third party through outsourcing, insurance, or maintenance contracts.",
+      "terms": [["Mitigation", "снижение риска"], ["Accept", "принять риск"], ["Avoid", "избежать (сменить подход)"], ["Transfer", "передать третьей стороне (страховка, аутсорс)"], ["Contingency plan", "план на случай реализации риска"]]
+    },
+    {
+      "h_ru": "Типы контролей: administrative, technical, physical",
+      "h_en": "Security Control Types",
+      "ru": "**Inherent risk** — риск системы **без** каких-либо людей, процессов и технологий-контролей.\n**Security controls** — защитные меры, чтобы избежать, обнаружить, нейтрализовать или минимизировать риски.\nТри типа:\n- **Administrative** — политики и процедуры; определяют, **как действуют люди** (политика паролей, обучение, проверка при найме);\n- **Technical** — железо/ПО (firewall, шифрование, IDS, антивирус, аутентификация);\n- **Physical** — заборы, замки, охрана, камеры; физически отделяют людей и угрозы от систем.",
+      "en": "Inherent risk is the risk a system poses without any people, process, or technology controls in place. Security controls are safeguards that avoid, detect, counteract, or minimize risk. Administrative controls are policies and procedures that govern how people act, technical controls are hardware and software protections, and physical controls such as fences and locks physically separate threats from systems.",
+      "terms": [["Inherent risk", "изначальный риск без контролей"], ["Administrative controls", "административные (политики, процедуры)"], ["Technical controls", "технические (ПО и железо)"], ["Physical controls", "физические (замки, заборы)"]]
+    },
+    {
+      "h_ru": "Функциональные контроли",
+      "h_en": "Functional Security Controls",
+      "ru": "По функции (зачем контроль нужен):\n- **Preventive** — не дают нежелательной активности случиться (firewall-правило, замок);\n- **Deterrent** — **отпугивают** (предупреждающие таблички, видимые камеры);\n- **Detective** — **обнаруживают** нарушение **после** того, как оно произошло (IDS, аудит логов); не предотвращают;\n- **Corrective** — нейтрализуют нежелательное и возвращают состояние CIA;\n- **Recovery** — восстанавливают ресурсы и функции до нормы после нарушения политики (бэкапы);\n- **Compensating** (в слайдах «Comprehensive/compensative») — дополняют другие контроли или **заменяют** контроль, который невозможно внедрить.",
+      "en": "Preventive controls stop unwanted or unauthorized activity, deterrent controls discourage it, and detective controls discover a breach after it occurs. Corrective controls counteract an undesirable event and restore confidentiality, integrity, and availability, while recovery controls restore resources and capabilities to normal after a policy violation. Compensating controls bolster other controls or substitute for a control that cannot be implemented.",
+      "terms": [["Preventive", "предотвращающие"], ["Deterrent", "сдерживающие/отпугивающие"], ["Detective", "обнаруживающие"], ["Corrective", "корректирующие"], ["Recovery", "восстанавливающие"], ["Compensating", "компенсирующие (замена недоступного контроля)"]]
+    },
+    {
+      "h_ru": "Контроли и соответствие требованиям (compliance)",
+      "h_en": "Controls and Compliance",
+      "ru": "**Center for Internet Security (CIS)** сопоставил свои **18 critical security controls** с популярными фреймворками соответствия: **PCI DSS, NIST Cybersecurity Framework, FISMA, HIPAA, GDPR, ISO/IEC 27001**. Это помогает строить и поддерживать соответствие.\nЧлены CIS получают инструмент **CIS-CAT Pro** — оценивает соответствие через сопоставление контролей CIS с фреймворками.",
+      "en": "The Center for Internet Security maps its eighteen critical security controls to compliance frameworks such as PCI DSS, the NIST Cybersecurity Framework, FISMA, HIPAA, GDPR, and ISO/IEC 27001. Members can use the CIS-CAT Pro tool to assess compliance against these mappings.",
+      "terms": [["CIS Controls", "18 критических контролей безопасности CIS"], ["CIS-CAT Pro", "инструмент оценки соответствия CIS"], ["PCI DSS", "стандарт безопасности платёжных карт"], ["GDPR", "регламент ЕС о защите персональных данных"]]
+    }
+  ],
+  "tables": [
+    {"title": "Quantitative risk formulas", "head": ["Term", "Formula / meaning", "Example"], "rows": [["AV", "стоимость замены/доход актива", "$20,000"], ["EF", "доля потери (0–1.0)", "0.5"], ["SLE", "AV × EF", "$10,000"], ["ARO", "раз в год (раз в 2 года = 0.5; 2 раза в год = 2)", "0.2"], ["ALE", "SLE × ARO", "$2,000"]]},
+    {"title": "Security control classification", "head": ["By type", "By function", "Example"], "rows": [["Administrative", "Preventive", "политика допустимого использования, обучение"], ["Technical", "Detective", "IDS, SIEM, аудит логов"], ["Physical", "Deterrent / Preventive", "забор, замок, табличка, охрана"], ["Technical", "Recovery / Corrective", "восстановление из бэкапа, патч"]]}
+  ],
+  "labs": [
+    {
+      "name": "26.1.3 Lab — Risk Management",
+      "ru": "В лабе мы объясняли уровни действий с риском (устранить, снизить, передать, принять) и понятия negligence, due care, due diligence. На кейсе сервера БД интернет-магазина нашли угрозы (утечка данных, ransomware, отказ железа, малварь), уязвимости и контрмеры. Для каждого риска оценили SLE, ARO, ALE, ранжировали риски и выбрали ответ: например, утечку — снижать и остаток передавать страховке, ransomware — офлайн-бэкапы, EDR, MFA, сегментация.",
+      "cmds": []
+    },
+    {
+      "name": "26.2.6 Lab — Risk Analysis",
+      "ru": "В лабе мы практиковали количественный и качественный анализ. Считали AV (начальная + организационная + публичная ценность), EF, SLE = AV × EF, ARO (раз в 24 месяца = 0.5) и ALE = SLE × ARO, включая суммарный ALE для ноутбуков, SAN, сервера БД и др. С помощью risk impact matrix (impact × probability) определяли уровень риска событий: minor, moderate, major, severe.",
+      "cmds": ["SLE = AV × EF", "ALE = SLE × ARO", "ARO = 12 / interval_in_months"]
+    },
+    {
+      "name": "26.3.5 Lab — Security Controls Implementation",
+      "ru": "В лабе мы заполнили сетку контролей (physical / technical / administrative × preventive / detective / corrective) для школьного округа после инцидентов: изменение оценок студентами, проход постороннего, выключенный сервер, фишинг. Примеры: бейдж-доступ и камеры (physical), firewall/IPS, MFA, SIEM, бэкапы (technical), политики, RBAC, обучение по фишингу, план реагирования (administrative). Вывод: пустая ячейка сетки = отсутствующий слой защиты.",
+      "cmds": []
+    }
+  ],
+  "traps": [
+    "SLE = AV × EF, ALE = SLE × ARO. ARO может быть больше 1 (событие чаще раза в год).",
+    "Стоимость контрмеры не должна превышать ценность актива (ориентир — ALE).",
+    "Negligence = высокий риск (ничего не сделано); due care = риск ниже; due diligence = приемлемый риск.",
+    "Тип контроля (administrative/technical/physical) ≠ функция (preventive/detective/corrective). Политика — administrative, а не preventive по типу.",
+    "Detective обнаруживает ПОСЛЕ события; deterrent лишь отпугивает; compensating заменяет невозможный контроль.",
+    "Покупка страховки или аутсорс = transfer (sharing), а не reduce."
+  ],
+  "questions": [
+    {
+      "type": "mc",
+      "q": "An organization knows that its web server is vulnerable but has taken no actions or controls to lower the risk. Which term describes this situation?",
+      "options": ["due care", "due diligence", "negligence", "risk transfer"],
+      "answer": 2,
+      "explain_ru": "Negligence (халатность) — никаких мер не предпринято, риск высокий. Due care снижает риск разумными шагами, due diligence доводит его до приемлемого уровня несколькими контролями.",
+      "keywords": [["negligence", "халатность"], ["due care", "должная забота"]]
+    },
+    {
+      "type": "mc",
+      "q": "A file server has an asset value of $20,000. A specific threat would destroy half of its value (EF = 0.5) and is expected to occur once every five years (ARO = 0.2). What is the annual loss expectancy (ALE)?",
+      "options": ["$10,000", "$2,000", "$4,000", "$20,000"],
+      "answer": 1,
+      "explain_ru": "SLE = AV × EF = 20 000 × 0.5 = 10 000. ALE = SLE × ARO = 10 000 × 0.2 = 2 000. $10 000 — это SLE, а не ALE.",
+      "keywords": [["SLE", "AV × EF"], ["ALE", "SLE × ARO"]]
+    },
+    {
+      "type": "mc",
+      "q": "During a risk assessment, a team lists a flood that could damage the data center as a threat. Which threat source type is this?",
+      "options": ["structural", "environmental", "adversarial", "accidental"],
+      "answer": 1,
+      "explain_ru": "Environmental — внешние природные или техногенные катастрофы (пожары, наводнения). Structural — отказ оборудования/ПО, accidental — ошибки без умысла, adversarial — злоумышленники.",
+      "keywords": [["environmental", "внешние катастрофы"], ["structural", "отказы оборудования и ПО"]]
+    },
+    {
+      "type": "mc",
+      "q": "A company uses a cloud-based risk register to continuously review the results of its mitigation and transfer actions and to closely watch the risks it decided to accept. Which stage of the risk management process is this?",
+      "options": ["Monitor the risk", "Assess the risk", "Frame the risk", "Respond to the risk"],
+      "answer": 0,
+      "explain_ru": "Monitor the risk — постоянный контроль снижения рисков и наблюдение за принятыми рисками; инструмент — risk register. Frame — определение угроз, Assess — оценка серьёзности, Respond — выбор ответа.",
+      "keywords": [["monitor the risk", "мониторинг рисков"], ["risk register", "реестр рисков"]]
+    },
+    {
+      "type": "mc",
+      "q": "Which tool used in qualitative risk analysis plots the likelihood of a threat against its impact and, when color-coded, is called a heat map?",
+      "options": ["risk register", "threat-vulnerability pairing", "risk matrix", "exposure factor"],
+      "answer": 2,
+      "explain_ru": "Risk matrix (likelihood × impact) помогает приоритизировать риски; цветная матрица — risk heat map. Exposure factor относится к количественному анализу, risk register — к мониторингу.",
+      "keywords": [["risk matrix", "матрица рисков"], ["heat map", "тепловая карта"]]
+    },
+    {
+      "type": "mc",
+      "q": "To limit the financial impact of a possible data breach, a company purchases a cyber insurance policy. Which risk mitigation strategy is the company using?",
+      "options": ["accept the risk and periodically reassess", "reduce the risk by implementing controls", "avoid the risk by changing the approach", "transfer the risk to a third party"],
+      "answer": 3,
+      "explain_ru": "Страховка, аутсорс и контракты на обслуживание — это transfer the risk (передача риска третьей стороне). Reduce — внедрение контролей, avoid — полная смена подхода, accept — принятие с контингент-планом.",
+      "keywords": [["transfer", "передача риска"], ["insurance", "страховка"]]
+    },
+    {
+      "type": "mc",
+      "q": "A company introduces an acceptable use policy and requires background checks for all new hires. Which type of security control is being implemented?",
+      "options": ["technical", "physical", "administrative", "detective"],
+      "answer": 2,
+      "explain_ru": "Политики и процедуры, определяющие поведение людей, — administrative controls. Technical — ПО/железо, physical — замки и заборы; detective — это функция, а не тип.",
+      "keywords": [["administrative controls", "политики и процедуры"], ["policy", "политика"]]
+    },
+    {
+      "type": "mc",
+      "q": "A required security control cannot be implemented on a legacy system, so the organization deploys an alternative safeguard in its place. Which functional control type is this?",
+      "options": ["deterrent", "compensating", "preventive", "corrective"],
+      "answer": 1,
+      "explain_ru": "Compensating control дополняет другие контроли или заменяет контроль, который невозможно внедрить. Deterrent отпугивает, preventive предотвращает, corrective восстанавливает CIA после события.",
+      "keywords": [["compensating control", "компенсирующий контроль"], ["substitution", "замена"]]
+    },
+    {
+      "type": "multi",
+      "q": "Which two are goals of a risk analysis? (Choose two.)",
+      "options": ["identify assets and their value", "eliminate all risk to the organization", "quantify the probability and impact of identified threats", "purchase insurance for every asset", "assign CVE identifiers to vulnerabilities"],
+      "answer": [0, 2],
+      "explain_ru": "Четыре цели risk analysis: identify assets and their value; identify vulnerabilities and threats; quantify probability and impact; balance impact against cost of countermeasure. Полностью устранить риск невозможно.",
+      "keywords": [["risk analysis", "анализ рисков"], ["quantify", "количественно оценить"]]
+    },
+    {
+      "type": "multi",
+      "q": "Which three are the security control types based on how the control is implemented? (Choose three.)",
+      "options": ["deterrent", "administrative", "recovery", "technical", "physical", "detective"],
+      "answer": [1, 3, 4],
+      "explain_ru": "Три типа контролей: administrative, technical, physical. Deterrent, recovery и detective — это функциональные контроли (по назначению).",
+      "keywords": [["control types", "типы контролей"], ["functional controls", "функциональные контроли"]]
+    },
+    {
+      "type": "match",
+      "q": "Match the quantitative risk analysis term to its description.",
+      "pairs": [["asset value", "replacement cost of the asset or income gained from it"], ["exposure factor", "percentage of the asset lost due to a particular threat"], ["annualized rate of occurrence", "expected frequency of a loss during one year"], ["annual loss expectancy", "expected yearly loss that guides protection spending"]],
+      "explain_ru": "AV — ценность актива; EF — доля потери (1.0 = полная потеря); ARO — частота за год (может быть > 1); ALE = SLE × ARO — ориентир для бюджета защиты.",
+      "keywords": [["exposure factor", "доля потери"], ["ARO", "годовая частота"]]
+    },
+    {
+      "type": "match",
+      "q": "Match the functional security control to its description.",
+      "pairs": [["preventive", "stops unauthorized activity from happening"], ["deterrent", "discourages something from happening"], ["detective", "discovers a security breach after it has occurred"], ["corrective", "counteracts an undesirable event and restores CIA"]],
+      "explain_ru": "Preventive — предотвращает, deterrent — отпугивает, detective — обнаруживает после факта, corrective — исправляет и возвращает конфиденциальность, целостность и доступность.",
+      "keywords": [["detective", "обнаруживающий"], ["deterrent", "сдерживающий"]]
+    }
+  ]
+}

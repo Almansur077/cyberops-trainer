@@ -1,0 +1,174 @@
+{
+  "id": "M23",
+  "att": 2,
+  "title_en": "Network Security Testing",
+  "title_ru": "Тестирование сетевой безопасности",
+  "summary_ru": "Модуль о том, как проверять защищённость сети: сканеры уязвимостей и типы сканов, диагностические команды, SIEM и SOAR, ST&E, виды тестов, инструменты (Nmap, Nessus, Metasploit и др.) и пентест (black/gray/white box, 4 фазы, red/blue/white/purple команды). На экзамене часто спрашивают «инструмент → назначение» и «фаза/тип пентеста».",
+  "theory": [
+    {
+      "h_ru": "Сканеры уязвимостей и типы сканирования",
+      "h_en": "Vulnerability scanners and types of scans",
+      "ru": "**Vulnerability scanner** автоматически ищет слабые места: пароли по умолчанию/простые, отсутствующие патчи, открытые порты, ошибки конфигурации, активные IP и неожиданные устройства. Выдаёт приоритизированный список. Популярные: **Nessus, Retina, Core Impact, GFI LANguard**. Функции: аудит соответствия (compliance), патчи, поиск misconfiguration, поддержка мобильных/беспроводных устройств, отслеживание malware, поиск чувствительных данных.\nКатегории:\n- **Network scanners** — порты, пользователи и группы, известные уязвимости.\n- **Application scanners** — анализируют исходный код изнутри, приложение НЕ запускают.\n- **Web application scanners** — уязвимости веб-приложений.\nСканы бывают **intrusive** (пытаются эксплуатировать, могут «уронить» цель) и **non-intrusive**; **credentialed** (с логином/паролем — больше информации, меньше false positive и false negative) и **non-credentialed** (взгляд постороннего). **False positive** — найдена несуществующая уязвимость, **false negative** — реальная пропущена.",
+      "en": "A vulnerability scanner assesses systems, networks or applications for weaknesses and produces a prioritized list. Intrusive scans attempt to exploit vulnerabilities and may crash the target; non-intrusive scans avoid harm. Credentialed scans use valid accounts to gather more data and return fewer false positives and false negatives. A false positive reports a vulnerability that does not exist; a false negative misses one that does.",
+      "terms": [["Credentialed scan", "скан с учётными данными"], ["Intrusive scan", "навязчивый скан, пытается эксплуатировать"], ["False positive", "ложное срабатывание"], ["False negative", "пропущенная реальная уязвимость"], ["Application scanner", "анализ исходного кода без запуска"]]
+    },
+    {
+      "h_ru": "Диагностические утилиты командной строки",
+      "h_en": "Command line diagnostic utilities",
+      "ru": "- **ipconfig** (Linux/Mac: **ifconfig**) — IP, маска, шлюз, DNS, MAC.\n- **ping** — ICMP-запрос, проверка достижимости.\n- **arp** — таблица соответствия IP ↔ MAC.\n- **tracert** (Linux/Mac: **traceroute**) — путь пакета и хопы, где «застревает».\n- **nslookup** (Linux/Mac: **dig**) — запросы к DNS-серверу.\n- **netstat** — прослушиваемые порты и активные соединения.\n- **nbtstat** — проблемы разрешения имён NetBIOS в Windows.\n- **nmap** — поиск хостов, определение ОС и сервисов.\n- **netcat** — чтение/запись TCP/UDP соединений: сканирование портов, мониторинг, banner grabbing, копирование файлов.\n- **hping** — сборка и анализ пакетов: сканирование портов, path discovery, OS fingerprinting, тест firewall.",
+      "en": "ipconfig shows TCP/IP settings, ping tests reachability using ICMP, arp maps IP addresses to MAC addresses, tracert records the hops to a destination, and nslookup queries DNS. netstat lists listening ports and active connections, nbtstat troubleshoots NetBIOS name resolution, netcat reads and writes TCP/UDP connections, and hping crafts packets for firewall testing and OS fingerprinting.",
+      "terms": [["netstat", "порты и активные соединения"], ["nbtstat", "диагностика NetBIOS"], ["netcat", "«швейцарский нож» TCP/UDP, banner grabbing"], ["hping", "сборка пакетов, тест firewall"], ["Banner grabbing", "получение баннера сервиса (версии ПО)"]]
+    },
+    {
+      "h_ru": "Автоматизация безопасности: SIEM и SOAR",
+      "h_en": "Security automation: SIEM and SOAR",
+      "ru": "**SIEM** с помощью log collectors собирает логи от устройств безопасности, сетевого оборудования, серверов и приложений, объединяет похожие события (уменьшает объём), выявляет отклонения от нормы и реагирует. Цели: выявлять внутренние и внешние угрозы, мониторить активность и ресурсы, делать compliance-отчёты для аудитов, поддерживать реагирование на инциденты. Продвинутые SIEM включают **UEBA** (user and entity behavior analytics). SIEM дорогие и окупаются при миллионах событий в день.\n**SOAR** (Security Orchestration, Automation and Response) собирает данные об угрозах из разных источников и реагирует на низкоуровневые события **без участия человека**. Три возможности: threat and vulnerability management, security incident response, security operations automation. SOAR можно интегрировать в SIEM.",
+      "en": "A SIEM aggregates logs from many sources, reduces event volume, detects deviations from normal and supports incident response and compliance reporting. SOAR collects threat data from various sources and responds to low-level events automatically without human intervention. Its three capabilities are threat and vulnerability management, security incident response and security operations automation.",
+      "terms": [["SIEM", "сбор и корреляция логов и событий"], ["SOAR", "оркестрация и автоматическое реагирование"], ["UEBA", "поведенческая аналитика пользователей и сущностей"]]
+    },
+    {
+      "h_ru": "Operations security и ST&E",
+      "h_en": "Operations security; testing and evaluating network security",
+      "ru": "**Operations security** — ежедневные практики развёртывания и поддержки безопасной системы; начинается уже на этапе планирования и внедрения сети. Персонал для тестирования должен знать ОС, основы программирования, TCP/IP, уязвимости и снижение рисков, hardening, firewalls, IPS.\nТестирование безопасности обычно проводят на этапах **implementation и operational**, после установки и интеграции системы. Когда сеть полностью работает, выполняют **ST&E (Security Test and Evaluation)** — проверку защитных мер действующей сети. Цели ST&E: найти недостатки проектирования, реализации и эксплуатации, нарушающие политику; оценить адекватность механизмов защиты; проверить соответствие документации реальной реализации. Тесты повторяют периодически и при каждом изменении системы.",
+      "en": "Operations security covers the day-to-day practices needed to deploy and maintain a secure system. Network security testing is typically done during the implementation and operational stages. A Security Test and Evaluation (ST&E) examines the protective measures on an operational network to uncover flaws, verify that mechanisms enforce policy, and check consistency between documentation and implementation.",
+      "terms": [["Operations security", "операционная безопасность"], ["ST&E", "Security Test and Evaluation — оценка защиты работающей сети"]]
+    },
+    {
+      "h_ru": "Разведка и виды сетевых тестов",
+      "h_en": "Types of network tests",
+      "ru": "Тестировщики, как и хакеры, используют разведку:\n- **Active reconnaissance** — прямое взаимодействие с системами (сканирование портов и т.д.).\n- **Passive reconnaissance** — косвенный сбор сведений (соцсети, утёкшие пароли в dark web), часто **OSINT**.\nВиды тестов:\n- **Penetration testing** — симуляция атак, оценка реализуемости и последствий (иногда с проникновением в помещение и социальной инженерией).\n- **Network scanning** — ping, поиск открытых TCP-портов, ресурсы, пользователи, группы.\n- **Vulnerability scanning** — слабые места: misconfiguration, пустые/дефолтные пароли, цели для DoS.\n- **Password cracking** — поиск слабых паролей.\n- **Log review** — анализ журналов с фильтрацией.\n- **Integrity checkers** — обнаружение изменений, в основном в файловой системе.\n- **Virus detection** — антивирус/антималварь.\nWar-dialing и war-driving — устаревшие, но учитываются.\nРезультаты используют для: мер по устранению уязвимостей, бенчмарка прогресса, оценки статуса требований, cost-benefit анализа, улучшения risk assessment и C&A, точки отсчёта для корректирующих действий.",
+      "en": "Active reconnaissance interacts directly with target systems, while passive reconnaissance gathers information indirectly, often from OSINT sources. Common network tests include penetration testing, network scanning, vulnerability scanning, password cracking, log review, integrity checkers and virus detection. Test results support mitigation, benchmarking, cost-benefit analysis and certification and authorization (C&A).",
+      "terms": [["Active reconnaissance", "активная разведка — прямой контакт с целью"], ["Passive reconnaissance", "пассивная разведка — косвенно, OSINT"], ["OSINT", "разведка по открытым источникам"], ["Integrity checker", "проверка целостности файлов"], ["C&A", "certification and authorization"]]
+    },
+    {
+      "h_ru": "Инструменты тестирования сети",
+      "h_en": "Network testing tools",
+      "ru": "- **Nmap/Zenmap** — обнаружение хостов и сервисов, карта сети (Zenmap — GUI).\n- **SuperScan** — сканер TCP/UDP портов для Windows, плюс whois, ping, traceroute, hostname lookup.\n- **SIEM** — отчёты в реальном времени и долгосрочный анализ событий.\n- **GFI LANguard** — сетевой сканер уязвимостей.\n- **Tripwire** — проверяет ИТ-конфигурации на соответствие внутренним политикам, стандартам и best practices.\n- **Nessus** — сканер уязвимостей: удалённый доступ, misconfiguration, DoS против стека TCP/IP.\n- **L0phtCrack** — аудит и восстановление паролей.\n- **Metasploit** — информация об уязвимостях, помощь в пентесте и разработке сигнатур IDS.",
+      "en": "Nmap/Zenmap discovers hosts and services to map a network. SuperScan is a Windows port scanner. Tripwire validates IT configurations against policies and compliance standards. Nessus scans for vulnerabilities, L0phtCrack audits and recovers passwords, and Metasploit aids penetration testing and IDS signature development.",
+      "terms": [["Tripwire", "проверка конфигураций и целостности"], ["Nessus", "сканер уязвимостей"], ["L0phtCrack", "аудит паролей"], ["Metasploit", "фреймворк для пентеста"], ["GFI LANguard", "сканер уязвимостей сети"]]
+    },
+    {
+      "h_ru": "Nmap и SuperScan подробнее",
+      "h_en": "Nmap/Zenmap and SuperScan",
+      "ru": "**Nmap** — низкоуровневый публичный сканер:\n- **Classic TCP/UDP port scanning** — разные сервисы на **одном** хосте.\n- **Classic TCP/UDP port sweeping** — **один** сервис на **многих** хостах.\n- **Stealth scans and sweeps** — то же, но сложнее заметить хосту или IPS.\n- **Remote OS identification** — OS fingerprinting.\nДополнительно: **protocol scanning (Layer 3 port scanning)** — какие L3-протоколы поддерживает хост (GRE, OSPF); **decoy hosts** в той же LAN маскируют источник скана. Nmap **не имеет функций прикладного уровня**, работает на UNIX, Linux, Windows, OS X; есть консоль и GUI.\n**SuperScan** — Windows-сканер, требует прав администратора; v4: регулируемая скорость, TCP SYN и UDP сканы, HTML-отчёты, banner grabbing, рандомизация порядка IP и портов, перечисление Windows-хостов. Сканеры помогают, но не готовят ко всем проблемам.",
+      "en": "Nmap performs classic TCP and UDP port scans (many services on one host) and sweeps (one service on many hosts), stealth scans and sweeps, and remote OS identification. Its protocol scan identifies Layer 3 protocols such as GRE and OSPF, and decoy hosts can hide the scan source. SuperScan is a Windows port scanner that requires administrator privileges.",
+      "terms": [["Port scanning", "много портов на одном хосте"], ["Port sweeping", "один порт на многих хостах"], ["OS fingerprinting", "определение ОС удалённо"], ["Decoy hosts", "ложные источники для маскировки скана"]]
+    },
+    {
+      "h_ru": "Функции SIEM",
+      "h_en": "SIEM functions",
+      "ru": "SIEM возник из объединения **SIM** (Security Information Management) и **SEM** (Security Event Management); может быть ПО, интеграцией с Cisco ISE или managed service. Функции:\n- **Correlation** — сопоставляет логи и события разных систем, ускоряя обнаружение.\n- **Aggregation** — уменьшает объём данных, объединяя дублирующиеся записи.\n- **Forensic analysis** — поиск по логам всей организации для расследований.\n- **Retention** — отчёты в реальном времени и долгосрочные сводки.\nSIEM даёт контекст источника: информация о пользователе (имя, статус аутентификации, группа, карантин), устройстве (производитель, модель, ОС, MAC, способ подключения), posture (соответствие политике, версия антивируса, патчи, MDM). Это помогает ответить: кто связан с событием, авторизован ли он, какое устройство, есть ли проблема compliance.",
+      "en": "SIEM combines SIM and SEM. Correlation examines logs from disparate systems to speed up threat detection. Aggregation consolidates duplicate event records to reduce volume. Forensic analysis searches logs across the organization, and retention provides real-time and long-term reporting. SIEM adds user, device and posture context to each event.",
+      "terms": [["Correlation", "корреляция событий разных систем"], ["Aggregation", "агрегация — объединение дубликатов"], ["Forensic analysis", "криминалистический поиск по логам"], ["Retention", "хранение и отчётность"], ["Posture", "состояние соответствия устройства политике"]]
+    },
+    {
+      "h_ru": "Penetration testing: типы, фазы, команды",
+      "h_en": "Penetration testing, phases and exercise types",
+      "ru": "**Pen testing** — легальная (с разрешения) имитация атаки, чтобы найти и исправить уязвимости раньше преступников; часть ethical hacking. В отличие от **vulnerability testing**, который только выявляет потенциальные проблемы, пентест реально пытается проникнуть.\n- **Black box** — тестер ничего не знает о системе, атакует как обычный пользователь; самый быстрый и дешёвый.\n- **Gray box** — частичные знания (partially known environment).\n- **White box** — полные знания (known environment), имитирует инсайдера; самый долгий и дорогой.\n**4 фазы**: 1) **Planning** — rules of engagement; 2) **Discovery** — разведка: пассивная (**footprinting**, сайт и открытые источники) и активная (сканирование портов); 3) **Attack** — получение доступа, **privilege escalation**, **lateral movement** через **pivot**, **persistence** (бэкдор), затем cleanup следов; 4) **Reporting** — документ с уязвимостями, действиями и результатами.\nУчения: **red team** — атакующие, **blue team** — защитники, **white team** — нейтральный судья (правила, цели, governance), **purple team** — red и blue вместе улучшают контроли.",
+      "en": "Penetration testing simulates real attacks with permission to find and fix weaknesses, whereas vulnerability testing only identifies potential problems. Black box testers have no knowledge of the system; gray box testers have partial knowledge; white box testers have full knowledge and the test is the most expensive. The four phases are planning, discovery, attack and reporting. Red teams attack, blue teams defend, white teams referee, and purple teams combine red and blue.",
+      "terms": [["Rules of engagement", "правила проведения теста (фаза planning)"], ["Footprinting", "пассивный сбор информации"], ["Lateral movement / pivot", "горизонтальное перемещение через промежуточные системы"], ["Persistence", "закрепление (бэкдор)"], ["White team", "нейтральные судьи учений"], ["Purple team", "совместная работа red и blue"]]
+    },
+    {
+      "h_ru": "Анализаторы пакетов и сниффинг",
+      "h_en": "Packet analyzers and sniffing",
+      "ru": "**Packet analyzer (sniffer)** перехватывает и логирует трафик. Используется легально (анализ проблем сети, обнаружение вторжений, изоляция скомпрометированных систем, логирование трафика, выявление злоупотреблений) и нелегально (кража данных). **Sniffing** — как подслушивание: NIC просматривает весь проходящий трафик, даже не адресованный ему; можно фильтровать по протоколу, сервису или строке (логин, пароль). Некоторые снифферы могут модифицировать трафик. Защита — физическая безопасность (не дать подключить сниффер) и шифрование. Пример — Wireshark: Telnet передаёт пароль открытым текстом, SSH шифрует.",
+      "en": "Packet analyzers, or sniffers, intercept and log network traffic for legitimate troubleshooting or for malicious data theft. Sniffing captures all traffic passing a NIC, whether or not it is addressed to that host, and can target specific protocols or strings such as passwords. Physical security helps prevent rogue sniffers on the internal network.",
+      "terms": [["Packet sniffer", "анализатор пакетов"], ["Sniffing", "перехват трафика"], ["Wireshark", "популярный анализатор протоколов"]]
+    }
+  ],
+  "tables": [
+    {"title": "Command line diagnostic utilities", "head": ["Command", "Linux/Mac equivalent", "Purpose"], "rows": [
+      ["ipconfig", "ifconfig", "IP, mask, gateway, DNS, MAC"],
+      ["ping", "ping", "ICMP reachability test"],
+      ["arp", "arp", "IP-to-MAC table"],
+      ["tracert", "traceroute", "Path and hops to destination"],
+      ["nslookup", "dig", "Query DNS server"],
+      ["netstat", "netstat", "Listening ports, active connections"],
+      ["nbtstat", "—", "NetBIOS name resolution (Windows)"],
+      ["nmap", "nmap", "Hosts, OS, services discovery"],
+      ["netcat", "nc", "Port scan, banner grabbing, file copy"],
+      ["hping", "hping", "Packet crafting, firewall testing, OS fingerprinting"]
+    ]},
+    {"title": "Network testing tools", "head": ["Tool", "Purpose"], "rows": [
+      ["Nmap/Zenmap", "Network mapping, port scans/sweeps, OS fingerprinting"],
+      ["SuperScan", "Windows TCP/UDP port scanner (needs admin)"],
+      ["SIEM", "Real-time reporting and long-term analysis of events"],
+      ["GFI LANguard", "Network and security (vulnerability) scanner"],
+      ["Tripwire", "Validates configurations against policies/compliance"],
+      ["Nessus", "Vulnerability scanner (remote access, misconfig, DoS)"],
+      ["L0phtCrack", "Password auditing and recovery"],
+      ["Metasploit", "Pen testing and IDS signature development"]
+    ]},
+    {"title": "Penetration test types", "head": ["Type", "Tester knowledge", "Cost/time"], "rows": [
+      ["Black box", "None (unknown environment)", "Least"],
+      ["Gray box", "Partial (partially known)", "Medium"],
+      ["White box", "Full (known environment, insider)", "Most"]
+    ]}
+  ],
+  "labs": [
+    {"name": "23.1.7 Packet Tracer — Use Diagnostic Commands",
+     "ru": "В Packet Tracer на модели корпоративной сети (HQ, филиал, дата-центр, ISP) собирали настройки устройств и диагностировали связь. ipconfig /all показывает DNS и MAC (обычный ipconfig — нет); адрес 169.254.x.x (APIPA) означает, что DHCP не ответил. arp -a показывает только хосты своей подсети и шлюз — хосты других VLAN достигаются через gateway (TTL 127 = один маршрутизатор). На роутере show cdp neighbors detail раскрыл адрес, порт и версию IOS соседа провайдера — CDP полезен админам, но даёт информацию и атакующему. nslookup с альтернативным DNS-сервером показал, что запись просто отсутствует на основном сервере; ping без ответа при работающем сайте означает блокировку ICMP. netstat на FTP-сервере показал управляющее соединение на порту 21.",
+     "cmds": ["ipconfig /all", "arp -a", "ping", "tracert", "nslookup <name> <alt-DNS>", "netstat", "show ip route", "show running-config | begin ip route", "show cdp neighbors detail", "show arp"]},
+    {"name": "23.4.8 Lab — Use Wireshark to Compare Telnet and SSH Traffic",
+     "ru": "Захватывали в Wireshark сессии Telnet (TCP 23) и SSH (TCP 22). В Telnet каждый символ уходит отдельным пакетом, логин и пароль видны открытым текстом; функция Follow TCP Stream восстанавливает всю сессию за секунду. В SSH видны только обмен версиями, Key Exchange Init, обмен ключами Diffie-Hellman (ECDH), New Keys, а дальше — только Encrypted Packet. Вывод: Telnet нужно отключать и использовать SSH v2 (на Cisco: transport input ssh, ip ssh version 2).",
+     "cmds": ["wireshark / dumpcap -D", "capture filter: tcp port 23 / tcp port 22", "display filter: telnet, ssh, tcp.stream eq 0", "Analyze > Follow > TCP Stream", "telnet localhost / ssh localhost"]}
+  ],
+  "traps": [
+    "Port scanning — много сервисов на ОДНОМ хосте; port sweeping — ОДИН сервис на МНОГИХ хостах.",
+    "Credentialed scan даёт МЕНЬШЕ и false positives, и false negatives.",
+    "Application scanner анализирует исходный код и НЕ запускает приложение.",
+    "Black box — самый дешёвый и быстрый, white box — самый дорогой и долгий.",
+    "Aggregation уменьшает объём (дубликаты), correlation связывает события из разных систем.",
+    "White team — нейтральный судья (governance, правила), purple team — совместная работа red и blue."
+  ],
+  "questions": [
+    {"type": "mc", "q": "An analyst runs a vulnerability scan using a valid administrator account on the target servers to gather more detailed information and reduce false positives. Which type of scan is being performed?",
+     "options": ["non-intrusive scan", "credentialed scan", "non-credentialed scan", "intrusive scan"], "answer": 1,
+     "explain_ru": "Credentialed scan использует логин и пароль, получает больше данных и даёт меньше false positives и false negatives. Non-credentialed даёт взгляд постороннего, intrusive/non-intrusive — про то, пытается ли скан эксплуатировать уязвимость.",
+     "keywords": [["credentialed scan", "скан с учётными данными"], ["false positive", "ложное срабатывание"]]},
+    {"type": "mc", "q": "A vulnerability scanner reports that a server is missing a critical patch, but the administrator verifies that the patch is already installed. What is this result called?",
+     "options": ["false negative", "true positive", "true negative", "false positive"], "answer": 3,
+     "explain_ru": "False positive — сканер сообщил об уязвимости, которой нет. False negative — наоборот, реальная уязвимость не обнаружена. Ключевая фраза: reports ... but already installed.",
+     "keywords": [["false positive", "ложная тревога"], ["false negative", "пропуск реальной угрозы"]]},
+    {"type": "mc", "q": "A technician suspects that malware has opened a backdoor on a Windows host and wants to see all ports the host is listening on and its active connections. Which command should be used?",
+     "options": ["nbtstat", "tracert", "netstat", "arp"], "answer": 2,
+     "explain_ru": "netstat показывает прослушиваемые порты и активные соединения. nbtstat — NetBIOS-имена, tracert — путь до узла, arp — таблица IP ↔ MAC.",
+     "keywords": [["netstat", "порты и соединения"], ["listening ports", "прослушиваемые порты"]]},
+    {"type": "mc", "q": "Which SIEM function reduces the volume of event data by consolidating duplicate event records?",
+     "options": ["correlation", "aggregation", "retention", "forensic analysis"], "answer": 1,
+     "explain_ru": "Aggregation объединяет дублирующиеся записи и уменьшает объём. Correlation сопоставляет события разных систем, retention — отчётность и хранение, forensic analysis — поиск по логам для расследования.",
+     "keywords": [["aggregation", "агрегация, объединение дубликатов"], ["correlation", "корреляция событий"]]},
+    {"type": "mc", "q": "A company hires a tester who receives no information about the internal network and must attack the web portal from the viewpoint of an ordinary external user. The company wants the least expensive option. Which type of test is this?",
+     "options": ["black box testing", "gray box testing", "white box testing", "purple team exercise"], "answer": 0,
+     "explain_ru": "Black box — тестер ничего не знает о системе, самый дешёвый и быстрый. Gray box — частичные знания, white box — полные знания, самый дорогой. Purple team — совместные учения red и blue.",
+     "keywords": [["black box", "без знаний о системе"], ["white box", "с полными знаниями"]]},
+    {"type": "mc", "q": "During a penetration test, the tester escalates privileges, pivots through several systems, and plants a backdoor to maintain access. Which penetration testing phase is this?",
+     "options": ["planning", "discovery", "reporting", "attack"], "answer": 3,
+     "explain_ru": "В фазе attack тестер получает доступ, повышает привилегии, выполняет lateral movement через pivot и обеспечивает persistence, затем заметает следы. Planning — rules of engagement, discovery — разведка, reporting — отчёт.",
+     "keywords": [["persistence", "закрепление"], ["lateral movement", "горизонтальное перемещение"], ["rules of engagement", "правила теста (planning)"]]},
+    {"type": "match", "q": "Match the network security testing tool to its function.",
+     "pairs": [["Nessus", "vulnerability scanning focused on remote access, misconfigurations, and DoS"], ["L0phtCrack", "password auditing and recovery"], ["Metasploit", "aids penetration testing and IDS signature development"], ["Tripwire", "validates IT configurations against policies and compliance standards"], ["SuperScan", "Windows port scanner that requires administrator privileges"]],
+     "explain_ru": "Nessus — сканер уязвимостей, L0phtCrack — аудит паролей, Metasploit — пентест и сигнатуры IDS, Tripwire — проверка конфигураций на соответствие политикам, SuperScan — сканер портов Windows.",
+     "keywords": [["Tripwire", "проверка конфигураций"], ["Metasploit", "фреймворк эксплуатации"]]},
+    {"type": "mc", "q": "A network administrator uses Nmap to check whether the SSH service is running on every host in a /24 subnet. Which Nmap function is being used?",
+     "options": ["remote OS identification", "Layer 3 protocol scanning", "classic port scanning", "classic port sweeping"], "answer": 3,
+     "explain_ru": "Port sweeping ищет один и тот же сервис на многих хостах. Port scanning — разные сервисы на одном хосте. OS identification — fingerprinting, Layer 3 protocol scanning — поддержка протоколов типа GRE/OSPF.",
+     "keywords": [["port sweeping", "один сервис на многих хостах"], ["port scanning", "много сервисов на одном хосте"]]},
+    {"type": "mc", "q": "In a long-running security exercise, which team is neutral, defines the goals and rules, and acts as the referee?",
+     "options": ["red team", "blue team", "white team", "purple team"], "answer": 2,
+     "explain_ru": "White team — нейтральные судьи, знают governance и compliance, задают цели и правила. Red атакует, blue защищает, purple — red и blue вместе ищут уязвимости и улучшают контроли.",
+     "keywords": [["white team", "судья учений"], ["red team", "атакующие"], ["blue team", "защитники"]]},
+    {"type": "multi", "q": "A company wants to integrate SOAR into its SIEM solution. Which three capabilities does SOAR provide? (Choose three.)",
+     "options": ["threat and vulnerability management", "remote OS fingerprinting", "security incident response", "password auditing and recovery", "security operations automation"], "answer": [0, 2, 4],
+     "explain_ru": "SOAR имеет три возможности: threat and vulnerability management, security incident response, security operations automation — и реагирует на низкоуровневые события без человека. Fingerprinting — функция Nmap, аудит паролей — L0phtCrack.",
+     "keywords": [["SOAR", "Security Orchestration, Automation and Response"], ["without human intervention", "без участия человека"]]},
+    {"type": "multi", "q": "A security tester wants to perform only passive reconnaissance against a target organization. Which two activities are appropriate? (Choose two.)",
+     "options": ["searching social media for employee information", "running a TCP SYN port scan", "looking for leaked company passwords on the dark web", "sending a ping sweep to the public subnet", "banner grabbing with netcat"], "answer": [0, 2],
+     "explain_ru": "Passive reconnaissance — косвенный сбор сведений без контакта с целью (соцсети, dark web, OSINT, footprinting). Port scan, ping sweep и banner grabbing напрямую взаимодействуют с системами — это active reconnaissance.",
+     "keywords": [["passive reconnaissance", "пассивная разведка"], ["OSINT", "открытые источники"], ["footprinting", "сбор данных без контакта"]]},
+    {"type": "match", "q": "Match the command line utility to its purpose.",
+     "pairs": [["ping", "tests reachability by sending ICMP requests"], ["arp", "maps known IP addresses to MAC addresses"], ["tracert", "records the hops along the path to a destination"], ["nslookup", "queries a DNS server to troubleshoot name resolution"], ["hping", "crafts packets for firewall testing and OS fingerprinting"]],
+     "explain_ru": "ping — ICMP-проверка достижимости, arp — IP ↔ MAC, tracert — путь и хопы, nslookup — запрос к DNS, hping — сборка пакетов для теста firewall и fingerprinting.",
+     "keywords": [["tracert", "трассировка маршрута"], ["nslookup", "запрос DNS"], ["hping", "конструктор пакетов"]]}
+  ]
+}

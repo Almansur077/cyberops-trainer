@@ -1,0 +1,182 @@
+{
+  "id": "M06",
+  "att": 1,
+  "title_en": "Network Security Infrastructure",
+  "title_ru": "Инфраструктура сетевой безопасности",
+  "summary_ru": "Устройства защиты сети (типы firewall, архитектуры DMZ/ZPF, IDS vs IPS, AMP/WSA/ESA) и сервисы безопасности (ACL, SNMP, NetFlow, port mirroring, syslog, NTP, AAA с TACACS+/RADIUS, VPN). Экзамен особенно любит сравнения: stateless vs stateful, IDS vs IPS, TACACS+ vs RADIUS.",
+  "theory": [
+    {
+      "h_ru": "Firewall: свойства, плюсы и ограничения",
+      "h_en": "Firewalls",
+      "ru": "**Firewall** — система (или группа систем), которая **применяет политику контроля доступа между сетями**.\nСвойства: устойчив к атакам; является **единственной точкой транзита** между внутренней и внешней сетью; применяет политику доступа.\nПлюсы: скрывает чувствительные хосты от недоверенных пользователей; «санирует» поток протоколов (не даёт эксплуатировать их изъяны); блокирует вредоносные данные; **снижает сложность управления**, сосредоточив контроль доступа на нескольких firewall.\nОграничения: неправильно настроенный firewall может стать **single point of failure**; данные многих приложений нельзя безопасно передать через него; пользователи ищут обходные пути; может **замедлять сеть**; неавторизованный трафик можно **туннелировать** под видом легитимного.",
+      "en": "A firewall is a system or group of systems that enforces an access control policy between networks. All traffic between internal and external networks flows through it. Benefits include preventing exposure of sensitive hosts and sanitizing protocol flow; limitations include becoming a single point of failure if misconfigured, slowing performance, and tunneled unauthorized traffic.",
+      "terms": [["Access control policy", "политика контроля доступа"], ["Single point of failure", "единая точка отказа"], ["Tunneling", "сокрытие одного трафика внутри другого"]]
+    },
+    {
+      "h_ru": "Архитектуры: private/public, DMZ, Zone-Based Policy Firewall",
+      "h_en": "Common Security Architectures",
+      "ru": "Проектирование firewall — это решение, какой трафик разрешать/запрещать по **источнику, назначению и типу**.\n- **Private and Public**: внутренняя сеть — доверенная, внешняя — нет. Трафик изнутри наружу разрешён и инспектируется, ответный трафик на него пропускается; трафик снаружи внутрь в целом **блокируется**.\n- **DMZ**: три интерфейса — inside, outside и **DMZ** (там обычно публичные серверы). Правила изнутри/снаружи те же, плюс отдельные правила для DMZ.\n- **Zone-Based Policy Firewall (ZPF)**: зона — группа интерфейсов с похожими функциями. Трафик **внутри одной зоны проходит свободно**; трафик **между зонами по умолчанию блокируется**, пока не настроена политика. Исключение из «deny any» — **self-zone** самого роутера.",
+      "en": "In a private/public design, traffic from the trusted inside to the untrusted outside is permitted and inspected, while traffic from outside to inside is generally blocked. A DMZ design adds a third interface for the DMZ. In a ZPF, interfaces are grouped into zones: traffic within a zone passes freely, zone-to-zone traffic is blocked by default, and the router self-zone is the exception.",
+      "terms": [["DMZ (demilitarized zone)", "демилитаризованная зона для публичных серверов"], ["Zone", "группа интерфейсов с одинаковой политикой"], ["Self-zone", "зона самого роутера, исключение из запрета по умолчанию"]]
+    },
+    {
+      "h_ru": "Типы firewall",
+      "h_en": "Firewall Type Descriptions",
+      "ru": "- **Packet filtering (stateless)** — обычно часть роутера, решает по информации **уровней 3 и 4** (IP, порты), не помнит состояние соединений.\n- **Stateful** — ведёт **state table** с информацией о соединениях, анализ на **уровнях 3–5**.\n- **Application gateway (proxy)** — фильтрует на уровнях **3, 4, 5 и 7**, работа в основном программная.\n- **Next-generation firewall (NGFW)** — больше чем stateful: встроенный **IPS**, **application awareness and control**, обновляемые информационные каналы, защита от новых угроз.\nДругие варианты: **host-based** (ПО firewall на ПК/сервере), **transparent** (фильтрует между парой «мостовых» интерфейсов), **hybrid** (комбинация типов).",
+      "en": "A packet filtering (stateless) firewall uses Layer 3 and 4 information. A stateful firewall tracks connections in a state table and analyzes Layers 3 to 5. An application gateway (proxy) firewall filters at Layers 3, 4, 5 and 7. An NGFW adds integrated intrusion prevention and application awareness and control.",
+      "terms": [["Stateless", "без учёта состояния соединения"], ["State table", "таблица состояний соединений"], ["Proxy firewall", "application gateway, фильтр на уровне 7"], ["NGFW", "firewall нового поколения"]]
+    },
+    {
+      "h_ru": "IDS и IPS: общее и различия",
+      "h_en": "Intrusion Prevention and Detection Devices",
+      "ru": "IDS и IPS ставятся как **сенсоры**: роутер с Cisco IOS IPS, выделенное устройство или модуль в ASA/коммутаторе/роутере. Оба используют **сигнатуры** (наборы правил) и обнаруживают **atomic** (одиночный пакет) и **composite** (много пакетов) шаблоны.\n**IDS** (работает с копией трафика, не в разрыве): **не влияет на сеть** (нет задержек, сбой/перегрузка сенсора не мешают трафику), но **не может остановить** пакет-триггер, требует тонкой настройки, уязвимее к техникам уклонения.\n**IPS** (стоит inline): **останавливает** пакеты-триггеры, умеет **stream normalization**, но проблемы/перегрузка сенсора **влияют на сеть**, есть задержки и jitter.\nОба можно использовать вместе; выбор определяется политикой безопасности.",
+      "en": "IDS and IPS are deployed as sensors and use signatures to detect atomic (single-packet) or composite (multi-packet) patterns. An IDS has no impact on the network but cannot stop trigger packets. An IPS stops trigger packets and can use stream normalization, but sensor issues or overload can affect network traffic.",
+      "terms": [["Signature", "набор правил для обнаружения вредоносной активности"], ["Atomic / composite pattern", "шаблон из одного пакета / из нескольких"], ["Trigger packet", "пакет, вызвавший срабатывание"], ["Inline", "в разрыве трафика"]]
+    },
+    {
+      "h_ru": "HIPS и network-based IPS",
+      "h_en": "Types of IPS",
+      "ru": "**HIPS** — ПО на хосте, которое отслеживает подозрительную активность и не даёт выполнять команды, не соответствующие обычному поведению; может мешать хосту участвовать в DoS или нелегальной FTP-сессии.\nПлюсы HIPS: защита конкретной ОС, защита на уровне ОС и приложений, защищает хост **после расшифровки** сообщения.\nМинусы HIPS: **зависит от ОС**, **надо ставить на каждый хост**.\n**Network-based IPS** — выделенное или невыделенное устройство, критичный компонент защиты; сенсоры обнаруживают активность в реальном времени. Host-based решения нужно **интегрировать** с network-based для надёжной архитектуры.",
+      "en": "A HIPS is software installed on a host to monitor and analyze suspicious activity. It provides OS and application-level protection and protects the host after a message is decrypted, but it is operating system dependent and must be installed on all hosts. Network-based IPS sensors detect malicious activity in real time.",
+      "terms": [["HIPS", "host-based IPS — IPS на хосте"], ["Network-based IPS", "сетевой IPS (сенсор в сети)"], ["Operating system dependent", "зависит от операционной системы"]]
+    },
+    {
+      "h_ru": "Специализированные устройства Cisco и Talos",
+      "h_en": "Specialized Security Appliances",
+      "ru": "- **Cisco AMP (Advanced Malware Protection)** — анализ и защита от вредоносного ПО **до, во время и после атаки**.\n- **Cisco WSA (Web Security Appliance)** — **защищённый веб-шлюз**: блокирует опасные сайты, проверяет неизвестные, контроль приложений и acceptable use policy.\n- **Cisco ESA (Email Security Appliance)** — защита почты: блокировка **спама**, защита от вредоносов, контроль исходящих сообщений.\nВсе они используют данные **Cisco Talos** — группы анализа угроз, которая в реальном времени собирает и коррелирует угрозы по крупнейшей сети обнаружения в мире.",
+      "en": "Cisco AMP provides malware protection before, during and after an attack. Cisco WSA is a secure web gateway that blocks risky sites and tests unknown sites. Cisco ESA defends email systems with spam blocking and outbound message control. All are updated with threat intelligence from Cisco Talos.",
+      "terms": [["AMP", "защита от продвинутого вредоносного ПО"], ["WSA", "устройство веб-безопасности (веб-шлюз)"], ["ESA", "устройство защиты электронной почты"], ["Cisco Talos", "группа Cisco по анализу угроз"]]
+    },
+    {
+      "h_ru": "ACL — списки контроля доступа",
+      "h_en": "Traffic Control with ACLs",
+      "ru": "**ACL** — набор команд, по которым устройство **пересылает или отбрасывает** пакеты по данным заголовка. Задачи: ограничить трафик, управлять потоком, базовая защита, фильтрация по типу трафика, допуск/запрет хостов к сервисам; также выбор трафика для анализа.\n- **Standard ACL** — фильтрует **только по IPv4-адресу источника**.\n- **Extended ACL** — по протоколу, IP источника и назначения, TCP/UDP портам источника и назначения.\nACL бывают **нумерованные** и **именованные**; можно включить **logging**. Можно разрешать только TCP с битами **ACK или RST** — т.е. только уже установленные сессии, блокируя новые подключения извне.",
+      "en": "An ACL is a series of commands that controls whether a device forwards or drops packets based on header information. Standard ACLs filter only on the source IPv4 address. Extended ACLs filter on protocol, source and destination addresses, and source and destination ports. ACLs can permit only TCP traffic with ACK or RST set to allow only established sessions.",
+      "terms": [["Standard ACL", "фильтр только по адресу источника"], ["Extended ACL", "расширенный фильтр: адреса, протоколы, порты"], ["Established", "трафик уже установленной TCP-сессии (ACK/RST)"]]
+    },
+    {
+      "h_ru": "Мониторинг: SNMP, NetFlow, port mirroring",
+      "h_en": "SNMP, NetFlow, Port Mirroring",
+      "ru": "**SNMP** — управление устройствами в IP-сети. Элементы: **SNMP manager** (часть NMS) и **SNMP agents** (управляемые узлы). **MIB** — база данных на агенте со статистикой устройства. Manager читает данные операцией **get**, меняет конфигурацию — **set**; агент сам шлёт сообщения через **trap**.\n**NetFlow** — технология Cisco IOS: **статистика о потоках пакетов** через роутер/multilayer switch (мониторинг, планирование, поиск узких мест, учёт для биллинга). Поток определяется **7 полями**: IP источника/назначения, порт источника/назначения, протокол L3, ToS, входной логический интерфейс.\n**Port mirroring** — коммутатор изолирует трафик, поэтому сниффер/IDS видят не всё; функция **копирует трафик** и отправляет на порт с подключённым монитором, оригинал идёт как обычно.",
+      "en": "SNMP consists of an SNMP manager and SNMP agents; the MIB on the agent stores device data. The manager uses get to collect data and set to change configuration, and agents send unsolicited traps. NetFlow provides statistics on packet flows through a Cisco router or multilayer switch. Port mirroring copies traffic passing through a switch to a port with a network monitor attached.",
+      "terms": [["MIB", "Management Information Base — база данных агента SNMP"], ["Trap", "уведомление, которое агент сам отправляет менеджеру"], ["NetFlow", "статистика потоков трафика"], ["Port mirroring (SPAN)", "зеркалирование трафика на порт анализатора"]]
+    },
+    {
+      "h_ru": "Syslog и NTP",
+      "h_en": "Syslog Servers; NTP",
+      "ru": "**Syslog** — самый распространённый способ получать системные сообщения устройств. Три функции: **собирать** логи для мониторинга и диагностики, **выбирать тип** собираемой информации, **указывать место назначения** сообщений.\n**NTP** синхронизирует время на всех устройствах. Без единого времени **невозможно восстановить порядок событий** в разных частях сети (важно для расследования).\nИерархия NTP — **strata**:\n- **Stratum 0** — авторитетные высокоточные источники времени (атомные часы и т.п.).\n- **Stratum 1** — напрямую подключены к stratum 0, первичный эталон сети.\n- **Stratum 2 и ниже** — получают время по сети от stratum 1, могут сами быть серверами для stratum 3.",
+      "en": "Syslog gathers logging information, lets you select the type of information captured, and specifies the destination of messages. NTP synchronizes time across devices so the order of events can be determined. Stratum 0 devices are authoritative time sources, stratum 1 devices connect directly to them, and stratum 2 devices synchronize over the network from stratum 1.",
+      "terms": [["Syslog", "протокол передачи системных сообщений/логов"], ["NTP", "протокол синхронизации времени"], ["Stratum", "уровень иерархии источников времени"]]
+    },
+    {
+      "h_ru": "AAA (TACACS+ vs RADIUS) и VPN",
+      "h_en": "AAA Servers; VPN",
+      "ru": "**AAA**: **Authentication** — доказать, кто ты (логин/пароль, токен, challenge-response); **Authorization** — что тебе можно делать; **Accounting** — запись того, что ты делал (что открывал, сколько времени, какие изменения).\n**TACACS+**: разделяет все три A (модульность), в основном Cisco, **TCP**, шифрует **весь пакет**, авторизация **команд роутера** по пользователю/группе, accounting ограниченный.\n**RADIUS**: объединяет аутентификацию и авторизацию, отделяет accounting, **открытый стандарт (RFC)**, **UDP**, шифрует **только пароль**, без авторизации команд, accounting **обширный**.\n**VPN** — частная сеть поверх публичной (интернета); трафик **шифруется**. Примеры L3 VPN: **GRE, MPLS, IPsec** (GRE и IPsec — точка-точка, MPLS — any-to-any). Топологии: **site-to-site** и **remote-access**.",
+      "en": "AAA provides authentication, authorization and accounting. TACACS+ separates all three AAA functions, uses TCP and encrypts the entire packet; RADIUS combines authentication and authorization, uses UDP, is an open standard and encrypts only the password. A VPN is a private network created over a public network, with traffic encrypted; GRE, MPLS and IPsec are Layer 3 VPN examples.",
+      "terms": [["TACACS+", "AAA-протокол Cisco: TCP, шифрует весь пакет"], ["RADIUS", "открытый AAA-протокол: UDP, шифрует только пароль"], ["Site-to-site / remote-access VPN", "VPN между офисами / для удалённых пользователей"], ["IPsec", "набор протоколов защищённого VPN"]]
+    }
+  ],
+  "tables": [
+    {"title": "Firewall types", "head": ["Type", "OSI layers", "Key feature"], "rows": [
+      ["Packet filtering (stateless)", "L3-L4", "router ACL-style, no state"],
+      ["Stateful", "L3-L5", "state table of connections"],
+      ["Application gateway (proxy)", "L3, L4, L5, L7", "mostly software filtering"],
+      ["NGFW", "beyond stateful", "integrated IPS, application awareness and control"]
+    ]},
+    {"title": "TACACS+ vs RADIUS", "head": ["Feature", "TACACS+", "RADIUS"], "rows": [
+      ["AAA functions", "separates all three", "combines authentication and authorization"],
+      ["Standard", "mostly Cisco", "open / RFC"],
+      ["Transport", "TCP", "UDP"],
+      ["Encryption", "entire packet", "password only"],
+      ["Router command authorization", "yes, per user/group", "no"],
+      ["Accounting", "limited", "extensive"]
+    ]},
+    {"title": "IDS vs IPS", "head": ["", "IDS", "IPS"], "rows": [
+      ["Network impact", "none (no latency, sensor failure does not affect traffic)", "some latency/jitter, sensor overload affects network"],
+      ["Stops trigger packets", "no", "yes"],
+      ["Other", "needs tuning, more vulnerable to evasion", "stream normalization"]
+    ]}
+  ],
+  "labs": [],
+  "traps": [
+    "Stateless (packet filtering) = L3-L4, stateful = L3-L5 + state table, proxy = до L7. NGFW = stateful + IPS + application awareness.",
+    "IDS НЕ останавливает пакет-триггер и не влияет на сеть; IPS останавливает, но может добавлять задержку.",
+    "TACACS+: TCP, весь пакет шифруется, разделяет AAA. RADIUS: UDP, только пароль, объединяет authN+authZ.",
+    "Standard ACL — только source IP; Extended — source/destination IP, протокол, порты.",
+    "В ZPF трафик внутри одной зоны проходит свободно, между зонами — запрещён по умолчанию (кроме self-zone).",
+    "SNMP trap — агент шлёт сам; get — менеджер читает; set — менеджер меняет. MIB хранится на агенте."
+  ],
+  "questions": [
+    {"type": "mc",
+     "q": "A security engineer needs a firewall that keeps track of the state of connections in a table and analyzes traffic at OSI Layers 3 through 5. Which type of firewall meets this requirement?",
+     "options": ["packet filtering firewall", "stateful firewall", "application gateway firewall", "transparent firewall"],
+     "answer": 1,
+     "explain_ru": "Stateful firewall хранит connection information в state table и анализирует уровни 3–5. Packet filtering (stateless) работает только по L3–L4 без состояния, application gateway (proxy) — на уровнях 3, 4, 5 и 7, transparent — фильтр между мостовыми интерфейсами.",
+     "keywords": [["stateful", "с учётом состояния соединений"], ["state table", "таблица состояний"]]},
+    {"type": "mc",
+     "q": "Which type of firewall goes beyond stateful inspection by providing integrated intrusion prevention and application awareness and control?",
+     "options": ["next-generation firewall", "hybrid firewall", "host-based firewall", "packet filtering firewall"],
+     "answer": 0,
+     "explain_ru": "Next-generation firewall (NGFW) добавляет к stateful-инспекции встроенный IPS, application awareness and control и обновляемые источники данных об угрозах. Hybrid — просто комбинация типов, host-based — ПО на хосте, packet filtering — простейший stateless-фильтр.",
+     "keywords": [["NGFW", "firewall нового поколения"], ["application awareness", "распознавание приложений"]]},
+    {"type": "mc",
+     "q": "A company groups LAN 1 and LAN 2 interfaces into the same zone on a Cisco IOS router. What happens to traffic flowing between LAN 1 and LAN 2?",
+     "options": ["It is blocked until a zone-pair policy is configured.", "It is inspected by the self-zone.", "It passes freely without being subject to any policy.", "It is forwarded only if it matches an extended ACL."],
+     "answer": 2,
+     "explain_ru": "В Zone-Based Policy Firewall трафик между интерфейсами одной зоны не подпадает ни под какую политику и проходит свободно. Блокируется по умолчанию трафик между разными зонами; self-zone — это зона самого роутера.",
+     "keywords": [["zone", "группа интерфейсов"], ["zone-to-zone", "между зонами — запрет по умолчанию"]]},
+    {"type": "mc",
+     "q": "A network administrator wants a security sensor that will not add latency to the network and will not affect traffic if the sensor fails. Which device should be deployed?",
+     "options": ["IPS", "NGFW", "IDS", "HIPS"],
+     "answer": 2,
+     "explain_ru": "IDS работает не в разрыве трафика: no impact on network (latency, jitter), а сбой или перегрузка сенсора не влияют на сеть. Цена — IDS не может остановить trigger packet. IPS стоит inline и влияет на сеть; NGFW тоже inline; HIPS ставится на хост.",
+     "keywords": [["IDS", "система обнаружения вторжений"], ["latency/jitter", "задержка / её колебания"]]},
+    {"type": "mc",
+     "q": "What is a disadvantage of a host-based IPS (HIPS)?",
+     "options": ["It cannot protect the host after a message is decrypted.", "It must be installed on all hosts and is operating system dependent.", "It provides no application-level protection.", "It requires a dedicated hardware appliance."],
+     "answer": 1,
+     "explain_ru": "Недостатки HIPS: operating system dependent и must be installed on all hosts. Наоборот, его плюсы — защита после расшифровки сообщения и защита на уровне ОС и приложений; отдельное устройство ему не нужно — это ПО.",
+     "keywords": [["HIPS", "IPS на хосте"], ["operating system dependent", "зависит от ОС"]]},
+    {"type": "mc",
+     "q": "A company wants an appliance that acts as a secure web gateway, automatically blocks risky sites and tests unknown sites before allowing users to access them. Which Cisco appliance should be used?",
+     "options": ["Cisco ESA", "Cisco WSA", "Cisco AMP", "Cisco ASA"],
+     "answer": 1,
+     "explain_ru": "Cisco Web Security Appliance (WSA) — secure web gateway, блокирует опасные сайты и проверяет неизвестные. ESA защищает почту (спам), AMP — защита от вредоносного ПО до/во время/после атаки, ASA — firewall/IPS.",
+     "keywords": [["WSA", "Web Security Appliance — веб-шлюз"], ["secure web gateway", "защищённый веб-шлюз"]]},
+    {"type": "mc",
+     "q": "An administrator needs to filter traffic based on destination TCP port and destination IPv4 address. Which type of ACL is required?",
+     "options": ["standard ACL", "extended ACL", "named standard ACL", "MAC ACL"],
+     "answer": 1,
+     "explain_ru": "Standard ACL проверяет только source IPv4 address; адрес назначения и порты не анализируются. Для фильтрации по destination IP, протоколу и портам нужен extended ACL. Нумерованный или именованный — это лишь способ идентификации.",
+     "keywords": [["extended ACL", "расширенный ACL: адреса, протокол, порты"], ["standard ACL", "только адрес источника"]]},
+    {"type": "mc",
+     "q": "Refer to the scenario: an SNMP agent on a router detects that an interface has gone down and immediately sends an unsolicited message to the network management station. Which SNMP operation is this?",
+     "options": ["get", "set", "trap", "walk"],
+     "answer": 2,
+     "explain_ru": "Агент сам отправляет информацию менеджеру с помощью trap. Get — менеджер запрашивает данные у агента, set — менеджер меняет конфигурацию агента. Данные агента хранятся в MIB.",
+     "keywords": [["trap", "уведомление от агента"], ["SNMP agent", "управляемое устройство"], ["MIB", "база данных агента"]]},
+    {"type": "mc",
+     "q": "An analyst connects a packet sniffer to a switch port but sees only broadcast traffic and traffic addressed to the sniffer. Which feature should be configured on the switch so the sniffer can see the traffic of other ports?",
+     "options": ["NetFlow", "port mirroring", "syslog", "NTP"],
+     "answer": 1,
+     "explain_ru": "Коммутатор изолирует трафик, поэтому сниффер или IDS видят не всё. Port mirroring делает копию трафика и отправляет её на порт с анализатором. NetFlow даёт лишь статистику потоков, syslog — системные сообщения, NTP — синхронизация времени.",
+     "keywords": [["port mirroring", "зеркалирование портов (SPAN)"], ["packet sniffer", "анализатор пакетов"]]},
+    {"type": "multi",
+     "q": "Which three statements describe TACACS+ when compared with RADIUS? (Choose three.)",
+     "options": ["It uses TCP as its transport protocol.", "It encrypts only the password.", "It encrypts the entire packet.", "It is an open RFC standard.", "It separates authentication, authorization, and accounting.", "It combines authentication and authorization."],
+     "answer": [0, 2, 4],
+     "explain_ru": "TACACS+ использует TCP, шифрует весь пакет и разделяет все три функции AAA (модульность), а также позволяет авторизовать команды роутера. RADIUS — UDP, шифрует только пароль, открытый RFC-стандарт и объединяет authentication и authorization.",
+     "keywords": [["TACACS+", "Cisco AAA, TCP, весь пакет шифруется"], ["RADIUS", "открытый AAA, UDP, только пароль"]]},
+    {"type": "multi",
+     "q": "Which two statements describe the NTP hierarchy? (Choose two.)",
+     "options": ["Stratum 0 devices are authoritative, high-precision time sources.", "Stratum 1 devices are directly connected to the authoritative time sources.", "Stratum 2 devices are atomic clocks.", "Stratum 1 devices receive time from stratum 2 servers.", "NTP has only one stratum level per network."],
+     "answer": [0, 1],
+     "explain_ru": "Stratum 0 — авторитетные высокоточные источники времени, stratum 1 подключены к ним напрямую и являются первичным эталоном. Stratum 2 получают время по сети от stratum 1 (а не наоборот) и могут быть серверами для stratum 3.",
+     "keywords": [["stratum", "уровень иерархии NTP"], ["authoritative time source", "эталонный источник времени"]]},
+    {"type": "match",
+     "q": "Match the security service to its description.",
+     "pairs": [["NetFlow", "provides statistics on packet flows through a router"], ["Syslog", "gathers system messages and sends them to a chosen destination"], ["NTP", "synchronizes time so event order can be determined"], ["Accounting", "records what a user accessed and for how long"], ["VPN", "private encrypted network created over a public network"]],
+     "explain_ru": "NetFlow — статистика потоков; syslog — сбор и пересылка системных сообщений; NTP — синхронизация времени для корректной последовательности событий; accounting (третья A в AAA) — запись действий пользователя; VPN — частная зашифрованная сеть поверх интернета.",
+     "keywords": [["NetFlow", "статистика потоков"], ["Accounting", "учёт действий пользователя"], ["VPN", "виртуальная частная сеть"]]}
+  ]
+}

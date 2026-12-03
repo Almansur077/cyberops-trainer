@@ -1,0 +1,168 @@
+{
+  "id": "M21",
+  "att": 2,
+  "title_en": "Evaluating Alerts",
+  "title_ru": "Оценка оповещений (алертов)",
+  "summary_ru": "Модуль о Security Onion и его инструментах (Snort, Zeek, Suricata, OSSEC/Wazuh, Sguil, Kibana, CapME), структуре алертов и правил Snort, а также классификации алертов (true/false positive/negative) и детерминированном/вероятностном анализе. На экзамене обязательно спросят TP/FP/TN/FN и части правила Snort.",
+  "theory": [
+    {
+      "h_ru": "Security Onion",
+      "h_en": "Security Onion",
+      "ru": "**Security Onion** — open-source набор **NSM-инструментов** на базе **Ubuntu Linux**. Три основные функции для аналитика:\n- **full packet capture** и сбор типов данных;\n- **сетевые и хостовые IDS** (NIDS и HIDS);\n- **инструменты анализа алертов**.\nУстанавливается как **standalone** или как **sensor + server**. Часть компонентов поддерживается компаниями (Cisco и др.), но доступна как open source.",
+      "en": "Security Onion is an open-source suite of network security monitoring tools that runs on Ubuntu Linux. It provides three core functions: full packet capture and data types, network-based and host-based intrusion detection, and alert analyst tools. It can be installed standalone or as a sensor and server platform.",
+      "terms": [["NSM", "Network Security Monitoring — мониторинг сетевой безопасности"], ["Sensor", "сенсор — узел, собирающий данные"], ["Standalone", "автономная установка на одной машине"]]
+    },
+    {
+      "h_ru": "Инструменты обнаружения (detection tools)",
+      "h_en": "Detection Tools for Collecting Alert Data",
+      "ru": "- **CapME** — веб-приложение для просмотра **pcap-транскриптов** (tcpflow/Zeek), показывает всю L4-сессию; плагин к **ELSA**, файлы можно открыть в Wireshark.\n- **Snort** — **NIDS на правилах и сигнатурах**, главный источник алертов для Sguil; правила обновляет **PulledPork**. Оба спонсирует Cisco.\n- **Zeek** (бывший **Bro**) — NIDS с **поведенческим подходом**: вместо сигнатур — **политики-скрипты**, решающие что логировать и когда алертить; может отправлять файлы на анализ, блокировать доступ, отключать хост.\n- **OSSEC** — **HIDS**: file integrity monitoring, мониторинг логов и процессов, обнаружение **rootkit**; нужен **агент** на Windows-хостах.\n- **Wazuh** — HIDS, **заменяет OSSEC**: анализ логов, FIM, поиск уязвимостей, оценка конфигурации, incident response; тоже нужны агенты.\n- **Suricata** — **сигнатурная NIDS**, может работать **inline как IPS**, использует **нативную многопоточность** (несколько ядер, GPU), reputation-based blocking.",
+      "en": "CapME displays pcap transcripts of entire Layer 4 sessions. Snort is a signature- and rule-based NIDS whose rules can be updated automatically with PulledPork. Zeek (formerly Bro) is a behavior-based NIDS that uses policy scripts instead of signatures. OSSEC and its replacement Wazuh are agent-based HIDS. Suricata is a signature-based NIDS that supports inline prevention and native multithreading.",
+      "terms": [["PulledPork", "утилита автозагрузки правил Snort"], ["Zeek (Bro)", "поведенческая NIDS на скриптах-политиках"], ["OSSEC / Wazuh", "HIDS с агентами на хостах"], ["Suricata", "сигнатурная NIDS/IPS с многопоточностью"], ["CapME", "веб-просмотр pcap-транскриптов"]]
+    },
+    {
+      "h_ru": "Инструменты анализа",
+      "h_en": "Analysis Tools",
+      "ru": "- **Sguil** — консоль высокого уровня для расследования алертов из разных источников; **стартовая точка** расследования, отсюда делают **pivot** в другие инструменты.\n- **Kibana** — интерактивный дашборд к данным **Elasticsearch**: запросы, визуализации, machine learning; из Sguil можно перейти с контекстом по IP.\n- **Wireshark** — просмотр полных пакетных захватов.\n- **Zeek** — анализатор трафика: точные **transaction logs**, содержимое файлов.\nВместо отдельной системы workflow (например, **RTIR**) аналитик использует **очередь Sguil**: расследует, классифицирует, **эскалирует** или **закрывает (retire)** алерты.",
+      "en": "Sguil provides a high-level console that is the starting point for investigating alerts, from which the analyst can pivot to other tools. Kibana is an interactive dashboard for Elasticsearch data. Wireshark displays full packet captures, and Zeek provides accurate transaction logs and file content. Analysts work through the Sguil queue to investigate, classify, escalate, or retire alerts.",
+      "terms": [["Pivot", "переход из одного инструмента в другой с сохранением контекста"], ["Kibana", "дашборд для Elasticsearch"], ["Escalate", "передать алерт на более высокий уровень"], ["RTIR", "Request Tracker for Incident Response — система workflow"]]
+    },
+    {
+      "h_ru": "Генерация алертов и поля Sguil",
+      "h_en": "Alert Generation",
+      "ru": "Алерты содержат **5-tuple** (SrcIP, SPort, DstIP, DPort, Pr — номер IP-протокола), timestamp и указание, какое устройство их создало; иногда permit/deny, часть payload, хеш файла.\nПоля Sguil:\n- **ST** — статус (RT = real time); цвет по приоритету: very low, low, medium, high (от светло-жёлтого до красного);\n- **CNT** — сколько раз событие повторилось для той же пары IP (коррелированные события); большое число — проблема или нужна настройка сигнатур;\n- **Sensor** — агент, сообщивший событие (OSSEC, pcap, Snort);\n- **Alert ID** — номер сенсора.номер события (например 1.24);\n- **Date/Time** — время (для коррелированных — первого события);\n- **Event Message** — текст из правила (Show Rule — увидеть правило).\nАлерты генерируются по **rules, signatures, anomalies или behaviors** — условия всегда заданы заранее.",
+      "en": "Alerts generally include five-tuple information (source and destination IP, source and destination port, and protocol), a timestamp, and the device that generated them. Sguil fields include ST (status and priority color), CNT (number of correlated occurrences), Sensor, Alert ID, Date/Time, and Event Message. Alerts may be generated from rules, signatures, anomalies, or behaviors.",
+      "terms": [["ST", "статус события (RT = real time)"], ["CNT", "счётчик повторов коррелированного события"], ["Alert ID", "номер сенсора и номер события"], ["Pr", "номер IP-протокола"]]
+    },
+    {
+      "h_ru": "Источники алертов",
+      "h_en": "Rules and Alerts",
+      "ru": "Алерты в Sguil приходят из разных источников, поэтому формат сообщений различается:\n- **NIDS** — Snort, Zeek, Suricata;\n- **HIDS** — OSSEC, Wazuh;\n- **Asset management** — **PADS** (Passive Asset Detection System);\n- **HTTP, DNS, TCP transactions** — Zeek и pcap;\n- **Syslog** — множество источников.\nАлерты не от Snort помечены тегами **OSSEC** или **PADS**; можно создавать **custom local rules**.",
+      "en": "Alert sources include NIDS (Snort, Zeek, Suricata), HIDS (OSSEC, Wazuh), asset management and monitoring (PADS), HTTP, DNS, and TCP transactions recorded by Zeek and pcaps, and syslog messages. Because they come from different sources, alert formats differ.",
+      "terms": [["PADS", "Passive Asset Detection System — пассивное обнаружение активов"], ["Local rules", "собственные правила организации"]]
+    },
+    {
+      "h_ru": "Структура правила Snort",
+      "h_en": "Snort Rule Structure",
+      "ru": "Правило Snort = **rule header** + **rule options** (+ **rule location**, которую добавляет Sguil — путь к файлу и номер строки).\nПример: `alert ip any any -> any any (msg:\"GPL ATTACK_RESPONSE id check returned root\"; content:\"uid=0|28|root|29|\"; classtype:bad-unknown; sid:2100498; rev:8;)`\n**Header**: **action** (alert, log, pass), **protocol** (ip), **source IP/port** (any any), **направление** (->), **destination IP/port**. Переменные **$HOME_NET** и **$EXTERNAL_NET** задаются в **snort.conf**; диапазон портов — через двоеточие (1:1024).\n**Options** (в скобках): **msg** — текст алерта; **content** — содержимое пакета для поиска; **reference** — ссылка на информацию; **classtype** — категория атаки (одна из 4 приоритетов); **sid** — числовой ID правила; **rev** — ревизия правила.\nИсточники правил: **GPL** (старые Sourcefire, SID ≤ 3464, не сертифицированы Talos), **ET** (Emerging Threats, Proofpoint, BSD), **VRT** (Cisco Talos, подписчикам сразу, зарегистрированным — через 30 дней).",
+      "en": "A Snort rule has a rule header and rule options; Sguil may add the rule location. The header contains the action, protocol, source and destination addresses and ports, and the direction of flow. The options, enclosed in parentheses, include msg, content, reference, classtype, sid, and rev. Common rule sources are GPL, ET (Emerging Threats), and VRT (Cisco Talos).",
+      "terms": [["Rule header", "заголовок: action, протокол, адреса, порты, направление"], ["Rule options", "опции в скобках: msg, content, sid, rev..."], ["sid", "уникальный ID правила"], ["rev", "номер ревизии правила"], ["$HOME_NET", "переменная внутренней сети в snort.conf"], ["classtype", "категория атаки"]]
+    },
+    {
+      "h_ru": "Классификация алертов: TP, FP, TN, FN",
+      "h_en": "Evaluating Alerts",
+      "ru": "Схема взята из медицинской диагностики: «система говорит, что эксплойт был — правда ли?».\n- **True Positive** — алерт есть, инцидент **подтверждён**. Желательно.\n- **False Positive** — алерт есть, инцидента **нет** (benign trigger). Нежелательно: тратит время аналитиков.\n- **True Negative** — алерта нет, инцидента нет. Желательно.\n- **False Negative** — алерта нет, а инцидент **был**. **Опасно**: атака не обнаружена.\nПравило: «True» — хорошо, «False» — плохо. Много FP → **тюнинг** правил (всплеск FP бывает после изменений сети или новых правил). Предполагаемый TP → **эскалация**. FN часто обнаруживают позже через **retrospective security analysis (RSA)** — применение новых правил/threat intelligence к архивным данным. Правила обнаружения должны быть **overly conservative**. Tier 1 аналитики разбирают очередь Sguil, переходя в Zeek, Wireshark, Kibana.",
+      "en": "A true positive is an alert verified as an actual incident; a false positive is an alert with no actual incident. A true negative means no alert and no incident; a false negative means an incident occurred but was not detected. True positives and true negatives are desirable, false positives waste analyst time, and false negatives are dangerous. False negatives may be found later through retrospective security analysis.",
+      "terms": [["True Positive", "верный алерт — реальный инцидент"], ["False Positive", "ложная тревога"], ["True Negative", "нет алерта и нет инцидента"], ["False Negative", "пропущенный инцидент — опасно"], ["Benign trigger", "безобидная активность, вызвавшая алерт"], ["Retrospective security analysis", "ретроспективный анализ архивных данных"]]
+    },
+    {
+      "h_ru": "Детерминированный и вероятностный анализ",
+      "h_en": "Deterministic Analysis and Probabilistic Analysis",
+      "ru": "Статистика помогает оценить риск успеха эксплойта и сравнить стоимость защиты с возможным ущербом.\n- **Deterministic analysis** — оценивает риск на основе **известного** об уязвимости; для успеха эксплойта **все предыдущие шаги должны быть успешны**; аналитик **знает шаги**, порты известны. Описывает только **худший случай**.\n- **Probabilistic analysis** — оценивает **вероятность**, что после успешного шага будет успешен и следующий; порты предсказуемы лишь с определённой уверенностью. Особенно полезен для **анализа в реальном времени**, когда много переменных и атакующий принимает неизвестные решения. Помогает сосредоточиться на самых вероятных путях атаки.",
+      "en": "Deterministic analysis evaluates risk based on what is known about a vulnerability and assumes every step of an exploit must succeed; the analyst knows the steps. Probabilistic analysis uses statistical techniques to estimate the likelihood that each step of an exploit will succeed and is especially useful in real-time analysis with many unknown variables.",
+      "terms": [["Deterministic analysis", "детерминированный анализ — всё известно, худший случай"], ["Probabilistic analysis", "вероятностный анализ — оценка вероятности каждого шага"]]
+    }
+  ],
+  "tables": [
+    {"title": "Alert classification", "head": ["", "Incident occurred", "No incident"], "rows": [
+      ["Alert (Positive)", "True Positive — желательно", "False Positive — тратит время"],
+      ["No alert (Negative)", "False Negative — опасно", "True Negative — желательно"]
+    ]},
+    {"title": "Security Onion tools", "head": ["Tool", "Type", "Key point"], "rows": [
+      ["Snort", "NIDS", "rules/signatures, правила через PulledPork"],
+      ["Zeek (Bro)", "NIDS / analyzer", "behavior-based, policy scripts, transaction logs"],
+      ["Suricata", "NIDS/IPS", "signature-based, inline, multithreading"],
+      ["OSSEC", "HIDS", "FIM, rootkit detection, агенты"],
+      ["Wazuh", "HIDS", "замена OSSEC, агенты"],
+      ["Sguil", "analysis console", "стартовая точка, очередь алертов"],
+      ["Kibana", "dashboard", "Elasticsearch, визуализация"],
+      ["CapME", "web app", "pcap-транскрипты L4-сессии"],
+      ["PADS", "asset detection", "пассивное обнаружение активов"]
+    ]},
+    {"title": "Snort rule options", "head": ["Option", "Meaning"], "rows": [
+      ["msg", "текст алерта"],
+      ["content", "что искать в payload"],
+      ["reference", "ссылка на описание"],
+      ["classtype", "категория атаки (приоритет)"],
+      ["sid", "ID правила"],
+      ["rev", "ревизия правила"]
+    ]}
+  ],
+  "labs": [
+    {"name": "21.1.7 Lab — Snort and Firewall Rules",
+     "ru": "В виртуальной топологии запустили Snort и мониторили его alert-файл, затем с внутреннего хоста скачали тестовую малварь с внешнего сервера на порт 6666 — Snort сгенерировал алерт (видны src/dst IP, порты и msg сигнатуры). Параллельно записали трафик tcpdump в pcap. Затем добавили правило iptables в цепочку FORWARD, блокирующее доступ к вредоносному серверу, — повторная загрузка не прошла.",
+     "cmds": ["./lab.support.files/scripts/start_snort.sh", "tail -f /var/log/snort/alert", "wget 209.165.202.133:6666/W32.Nimda.Amm.exe", "tcpdump -i H5-eth0 -w nimda.download.pcap &", "iptables -L -v", "iptables -I FORWARD -p tcp -d 209.165.202.133 --dport 6666 -j DROP"]},
+    {"name": "21.2.6 Lab — Classify Alerts",
+     "ru": "Изучили описания Snort SID и CVE (на сайтах Snort/NVD, VirusTotal) и классифицировали один и тот же набор алертов для Windows- и Linux-среды. Один и тот же алерт — true positive там, где уязвимая ОС/устройство есть, и false positive там, где его нет (например, Linux-троян в Windows-сети). Если затрагивается устройство, которого официально нет (macOS), — нужна дополнительная проверка (BYOD).",
+     "cmds": ["Snort SID lookup", "CVE / NVD lookup", "VirusTotal"]}
+  ],
+  "traps": [
+    "False NEGATIVE — самое опасное (атака пропущена); false POSITIVE — нежелательно, но лишь тратит время.",
+    "«True» = система права (TP и TN желательны), «False» = система ошиблась.",
+    "Zeek — поведенческий (скрипты-политики), Snort и Suricata — сигнатурные; Suricata отличается многопоточностью и inline IPS.",
+    "OSSEC и Wazuh — это HIDS (нужны агенты), а не NIDS.",
+    "В правиле Snort header = action, protocol, IP/порты, направление; всё в скобках — options (msg, content, sid, rev, classtype).",
+    "Deterministic — все шаги известны и должны быть успешны (худший случай); probabilistic — вероятность каждого шага, полезен в реальном времени."
+  ],
+  "questions": [
+    {"type": "mc",
+     "q": "Which Security Onion tool is a NIDS that uses policy scripts rather than signatures to determine what data to log and when to issue alerts?",
+     "options": ["Snort", "Suricata", "OSSEC", "Zeek"], "answer": 3,
+     "explain_ru": "Zeek (бывший Bro) использует behavior-based подход: вместо сигнатур — политики-скрипты. Snort и Suricata — сигнатурные NIDS, OSSEC — HIDS.",
+     "keywords": [["Zeek", "поведенческая NIDS (бывший Bro)"], ["policy scripts", "скрипты-политики вместо сигнатур"]]},
+    {"type": "mc",
+     "q": "A SOC needs a signature-based NIDS that can also operate inline for intrusion prevention and distribute packet processing across multiple CPU cores. Which tool should be used?",
+     "options": ["Suricata", "Wazuh", "Kibana", "CapME"], "answer": 0,
+     "explain_ru": "Suricata — сигнатурная NIDS, может работать inline как IPS и использует нативную многопоточность (и GPU). Wazuh — HIDS, Kibana — дашборд, CapME — просмотр pcap-транскриптов.",
+     "keywords": [["Suricata", "NIDS/IPS с многопоточностью"], ["inline", "в разрыв трафика — может блокировать"]]},
+    {"type": "mc",
+     "q": "An organization wants to perform file integrity monitoring, local log monitoring, and rootkit detection on its Windows hosts within Security Onion. Which tool provides these functions and requires an agent on each host?",
+     "options": ["Snort", "OSSEC", "Zeek", "PulledPork"], "answer": 1,
+     "explain_ru": "OSSEC — HIDS в Security Onion: FIM, мониторинг логов и процессов, обнаружение rootkit; требует агента на Windows-хостах (его заменяет Wazuh). Snort и Zeek — сетевые IDS, PulledPork обновляет правила Snort.",
+     "keywords": [["HIDS", "хостовая IDS"], ["file integrity monitoring", "контроль целостности файлов"]]},
+    {"type": "mc",
+     "q": "In Sguil, an event shows a value of 232 in the CNT column. What does this value indicate?",
+     "options": ["the priority level of the alert", "the sensor number that reported the event", "the number of times the correlated event was detected for the same source and destination IP addresses", "the Snort rule revision number"], "answer": 2,
+     "explain_ru": "CNT — счётчик повторов коррелированного события для одной пары IP. Высокие значения — проблема безопасности или повод тюнинговать сигнатуры. Приоритет — цвет ST, сенсор — поле Sensor/первая часть Alert ID, ревизия — rev в правиле.",
+     "keywords": [["CNT", "count — число повторов"], ["correlated events", "коррелированные события"]]},
+    {"type": "mc",
+     "q": "Refer to the Snort rule: alert ip any any -> any any (msg:\"GPL ATTACK_RESPONSE id check returned root\"; content:\"uid=0|28|root|29|\"; sid:2100498; rev:8;). Which part of the rule is \"alert ip any any -> any any\"?",
+     "options": ["rule options", "rule location", "rule header", "classtype"], "answer": 2,
+     "explain_ru": "Rule header содержит action (alert), протокол (ip), источник (any any), направление (->) и назначение (any any). Всё в скобках — rule options. Rule location добавляет Sguil (путь к файлу и строка).",
+     "keywords": [["rule header", "заголовок правила"], ["->", "направление трафика"]]},
+    {"type": "mc",
+     "q": "Months after an attack occurred, an analyst applies newly released Snort rules to archived network data and discovers the exploit. How should the original absence of an alert be classified?",
+     "options": ["true positive", "false positive", "true negative", "false negative"], "answer": 3,
+     "explain_ru": "Инцидент был, но алерта не было — это false negative, самый опасный случай. Такие инциденты часто находят через retrospective security analysis (RSA) с новыми правилами или threat intelligence.",
+     "keywords": [["false negative", "пропущенный инцидент"], ["retrospective security analysis", "ретроспективный анализ"]]},
+    {"type": "mc",
+     "q": "A cybersecurity analyst uses statistical techniques to estimate the likelihood that each step of an exploit will succeed, because the threat actor may make unknown decisions during a real-time attack. Which type of analysis is this?",
+     "options": ["deterministic analysis", "probabilistic analysis", "retrospective analysis", "signature-based analysis"], "answer": 1,
+     "explain_ru": "Probabilistic analysis оценивает вероятность успеха каждого следующего шага; полезен в реальном времени при множестве неизвестных. Deterministic предполагает, что все шаги известны и должны быть успешны (худший случай).",
+     "keywords": [["probabilistic", "вероятностный анализ"], ["likelihood", "вероятность"]]},
+    {"type": "mc",
+     "q": "Which Security Onion component serves as the starting point for investigating security alerts and allows the analyst to pivot to tools such as Kibana, Zeek, and Wireshark?",
+     "options": ["Sguil", "CapME", "PADS", "Wazuh"], "answer": 0,
+     "explain_ru": "Sguil — консоль высокого уровня и стартовая точка расследования, из неё делают pivot в другие инструменты. CapME показывает pcap-транскрипты, PADS — пассивное обнаружение активов, Wazuh — HIDS.",
+     "keywords": [["Sguil", "консоль анализа алертов"], ["pivot", "переход между инструментами"]]},
+    {"type": "multi",
+     "q": "Which two alert classifications are considered desirable? (Choose two.)",
+     "options": ["true positive", "false positive", "true negative", "false negative", "benign trigger"], "answer": [0, 2],
+     "explain_ru": "True positive (реальный инцидент обнаружен) и true negative (нет инцидента и нет алерта) — желательны. False positive тратит время аналитиков (benign trigger — это вид FP), false negative опасен.",
+     "keywords": [["true", "система оценила верно"], ["false", "система ошиблась"]]},
+    {"type": "multi",
+     "q": "Which three are common sources of Snort rules included with or downloadable for Security Onion? (Choose three.)",
+     "options": ["GPL", "ET", "VRT", "PADS", "OSSEC", "RTIR"], "answer": [0, 1, 2],
+     "explain_ru": "Три источника правил Snort: GPL (старые Sourcefire), ET (Emerging Threats, Proofpoint) и VRT (Cisco Talos). PADS и OSSEC — теги алертов не от Snort, RTIR — система workflow для incident response.",
+     "keywords": [["ET", "Emerging Threats"], ["VRT", "правила Cisco Talos"]]},
+    {"type": "match",
+     "q": "Match the alert classification to its description.",
+     "pairs": [["true positive", "an alert was generated and the incident is verified"], ["false positive", "an alert was generated but no incident occurred"], ["true negative", "no alert was generated and no incident occurred"], ["false negative", "no alert was generated but an incident occurred"]],
+     "explain_ru": "Positive/Negative — есть ли алерт; True/False — права ли система. TP — алерт и инцидент; FP — алерт без инцидента; TN — ни алерта, ни инцидента; FN — инцидент без алерта (опасно).",
+     "keywords": [["positive", "алерт сработал"], ["negative", "алерта нет"]]},
+    {"type": "match",
+     "q": "Match the Snort rule option to its purpose.",
+     "pairs": [["msg", "text that describes the alert"], ["content", "data in the packet payload to search for"], ["sid", "unique numeric identifier of the rule"], ["rev", "revision number of the rule"], ["classtype", "category of the attack"]],
+     "explain_ru": "msg — текст алерта, content — что искать в пакете, sid — ID правила, rev — ревизия, classtype — категория атаки с приоритетом.",
+     "keywords": [["sid", "Snort ID"], ["rule options", "опции правила в скобках"]]}
+  ]
+}

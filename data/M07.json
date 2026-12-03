@@ -1,0 +1,694 @@
+{
+  "id": "M07",
+  "att": 1,
+  "title_en": "The Windows Operating System",
+  "title_ru": "Операционная система Windows",
+  "summary_ru": "История и архитектура Windows (HAL, user/kernel mode, NTFS, ADS, загрузка BIOS/UEFI, реестр), инструменты администрирования (PowerShell, WMI, net, Task Manager, Resource Monitor, SMB/RDP) и безопасность (netstat, Event Viewer, обновления, Local Security Policy, Defender). На экзамене часто спрашивают про ульи реестра, этапы загрузки и netstat -abno.",
+  "theory": [
+    {
+      "h_ru": "DOS, версии Windows и GUI",
+      "h_en": "Windows History: DOS, Windows Versions, Windows GUI",
+      "ru": "**DOS** — ОС, которая позволяла компьютеру читать и писать файлы на дискетах и жёстких дисках. Microsoft купила DOS и сделала **MS-DOS**; ранние Windows были GUI поверх MS-DOS.\nКоманды CMD в духе DOS: **dir** (список файлов), **cd** / **cd ..** / **cd \\**, **copy**, **del**, **find** (поиск текста), **mkdir**, **ren**, **help**.\nС 1993 года вышло 20+ версий на базе **NT**; с Windows XP есть **64-битные** версии (64-бит ОС запускает 32-битные программы, но не наоборот).\nGUI: **Desktop** (рабочий стол с корзиной), **Task Bar** с **Start menu**, quick launch-значками и **notification area**; правый клик открывает **Context Menu**.",
+      "en": "DOS enabled computers to read and write files on storage devices; Microsoft developed MS-DOS, and early Windows was a GUI running over MS-DOS. Windows versions since 1993 are based on NT. 64-bit operating systems are generally backward-compatible with 32-bit programs, but 64-bit programs cannot run on 32-bit hardware.",
+      "terms": [
+        [
+          "MS-DOS",
+          "дисковая ОС Microsoft с командной строкой"
+        ],
+        [
+          "Task Bar / Start menu",
+          "панель задач / меню Пуск"
+        ],
+        [
+          "Context Menu",
+          "контекстное меню по правому клику"
+        ]
+      ]
+    },
+    {
+      "h_ru": "Уязвимости ОС и рекомендации по защите Windows",
+      "h_en": "Operating System Vulnerabilities",
+      "ru": "**Уязвимость** — изъян, который атакующий может использовать (exploit), чтобы заставить компьютер работать вне задуманного: получить контроль, изменить права, украсть данные.\nРекомендации:\n- **Malware protection** — не отключать Windows Defender.\n- **Unknown or unmanaged services** — каждая служба должна быть известной и безопасной.\n- **Encryption** — шифровать данные, особенно на мобильных.\n- **Security policy** — настроить и соблюдать.\n- **Firewall** — периодически пересматривать правила, закрывать лишние порты.\n- **File and share permissions** — не давать группе **Everyone Full Control**, только минимально необходимые права.\n- **Weak or no password** — сильные пароли, особенно у Administrator.\n- **Login as Administrator** — работать как **Standard User**.",
+      "en": "A vulnerability is a flaw or weakness that an attacker can exploit. Recommendations include keeping malware protection on, identifying all running services, encrypting data, enforcing a security policy, reviewing firewall rules, granting minimum necessary file and share permissions, using strong passwords, and logging in as a standard user rather than Administrator.",
+      "terms": [
+        [
+          "Vulnerability",
+          "уязвимость"
+        ],
+        [
+          "Exploit",
+          "эксплуатировать уязвимость / эксплойт"
+        ],
+        [
+          "Least privilege",
+          "минимально необходимые права"
+        ]
+      ]
+    },
+    {
+      "h_ru": "Архитектура: HAL, kernel, user mode и kernel mode",
+      "h_en": "Hardware Abstraction Layer; User Mode and Kernel Mode",
+      "ru": "**HAL (hardware abstraction layer)** — ПО, которое обеспечивает обмен между **железом и ядром**, изолируя ОС от различий в оборудовании.\n**Kernel** — ядро ОС, контролирует весь компьютер: ввод-вывод, память, периферию.\nCPU работает в двух режимах:\n- **Kernel mode** — код ОС: **неограниченный** доступ к железу, любые инструкции CPU, любая память; общий адрес пространства без изоляции.\n- **User mode** — приложения: каждое получает **своё ограниченное адресное пространство** и процесс. Цель — не дать приложениям изменить код работающей ОС.",
+      "en": "The HAL handles all communication between the hardware and the kernel. The kernel controls the entire computer, handling I/O requests, memory and peripherals. Installed applications run in user mode with their own restricted address space, while operating system code runs in kernel mode with unrestricted hardware access.",
+      "terms": [
+        [
+          "HAL",
+          "слой абстракции оборудования"
+        ],
+        [
+          "Kernel",
+          "ядро ОС"
+        ],
+        [
+          "User mode / kernel mode",
+          "пользовательский режим / режим ядра"
+        ]
+      ]
+    },
+    {
+      "h_ru": "Файловые системы и NTFS, Alternate Data Streams",
+      "h_en": "Windows File Systems; Alternate Data Streams",
+      "ru": "- **exFAT/FAT16/FAT32** — простые, поддерживаются многими ОС, но ограничены по размеру разделов и файлов.\n- **HFS+** — macOS; **EXT** — Linux (Windows читает их только со спец. ПО).\n- **NTFS** — самая распространённая для Windows: большие файлы, надёжность, восстановление, **функции безопасности**.\nПеред форматированием диск **разбивают на разделы (partitions)**. Структуры NTFS:\n- **Partition Boot Sector** — первые 16 секторов, указывают на MFT (копия — в последних 16).\n- **Master File Table (MFT)** — расположение всех файлов и папок + атрибуты (безопасность, временные метки).\n- **System Files** — скрытые служебные файлы; **File Area** — основная область данных.\nФорматирование не стирает данные полностью → для повторного использования нужен **secure wipe**.\n**ADS**: содержимое файла хранится в атрибуте **$DATA**; к файлу можно прикрепить **альтернативный поток**: `Testfile.txt:ADS` — злоумышленники так прячут данные.",
+      "en": "NTFS is the most widely used Windows file system because it supports large files, recovery features and security features. NTFS formatting creates the partition boot sector, the Master File Table (MFT), system files and the file area. NTFS stores file data in the $DATA attribute and supports Alternate Data Streams, shown as filename:streamname.",
+      "terms": [
+        [
+          "MFT (Master File Table)",
+          "главная таблица файлов NTFS"
+        ],
+        [
+          "Partition",
+          "раздел диска"
+        ],
+        [
+          "ADS (Alternate Data Stream)",
+          "альтернативный поток данных NTFS"
+        ],
+        [
+          "Secure wipe",
+          "надёжное многократное затирание диска"
+        ]
+      ]
+    },
+    {
+      "h_ru": "Процесс загрузки Windows: BIOS/UEFI → Bootmgr → Winload → Ntoskrnl → SMSS; Автозапуск, msconfig и завершение работы",
+      "h_en": "Windows Boot Process; Windows Startup and Shutdown",
+      "ru": "Прошивки: **BIOS** (с 1980-х) и **UEFI** (замена BIOS).\n- **BIOS**: инициализация железа и **POST** (самотестирование) → поиск **MBR** → маленькая программа в MBR находит и загружает ОС.\n- **UEFI**: загружает **.efi** файлы из раздела **EFI System Partition (ESP)**.\nДалее для обоих:\n1. Запускается **Bootmgr.exe**, читает **BCD** (Boot Configuration Database).\n2. Если выход из гибернации — **Winresume.exe** читает **Hiberfil.sys**; если холодный старт — **Winload.exe**.\n3. Winload записывает конфигурацию железа в реестр и запускает **Ntoskrnl.exe** — ядро и HAL.\n4. **SMSS** (Session Manager Subsystem) читает реестр, создаёт пользовательское окружение, запускает **Winlogon**.\n\nАвтозапуск задаётся в реестре: **HKEY_LOCAL_MACHINE** (службы, стартующие при каждой загрузке) и **HKEY_CURRENT_USER** (стартующие при входе пользователя). Типы записей: **Run, RunOnce, RunServices, RunServicesOnce, Userinit** — их любят использовать вредоносы.\n**Msconfig** (System Configuration) — 5 вкладок: **General** (Normal / **Diagnostic** — только базовые драйверы / Selective), **Boot** (выбор ОС, **Safe boot**), **Services**, **Startup** (теперь через Task Manager), **Tools**.\nЗавершение: сначала закрываются **user mode** приложения, затем **kernel mode** процессы. Варианты: **Shutdown**, **Restart**, **Hibernate** (состояние сохраняется в файл).",
+      "en": "BIOS performs POST and then looks for the MBR, which locates and loads the OS; UEFI loads .efi files from the EFI System Partition. Bootmgr.exe reads the Boot Configuration Database (BCD). Winresume.exe is used when resuming from hibernation, otherwise Winload.exe runs Ntoskrnl.exe, which starts the kernel and sets up the HAL. SMSS then creates the user environment and starts Winlogon. HKEY_LOCAL_MACHINE and HKEY_CURRENT_USER contain entries such as Run, RunOnce, RunServices, RunServicesOnce and Userinit that automatically start applications and services. The msconfig tool has General, Boot, Services, Startup and Tools tabs. During shutdown, user mode applications close first, followed by kernel mode processes.",
+      "terms": [
+        [
+          "POST",
+          "самотестирование оборудования при включении"
+        ],
+        [
+          "MBR",
+          "главная загрузочная запись"
+        ],
+        [
+          "BCD",
+          "база конфигурации загрузки"
+        ],
+        [
+          "SMSS",
+          "подсистема диспетчера сеансов"
+        ],
+        [
+          "msconfig",
+          "утилита конфигурации системы"
+        ],
+        [
+          "Safe boot",
+          "безопасный режим загрузки"
+        ],
+        [
+          "Hibernate",
+          "гибернация — сохранение состояния в файл"
+        ]
+      ]
+    },
+    {
+      "h_ru": "Процессы, потоки, службы, память и handles",
+      "h_en": "Processes, Threads, and Services; Memory Allocation and Handles",
+      "ru": "**Process** — выполняющаяся программа; у приложения может быть один или несколько процессов. Каждый процесс содержит минимум один **thread** (поток) — исполняемую часть процесса. Потоки процесса делят одно адресное пространство.\n**Services** — процессы, дающие долгоживущую функциональность (Wi-Fi, FTP-сервер).\nПамять: **32-бит** процесс адресует до **4 GB**, **64-бит** — до **8 TB** виртуального пространства. Каждый user-процесс работает в **private address space**.\nДля доступа к ресурсам ядра процесс использует **handle** — посредника без прямой связи с ядром.\n**RAMMap** показывает, как память распределена между ядром, процессами и драйверами.",
+      "en": "A process is any program currently executing, and each process has at least one thread. Services provide long-running functionality. Each 32-bit process can address up to 4 GB of virtual address space, and each 64-bit process up to 8 TB. A user space process uses a handle to access kernel resources without a direct connection.",
+      "terms": [
+        [
+          "Process / thread",
+          "процесс / поток"
+        ],
+        [
+          "Handle",
+          "дескриптор — ссылка на объект ядра"
+        ],
+        [
+          "Virtual address space",
+          "виртуальное адресное пространство"
+        ],
+        [
+          "RAMMap",
+          "утилита анализа распределения памяти"
+        ]
+      ]
+    },
+    {
+      "h_ru": "Реестр Windows",
+      "h_en": "The Windows Registry",
+      "ru": "**Реестр** — иерархическая база данных о железе, приложениях, пользователях и настройках. Уровни: **hive** → **key** → **subkey**, в ключах хранятся **values**; глубина до 512 уровней.\nУльи:\n- **HKCU** — текущий пользователь.\n- **HKU** — все пользователи хоста.\n- **HKCR** — регистрации **OLE** (встраивание объектов, ассоциации файлов).\n- **HKLM** — системная информация.\n- **HKCC** — текущий аппаратный профиль.\n**Новые hive создавать нельзя**; ключи меняет только админ через **regedit.exe** (осторожно!).\nТипы значений: **REG_BINARY** (числа/Boolean), **REG_DWORD** (числа >32 бит или сырые данные), **REG_SZ** (строки).\nВажно для безопасности: вредонос может добавить ключ автозапуска; реестр хранит историю (например, все подключённые USB-устройства с серийниками) — ценно для криминалистики.",
+      "en": "The registry is a hierarchical database of hives, keys, subkeys and values. HKCU holds current user data, HKU all user accounts, HKCR OLE registrations, HKLM system information, and HKCC the current hardware profile. New hives cannot be created, and regedit.exe is used to modify the registry. Value types include REG_BINARY, REG_DWORD and REG_SZ.",
+      "terms": [
+        [
+          "Hive",
+          "улей — верхний уровень реестра"
+        ],
+        [
+          "regedit.exe",
+          "редактор реестра"
+        ],
+        [
+          "REG_SZ",
+          "строковое значение"
+        ],
+        [
+          "OLE",
+          "связывание и встраивание объектов"
+        ]
+      ]
+    },
+    {
+      "h_ru": "Администрирование: Run as Administrator, пользователи, CLI, PowerShell, WMI, net",
+      "h_en": "Run as Administrator; Local Users and Domains; CLI and PowerShell; WMI; The net Command",
+      "ru": "Не входить под Administrator: любая программа (и вредонос) унаследует его права. Для нужных задач — **Run as Administrator** через контекстное меню.\nНе включать **Administrator** и **Guest**; права выдавать через **groups**; **domain** — централизованная база пользователей, компьютеров и политик.\n**CMD**: пути не чувствительны к регистру, ключи через **/**, Tab — автодополнение, стрелки — история.\n**PowerShell** автоматизирует то, что CMD не может: **cmdlets** (возвращают объект следующей команде), **scripts .ps1**, **functions**. Справка: **get-help** с -examples / -detailed / -full.\n**WMI** — управление удалёнными компьютерами (вкладки General, Backup/Restore, Security, Advanced). Атакующие используют WMI, т.к. его трафик доверенный и почти не оставляет следов.\n**net**: accounts, session, share, start, stop, use, view.",
+      "en": "Logging on as Administrator is not advised because any program executed inherits administrative privileges. PowerShell can execute cmdlets, .ps1 scripts and functions to automate tasks the CLI cannot. WMI is used to manage remote computers, and attackers abuse it because WMI traffic is usually trusted. The net command administers and maintains the OS through subcommands such as net user, net share and net use.",
+      "terms": [
+        [
+          "cmdlet",
+          "команда PowerShell, возвращающая объект"
+        ],
+        [
+          "WMI",
+          "Windows Management Instrumentation — удалённое управление"
+        ],
+        [
+          "Domain",
+          "домен — централизованная база пользователей и политик"
+        ],
+        [
+          "net use",
+          "подключение к общим сетевым ресурсам"
+        ]
+      ]
+    },
+    {
+      "h_ru": "Task Manager, Resource Monitor, сеть, SMB/UNC, RDP, Windows Server",
+      "h_en": "Task Manager and Resource Monitor; Networking; Accessing Network Resources; Windows Server",
+      "ru": "**Task Manager** вкладки: **Processes**, **Performance**, **App history**, **Startup** (отключить автозапуск), **Users** (отключить пользователя), **Details** (приоритет, **CPU affinity**, **Analyze wait chain**), **Services** (PID, статус).\n**Resource Monitor** — детальнее: вкладка **Network** показывает TCP-соединения и **слушающие порты** → видно, если неавторизованный процесс общается по сети.\n**Network and Sharing Center** — настройка адаптеров и TCP/IPv4; **nslookup** проверяет DNS.\n**SMB** — протокол доступа к файлам на удалённых хостах; **UNC**: `\\\\servername\\sharename\\file`.\n**RDP** — удалённое управление хостом, поэтому частая цель атак.\n**Windows Server**: сетевые службы (DNS, DHCP, Hyper-V), файловые (SMB, NFS, DFS), веб (FTP, HTTP, HTTPS), управление (Group Policy, Active Directory).",
+      "en": "Task Manager provides information about running software and performance; Resource Monitor gives more detailed resource usage, including TCP connections and listening ports. SMB is used to access files on remote hosts using the UNC format \\\\servername\\sharename\\file. RDP lets remote users control individual hosts, which makes it a natural target for threat actors.",
+      "terms": [
+        [
+          "Resource Monitor",
+          "монитор ресурсов"
+        ],
+        [
+          "SMB",
+          "Server Message Block — общий доступ к файлам"
+        ],
+        [
+          "UNC",
+          "универсальный формат пути к сетевому ресурсу"
+        ],
+        [
+          "RDP",
+          "протокол удалённого рабочего стола"
+        ]
+      ]
+    },
+    {
+      "h_ru": "Безопасность Windows: netstat, Event Viewer, обновления, Local Security Policy, Defender",
+      "h_en": "Windows Security",
+      "ru": "**netstat** показывает активные TCP-соединения; вредонос часто открывает порты. **netstat -abno** (в админской консоли) связывает соединения с **процессами и PID** → найти процесс в Task Manager по PID и завершить.\n**Event Viewer** — журналы приложений, безопасности и системы. Две категории: **Windows Logs** и **Application and Services Logs**. Уровни: **information, warning, error, critical**; у событий есть дата, источник и **Event ID**. Security-логи — в Windows Logs.\n**Windows Update** — патчи, security/critical updates, service packs.\n**Local Security Policy** — для **автономных** компьютеров (в домене — **Domain Security Policy** через Active Directory). **Account Lockout Policy** против brute-force, блокировка при заставке, **Export Policy**, **AppLocker** — какие программы можно запускать.\n**Windows Defender** — встроенная защита от вирусов и шпионов, включена по умолчанию; запускать **только одну** антивирусную программу одновременно.\n**Windows Defender Firewall** — открывать только нужные порты (restrictive policy): всё, что явно не разрешено, запрещено.",
+      "en": "The netstat command displays active TCP connections, and netstat -abno links them to processes and PIDs so suspicious processes can be found in Task Manager. Event Viewer logs application, security and system events with levels information, warning, error and critical. Local Security Policy is used on stand-alone computers not in an Active Directory domain; the Account Lockout Policy helps prevent brute-force attacks.",
+      "terms": [
+        [
+          "netstat -abno",
+          "соединения + исполняемый файл + PID"
+        ],
+        [
+          "Event ID",
+          "идентификатор типа события"
+        ],
+        [
+          "Account Lockout Policy",
+          "политика блокировки учётной записи"
+        ],
+        [
+          "AppLocker",
+          "ограничение запускаемых программ"
+        ]
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "title": "Registry hives",
+      "head": [
+        "Hive",
+        "Contents"
+      ],
+      "rows": [
+        [
+          "HKEY_CURRENT_USER (HKCU)",
+          "currently logged-in user"
+        ],
+        [
+          "HKEY_USERS (HKU)",
+          "all user accounts on the host"
+        ],
+        [
+          "HKEY_CLASSES_ROOT (HKCR)",
+          "OLE registrations, file associations"
+        ],
+        [
+          "HKEY_LOCAL_MACHINE (HKLM)",
+          "system-related information"
+        ],
+        [
+          "HKEY_CURRENT_CONFIG (HKCC)",
+          "current hardware profile"
+        ]
+      ]
+    },
+    {
+      "title": "net command",
+      "head": [
+        "Command",
+        "Purpose"
+      ],
+      "rows": [
+        [
+          "net accounts",
+          "password and logon requirements"
+        ],
+        [
+          "net session",
+          "list/disconnect sessions with other computers"
+        ],
+        [
+          "net share",
+          "create/remove/manage shares"
+        ],
+        [
+          "net start / net stop",
+          "start or list / stop network services"
+        ],
+        [
+          "net use",
+          "connect/disconnect shared network resources"
+        ],
+        [
+          "net view",
+          "list computers and devices on the network"
+        ]
+      ]
+    },
+    {
+      "title": "Boot sequence",
+      "head": [
+        "Step",
+        "Component"
+      ],
+      "rows": [
+        [
+          "1",
+          "BIOS POST -> MBR  or  UEFI -> .efi in ESP"
+        ],
+        [
+          "2",
+          "Bootmgr.exe reads BCD"
+        ],
+        [
+          "3",
+          "Winresume.exe (hibernation) or Winload.exe (cold start)"
+        ],
+        [
+          "4",
+          "Ntoskrnl.exe starts kernel and HAL"
+        ],
+        [
+          "5",
+          "SMSS creates user environment, starts Winlogon"
+        ]
+      ]
+    }
+  ],
+  "labs": [
+    {
+      "name": "7.2.11 Lab - Exploring Processes, Threads, Handles, and Windows Registry",
+      "ru": "С помощью Process Explorer из SysInternals Suite мы находили процесс браузера и завершали его (Kill Process — окно закрылось), смотрели потоки процесса conhost.exe и его handles — они указывают на файлы, ключи реестра и потоки. В regedit нашли ключ HKCU\\Software\\Sysinternals\\Process Explorer\\EulaAccepted и сменили значение 1 на 0 — при следующем запуске программа снова показала лицензионное соглашение. Вывод: реестр хранит настройки приложений, и его изменение сразу влияет на их поведение.",
+      "cmds": [
+        "procexp.exe",
+        "regedit",
+        "HKEY_CURRENT_USER\\Software\\Sysinternals"
+      ]
+    },
+    {
+      "name": "7.3.10 Lab - Create User Accounts",
+      "ru": "Через Computer Management → Local Users and Groups создали локального пользователя, посмотрели его группы (Users) и права на папку в C:\\Users. Затем через Control Panel изменили тип учётной записи на Administrator (пользователь попал в группу Administrators), убрали обратно и удалили учётную запись. Вывод: для повседневной работы нужен Standard user, а все учётные записи должны иметь сильные пароли.",
+      "cmds": [
+        "Computer Management",
+        "Local Users and Groups",
+        "Control Panel > User Accounts"
+      ]
+    },
+    {
+      "name": "7.3.11 Lab - Using Windows PowerShell",
+      "ru": "Сравнили команды CMD и PowerShell, посмотрели алиасы (dir в PowerShell — это алиас Get-ChildItem), изучили netstat с ключами -h, -r и в администраторской консоли netstat -abno, чтобы связать соединения с процессами и PID. В конце очистили корзину командой clear-recyclebin. Вывод: PowerShell удобен для автоматизации задач администратора и аналитика.",
+      "cmds": [
+        "Get-Alias dir",
+        "netstat -r",
+        "netstat -abno",
+        "Clear-RecycleBin",
+        "get-help"
+      ]
+    },
+    {
+      "name": "7.3.12 Lab - Windows Task Manager",
+      "ru": "Работали во вкладках Processes (нашли conhost.exe в C:\\Windows\\System32, завершали процессы), Services (запуск/остановка служб) и Performance (CPU, память, Ethernet, IPv4-адрес), а оттуда открыли Resource Monitor. Вывод: Task Manager — основной инструмент для диагностики нагрузки и завершения зависших или подозрительных процессов.",
+      "cmds": [
+        "Task Manager",
+        "Resource Monitor"
+      ]
+    },
+    {
+      "name": "7.3.13 Lab - Monitor and Manage System Resources in Windows",
+      "ru": "Запускали и останавливали службу Routing and Remote Access, наблюдая за ней в Performance Monitor, затем отключили её (Startup type: Disabled). В Computer Management в Event Viewer → Windows Logs → System нашли события старта/остановки этой службы. Создали Data Collector Set «Memory Logs» со счётчиком Memory\\Available MBytes, сохранили лог в CSV в C:\\PerfLogs и проанализировали его.",
+      "cmds": [
+        "services.msc",
+        "Performance Monitor",
+        "Event Viewer",
+        "Data Collector Set"
+      ]
+    }
+  ],
+  "traps": [
+    "HKLM — системные настройки, HKCU — текущий пользователь, HKU — ВСЕ пользователи, HKCR — OLE/ассоциации, HKCC — аппаратный профиль. Новые hive создать нельзя.",
+    "Winresume.exe — выход из гибернации (Hiberfil.sys), Winload.exe — холодный старт. Ядро — Ntoskrnl.exe, окружение пользователя — SMSS.",
+    "netstat -abno связывает соединения с процессами/PID; сам netstat без ключей показывает активные TCP-соединения.",
+    "Local Security Policy — для автономных ПК; в домене действует Domain Security Policy (Active Directory).",
+    "32-бит процесс — 4 GB, 64-бит — 8 TB виртуального адресного пространства.",
+    "Kernel mode — неограниченный доступ к железу (код ОС); user mode — изолированное адресное пространство (приложения)."
+  ],
+  "questions": [
+    {
+      "type": "mc",
+      "q": "Which Windows component handles all communication between the hardware and the kernel?",
+      "options": [
+        "Master File Table",
+        "hardware abstraction layer",
+        "Session Manager Subsystem",
+        "Boot Configuration Database"
+      ],
+      "answer": 1,
+      "explain_ru": "Hardware abstraction layer (HAL) — ПО, которое обеспечивает обмен между железом и ядром и изолирует ОС от различий оборудования. MFT — таблица файлов NTFS, SMSS создаёт окружение пользователя, BCD — база конфигурации загрузки.",
+      "keywords": [
+        [
+          "HAL",
+          "слой абстракции оборудования"
+        ],
+        [
+          "kernel",
+          "ядро ОС"
+        ]
+      ]
+    },
+    {
+      "type": "mc",
+      "q": "A Windows computer is resuming from hibernation. After Bootmgr.exe reads the BCD, which file is used to continue the boot process?",
+      "options": [
+        "Winload.exe",
+        "Ntoskrnl.exe",
+        "Winresume.exe",
+        "Smss.exe"
+      ],
+      "answer": 2,
+      "explain_ru": "Если компьютер выходит из гибернации, загрузка продолжается через Winresume.exe, который читает Hiberfil.sys. При холодном старте загружается Winload.exe, который затем запускает Ntoskrnl.exe (ядро и HAL); SMSS создаёт пользовательское окружение.",
+      "keywords": [
+        [
+          "hibernation",
+          "гибернация"
+        ],
+        [
+          "Winresume.exe",
+          "восстановление из Hiberfil.sys"
+        ]
+      ]
+    },
+    {
+      "type": "mc",
+      "q": "An analyst suspects malware is configured to start every time the computer boots, regardless of which user logs on. Which registry hive should the analyst examine first?",
+      "options": [
+        "HKEY_CURRENT_USER",
+        "HKEY_CLASSES_ROOT",
+        "HKEY_CURRENT_CONFIG",
+        "HKEY_LOCAL_MACHINE"
+      ],
+      "answer": 3,
+      "explain_ru": "HKEY_LOCAL_MACHINE хранит системную информацию, включая службы, стартующие при каждой загрузке. HKEY_CURRENT_USER содержит то, что запускается только при входе конкретного пользователя. HKCR — OLE-регистрации, HKCC — текущий аппаратный профиль.",
+      "keywords": [
+        [
+          "HKEY_LOCAL_MACHINE",
+          "системные настройки, автозапуск при загрузке"
+        ],
+        [
+          "Run / RunOnce",
+          "ключи автозапуска"
+        ]
+      ]
+    },
+    {
+      "type": "mc",
+      "q": "A security analyst discovers a file named report.txt:hidden.exe on an NTFS volume. What does this indicate?",
+      "options": [
+        "The file is stored in the Master File Table only.",
+        "An alternate data stream is attached to report.txt.",
+        "The file is a hard link to hidden.exe.",
+        "The file is encrypted with EFS."
+      ],
+      "answer": 1,
+      "explain_ru": "В NTFS запись вида filename:stream означает Alternate Data Stream, прикреплённый к файлу. Основные данные файла хранятся в атрибуте $DATA, а ADS — дополнительный поток, в котором можно спрятать содержимое. MFT хранит расположение файлов, а не сам такой поток.",
+      "keywords": [
+        [
+          "Alternate Data Stream",
+          "альтернативный поток данных NTFS"
+        ],
+        [
+          "$DATA",
+          "атрибут с содержимым файла"
+        ]
+      ]
+    },
+    {
+      "type": "mc",
+      "q": "A technician wants to see which programs on a Windows host have open TCP connections and the process ID of each one, in order to locate a suspicious process in Task Manager. Which command should be used from an elevated command prompt?",
+      "options": [
+        "nslookup",
+        "net view",
+        "netstat -abno",
+        "ipconfig /all"
+      ],
+      "answer": 2,
+      "explain_ru": "netstat показывает активные TCP-соединения, а с ключами -abno — ещё и исполняемый файл и PID процесса, который его создал; по PID процесс находят в Task Manager и завершают. nslookup проверяет DNS, net view показывает компьютеры в сети, ipconfig — настройки IP.",
+      "keywords": [
+        [
+          "netstat -abno",
+          "соединения с именами процессов и PID"
+        ],
+        [
+          "PID",
+          "идентификатор процесса"
+        ]
+      ]
+    },
+    {
+      "type": "mc",
+      "q": "An attacker uses a Windows management technology to connect to remote systems, modify the registry and run commands, because this traffic is usually trusted and leaves little evidence on the remote host. Which technology is being abused?",
+      "options": [
+        "WMI",
+        "SMB",
+        "RDP",
+        "NTP"
+      ],
+      "answer": 0,
+      "explain_ru": "Windows Management Instrumentation (WMI) используется для управления удалёнными компьютерами; атакующие применяют его, потому что это обычный доверенный трафик и удалённые WMI-команды почти не оставляют следов. SMB — доступ к файлам, RDP — удалённый рабочий стол, NTP — время.",
+      "keywords": [
+        [
+          "WMI",
+          "Windows Management Instrumentation"
+        ],
+        [
+          "remote management",
+          "удалённое управление"
+        ]
+      ]
+    },
+    {
+      "type": "mc",
+      "q": "Which net command is used to connect to, disconnect from, and display information about shared network resources?",
+      "options": [
+        "net share",
+        "net session",
+        "net use",
+        "net view"
+      ],
+      "answer": 2,
+      "explain_ru": "net use подключает, отключает и показывает информацию о общих сетевых ресурсах. net share создаёт и управляет общими ресурсами на этом компьютере, net session — сеансы с другими компьютерами, net view — список компьютеров в сети.",
+      "keywords": [
+        [
+          "net use",
+          "подключение к сетевым ресурсам"
+        ],
+        [
+          "net share",
+          "создание общих ресурсов"
+        ]
+      ]
+    },
+    {
+      "type": "mc",
+      "q": "A user wants to open a file stored on a remote Windows server through SMB. Which format should be typed into File Explorer?",
+      "options": [
+        "\\\\servername\\sharename\\file",
+        "smb://file/sharename/servername",
+        "C:\\servername\\sharename\\file",
+        "servername:sharename/file"
+      ],
+      "answer": 0,
+      "explain_ru": "Для подключения к ресурсам Windows используется Universal Naming Convention (UNC): \\\\servername\\sharename\\file, где servername — сервер, sharename — корень общей папки, file — нужный ресурс. Остальные варианты не соответствуют формату UNC.",
+      "keywords": [
+        [
+          "UNC",
+          "универсальный формат сетевого пути"
+        ],
+        [
+          "SMB",
+          "протокол общего доступа к файлам"
+        ]
+      ]
+    },
+    {
+      "type": "mc",
+      "q": "A stand-alone Windows computer that is not part of an Active Directory domain must be protected against brute-force login attempts. What should the administrator configure?",
+      "options": [
+        "Account Lockout Policy in the Local Security Policy",
+        "Domain Security Policy on a Windows Server",
+        "the Startup tab in msconfig",
+        "REG_SZ values in HKEY_CLASSES_ROOT"
+      ],
+      "answer": 0,
+      "explain_ru": "Для автономных компьютеров используется Windows Local Security Policy, а против brute-force — Account Lockout Policy в Account Policies. Domain Security Policy применяется только к компьютерам в домене, msconfig и реестр здесь не помогают.",
+      "keywords": [
+        [
+          "Local Security Policy",
+          "локальная политика безопасности"
+        ],
+        [
+          "Account Lockout Policy",
+          "блокировка после неудачных входов"
+        ]
+      ]
+    },
+    {
+      "type": "multi",
+      "q": "Which three structures are created on the disk when a partition is formatted with NTFS? (Choose three.)",
+      "options": [
+        "Master File Table",
+        "EFI System Partition",
+        "partition boot sector",
+        "Boot Configuration Database",
+        "file area",
+        "swap file system"
+      ],
+      "answer": [
+        0,
+        2,
+        4
+      ],
+      "explain_ru": "При форматировании в NTFS создаются partition boot sector, Master File Table (MFT), system files и file area. ESP относится к UEFI-загрузке, BCD — база конфигурации загрузки, swap — файловая система Linux.",
+      "keywords": [
+        [
+          "MFT",
+          "таблица всех файлов раздела"
+        ],
+        [
+          "partition boot sector",
+          "загрузочный сектор раздела"
+        ],
+        [
+          "file area",
+          "область хранения файлов"
+        ]
+      ]
+    },
+    {
+      "type": "multi",
+      "q": "Which two statements describe kernel mode in Windows? (Choose two.)",
+      "options": [
+        "Code has unrestricted access to the underlying hardware.",
+        "Each application receives its own restricted address space.",
+        "Installed applications run in this mode.",
+        "Code can reference any memory address directly.",
+        "It prevents applications from changing operating system code."
+      ],
+      "answer": [
+        0,
+        3
+      ],
+      "explain_ru": "В kernel mode работает код ОС: неограниченный доступ к железу, любые инструкции CPU и прямое обращение к любому адресу памяти. Своё ограниченное адресное пространство, запуск приложений и защита кода ОС от приложений — это особенности user mode.",
+      "keywords": [
+        [
+          "kernel mode",
+          "режим ядра"
+        ],
+        [
+          "user mode",
+          "пользовательский режим"
+        ]
+      ]
+    },
+    {
+      "type": "match",
+      "q": "Match the registry hive to the information it holds.",
+      "pairs": [
+        [
+          "HKEY_CURRENT_USER",
+          "the currently logged-in user"
+        ],
+        [
+          "HKEY_USERS",
+          "all user accounts on the host"
+        ],
+        [
+          "HKEY_CLASSES_ROOT",
+          "object linking and embedding (OLE) registrations"
+        ],
+        [
+          "HKEY_LOCAL_MACHINE",
+          "system-related information"
+        ],
+        [
+          "HKEY_CURRENT_CONFIG",
+          "the current hardware profile"
+        ]
+      ],
+      "explain_ru": "HKCU — текущий пользователь, HKU — все пользователи, HKCR — OLE-регистрации, HKLM — системная информация, HKCC — текущий аппаратный профиль. Это классический вопрос на сопоставление.",
+      "keywords": [
+        [
+          "hive",
+          "улей реестра"
+        ],
+        [
+          "OLE",
+          "связывание и встраивание объектов"
+        ]
+      ]
+    }
+  ]
+}

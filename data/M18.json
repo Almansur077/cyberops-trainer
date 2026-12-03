@@ -1,0 +1,765 @@
+{
+  "id": "M18",
+  "att": 2,
+  "title_en": "Cryptography",
+  "title_ru": "Криптография",
+  "summary_ru": "Модуль про симметричное и асимметричное шифрование, Diffie-Hellman, хеши и HMAC, соль, цифровые подписи, PKI и сертификаты, а также маскирование данных и стеганографию. На экзамене много вопросов «какой алгоритм/ключ использовать» и «какая цель достигается».",
+  "theory": [
+    {
+      "h_ru": "Симметричное шифрование",
+      "h_en": "Confidentiality: Symmetric Encryption",
+      "ru": "Симметричное шифрование использует **один и тот же заранее известный (pre-shared) ключ** для шифрования и расшифровки. Оно быстрое и мало грузит CPU, поэтому применяется для массовых данных, например в **VPN**.\n- Минимально безопасная длина ключа — **128 бит** (обычно 112–256).\n- **Block cipher** шифрует блоки фиксированной длины (64 или 128 бит), **stream cipher** — по байту/биту, обычно быстрее.\n- **DES** — устарел, не использовать; **3DES** — избегать; **AES** (128/192/256) — рекомендуемый стандарт; **SEAL** — потоковый, ключ 160 бит, быстрее AES; **RC4** — потоковый, уязвим, не использовать.\nАналогия: один ключ от сейфа у обоих — удобно, но ключ нужно как-то безопасно передать заранее.",
+      "en": "Symmetric algorithms use the same pre-shared secret key to encrypt and decrypt. They are fast and CPU-efficient, so they are used for bulk data such as VPN traffic. AES is the recommended symmetric algorithm; DES is legacy and 3DES should be avoided. Block ciphers work on fixed-size blocks, stream ciphers encrypt one bit or byte at a time.",
+      "terms": [
+        [
+          "Pre-shared key",
+          "общий секретный ключ, известный обеим сторонам заранее"
+        ],
+        [
+          "Block cipher",
+          "блочный шифр (блоки 64/128 бит)"
+        ],
+        [
+          "Stream cipher",
+          "потоковый шифр (по биту/байту)"
+        ],
+        [
+          "AES",
+          "Advanced Encryption Standard — рекомендуемый симметричный алгоритм"
+        ],
+        [
+          "SEAL",
+          "быстрый потоковый симметричный шифр, ключ 160 бит"
+        ]
+      ]
+    },
+    {
+      "h_ru": "Асимметричное шифрование: конфиденциальность и аутентификация",
+      "h_en": "Asymmetric Encryption",
+      "ru": "Асимметричные (public-key) алгоритмы используют **пару ключей**: публичный и приватный. Что зашифровано одним, расшифровывается только другим. Они **медленные**, поэтому используются для малых объёмов: **цифровые подписи и обмен ключами**. Надёжная длина ключа — **≥ 2048 бит**, 1024 и меньше — недостаточно.\n- **Public key (encrypt) + Private key (decrypt) = Confidentiality** — Алиса шифрует публичным ключом Боба, прочитать может только Боб.\n- **Private key (encrypt) + Public key (decrypt) = Authentication** — Алиса шифрует своим приватным ключом, Боб проверяет её публичным ключом.\n- Для конфиденциальности + аутентичности + целостности: сообщение шифруют публичным ключом получателя, а **хеш** сообщения — приватным ключом отправителя.\nПротоколы: **IKE (IPsec), SSL/TLS, SSH, PGP**. Алгоритмы: **RSA, DH, DSA/DSS, ElGamal, elliptic curve**.",
+      "en": "Asymmetric (public-key) algorithms use a key pair: data encrypted with one key can only be decrypted with the other. Encrypting with the receiver's public key provides confidentiality; encrypting with the sender's private key provides authentication. Asymmetric algorithms are much slower than symmetric ones, so they are used for digital signatures and key exchange. Keys of 2048 bits or more are considered trustworthy.",
+      "terms": [
+        [
+          "Public key",
+          "публичный ключ — можно раздавать всем"
+        ],
+        [
+          "Private key",
+          "приватный ключ — есть только у владельца"
+        ],
+        [
+          "RSA",
+          "асимметричный алгоритм на сложности факторизации больших чисел"
+        ],
+        [
+          "ElGamal",
+          "асимметричный алгоритм на основе DH; шифротекст вдвое больше исходника"
+        ],
+        [
+          "IKE",
+          "Internet Key Exchange — часть IPsec VPN"
+        ]
+      ]
+    },
+    {
+      "h_ru": "Diffie-Hellman",
+      "h_en": "Diffie-Hellman (DH)",
+      "ru": "**DH** — асимметричный математический алгоритм, позволяющий двум устройствам получить **одинаковый общий секрет без предварительного общения**. Сам общий ключ **никогда не передаётся** по сети. Пример с красками: общий цвет (жёлтый) + свой секретный цвет → публичная смесь; обмениваются смесями, добавляют свой секрет и оба получают одинаковый «коричневый» — общий ключ.\n- Применяется в **IPsec VPN** и **SSH**.\n- **DH groups** задают силу: Group 1 = 768, 2 = 1024, 5 = 1536, 14 = 2048, 15 = 3072, 16 = 4096 бит. Больше номер — надёжнее, но дольше вычисление.",
+      "en": "Diffie-Hellman is an asymmetric algorithm that lets two parties generate an identical shared secret key without having communicated before; the shared key itself is never sent. It is commonly used in IPsec VPNs and SSH. DH groups define key strength; higher group numbers are more secure but slower.",
+      "terms": [
+        [
+          "Shared secret",
+          "общий секретный ключ, вычисленный обеими сторонами"
+        ],
+        [
+          "DH group",
+          "группа DH — определяет длину простого числа/силу ключа"
+        ],
+        [
+          "Key exchange",
+          "обмен (согласование) ключами"
+        ]
+      ]
+    },
+    {
+      "h_ru": "Маскирование данных и стеганография",
+      "h_en": "Obscuring Data: Data Masking and Steganography",
+      "ru": "**Data masking** заменяет чувствительные данные на нечувствительные, но правдоподобные — например, для тестовых баз. Техники:\n- **Substitution** — подставляет реалистично выглядящие значения;\n- **Shuffling** — перемешивает значения внутри того же столбца (хорошо для финансовых тестовых данных);\n- **Nulling out** — ставит NULL, данные полностью скрыты.\n**Steganography** прячет сообщение внутри другого файла (картинка, аудио, видео). Плюс перед криптографией — **не привлекает внимания**. Компоненты: embedded data (секрет), cover-image/text/audio (носитель) → stego image; **stego key** управляет процессом. Техника **LSB** (least significant bit) прячет по биту в каждом из R, G, B — 3 бита на пиксель. **Social steganography** — скрытый смысл в обычных постах. **Steganalysis** — обнаружение скрытых данных.",
+      "en": "Data masking replaces sensitive information with realistic non-sensitive values using substitution, shuffling, or nulling out. Steganography conceals a message inside another file such as an image, audio, or video, so the secret does not attract attention. The LSB technique hides data in the least significant bits of each pixel's RGB values. Steganalysis is the discovery of hidden information.",
+      "terms": [
+        [
+          "Substitution",
+          "замена реалистичными подставными значениями"
+        ],
+        [
+          "Shuffling",
+          "перемешивание значений внутри одного столбца"
+        ],
+        [
+          "Nulling out",
+          "обнуление поля (NULL)"
+        ],
+        [
+          "Stego key",
+          "ключ, управляющий скрытием данных"
+        ],
+        [
+          "LSB",
+          "наименее значимый бит — прячут данные в пикселях"
+        ],
+        [
+          "Steganalysis",
+          "поиск скрытой стеганографией информации"
+        ]
+      ]
+    },
+    {
+      "h_ru": "Четыре элемента защищённой связи и хеш-функции",
+      "h_en": "Integrity and Authenticity: Cryptographic Hash Functions",
+      "ru": "Четыре элемента secure communications:\n- **Data Integrity** — данные не изменены (SHA-2/SHA-3; MD5 устарел);\n- **Origin Authentication** — сообщение действительно от заявленного отправителя (HMAC);\n- **Data Confidentiality** — читать могут только авторизованные (симметричное/асимметричное шифрование);\n- **Non-Repudiation** — отправитель не может отказаться от факта отправки.\n**Хеш** — односторонняя функция h = H(x): вход любой длины → выход **фиксированной длины**; легко вычислить, невозможно обратить; collision free. Любое изменение данных меняет хеш.\n- **MD5** — 128 бит, legacy; **SHA-1** — 160 бит, legacy; **SHA-2** (224/256/384/512); **SHA-3** — новейший, рекомендуется.\nВажно: обычный хеш ловит случайные изменения, но **уязвим к MiTM** — злоумышленник может изменить и сообщение, и хеш.",
+      "en": "The four elements of secure communications are data integrity, origin authentication, data confidentiality, and non-repudiation. A cryptographic hash is a one-way function that turns input of any length into a fixed-length digest; it is easy to compute and infeasible to reverse. MD5 (128-bit) and SHA-1 (160-bit) are legacy; SHA-2 and SHA-3 should be used. Hashing alone detects accidental changes but is vulnerable to MiTM attacks.",
+      "terms": [
+        [
+          "Digest / hash",
+          "хеш-значение фиксированной длины"
+        ],
+        [
+          "Collision",
+          "коллизия — два разных входа дают одинаковый хеш"
+        ],
+        [
+          "Non-repudiation",
+          "неотказуемость"
+        ],
+        [
+          "Origin authentication",
+          "аутентификация источника"
+        ]
+      ]
+    },
+    {
+      "h_ru": "HMAC — аутентификация источника",
+      "h_en": "Origin Authentication: HMAC",
+      "ru": "**HMAC** (keyed-hash message authentication code) = хеш-функция + **общий секретный ключ**. Отправитель считает HMAC от сообщения и ключа и прикладывает его. Получатель пересчитывает с тем же ключом: если дайджесты совпали — сообщение **не изменено** и пришло от того, у кого есть ключ.\nПример: маршрутизаторы Cisco с **OSPF authentication** — R1 отправляет LSU с хешем, R2 пересчитывает и принимает обновление только при совпадении.\nВ отличие от простого хеша, HMAC защищает от подмены злоумышленником, т.к. без ключа правильный HMAC не посчитать.",
+      "en": "HMAC adds origin authentication and integrity by combining a hash function with a shared secret key. The receiver recomputes the HMAC with its copy of the key; matching digests prove the message was not altered and came from a holder of the key. Cisco routers use HMAC for OSPF routing authentication.",
+      "terms": [
+        [
+          "HMAC",
+          "хеш с секретным ключом — целостность + аутентичность"
+        ],
+        [
+          "LSU",
+          "link state update — обновление OSPF"
+        ]
+      ]
+    },
+    {
+      "h_ru": "Хеши на практике: файлы, пароли, соль, атаки",
+      "h_en": "Using Hashes: Files, Passwords, Salting",
+      "ru": "Cisco публикует **MD5/SHA контрольные суммы** образов IOS — сравниваешь и убеждаешься, что файл не подменён. В **форензике** хеш оригинала сравнивают с хешем побитовой копии — это доказывает идентичность (**fixity**).\nПароли хранят **только в виде хеша**. Атаки на хеши: **dictionary** (готовый словарь хешей популярных паролей) и **brute-force** (перебор всех комбинаций).\n**Salt** — случайная строка, добавляемая к паролю перед хешированием: одинаковые пароли дают разные хеши. Соль хранится рядом с хешем и **не обязана быть секретной**. Правила: генерировать **CSPRNG**, уникальна для каждого пароля, не переиспользовать, длина ≈ длине хеша, хешировать на сервере. **Key stretching** замедляет перебор.\nСоль делает бесполезными **lookup tables**, **reverse lookup tables** и **rainbow tables** (меньшие таблицы ценой скорости).",
+      "en": "Hashes verify file integrity (Cisco publishes MD5/SHA checksums of IOS images) and establish fixity in digital forensics. Passwords should be stored as hashes; attackers crack them with dictionary or brute-force attacks. A salt is a random value added to a password before hashing so identical passwords produce different hashes; it should be generated by a CSPRNG and be unique per password. Salting defeats lookup tables and rainbow tables.",
+      "terms": [
+        [
+          "Salt",
+          "соль — случайная добавка к паролю перед хешированием"
+        ],
+        [
+          "CSPRNG",
+          "криптостойкий генератор псевдослучайных чисел"
+        ],
+        [
+          "Rainbow table",
+          "радужная таблица — компактная предвычисленная таблица хешей"
+        ],
+        [
+          "Key stretching",
+          "намеренное замедление хеширования"
+        ],
+        [
+          "Fixity",
+          "доказанная неизменность копии данных"
+        ]
+      ]
+    },
+    {
+      "h_ru": "Цифровые подписи",
+      "h_en": "Public Key Cryptography: Digital Signatures",
+      "ru": "Цифровая подпись обеспечивает **authenticity, integrity и non-repudiation**. Свойства: **Authentic** (нельзя подделать), **Unalterable** (документ нельзя изменить после подписи), **Not Reusable** (нельзя перенести на другой документ), **Non-Repudiated**.\nПрименения: **code signing** (проверка, что исполняемый файл от издателя и не изменён) и **digital certificates** («электронный паспорт»).\nАлгоритмы DSS: **DSA** (исходный стандарт), **RSA**, **ECDSA** (эллиптические кривые — короткие подписи, эффективность).\nПроверка: получатель расшифровывает подпись **публичным ключом отправителя** → получает хеш; сам считает хеш документа; совпали — документ подлинный и не изменён.",
+      "en": "Digital signatures provide authenticity, integrity, and non-repudiation. Their properties are authentic, unalterable, not reusable, and non-repudiated. They are used for code signing and digital certificates. DSS algorithms include DSA, RSA, and ECDSA. The receiver decrypts the signature with the sender's public key and compares the resulting hash with a locally computed hash.",
+      "terms": [
+        [
+          "Code signing",
+          "подпись программного кода издателем"
+        ],
+        [
+          "DSA",
+          "Digital Signature Algorithm"
+        ],
+        [
+          "ECDSA",
+          "подпись на эллиптических кривых — быстрее и компактнее"
+        ],
+        [
+          "Digital certificate",
+          "цифровой сертификат — привязывает публичный ключ к личности"
+        ]
+      ]
+    },
+    {
+      "h_ru": "PKI, CA и топологии доверия",
+      "h_en": "Authorities and the PKI Trust System",
+      "ru": "**PKI** — спецификации, системы, люди, политики и процедуры для создания, управления, хранения, распространения и **отзыва** цифровых сертификатов. **CA** — доверенная третья сторона, привязывает публичный ключ к проверенной личности и **подписывает сертификат своим приватным ключом**. **RA** — подчинённый CA для конкретных целей.\n- **Классы сертификатов 0–5**: чем выше номер, тем строже проверка и выше доверие (0 — тест, 5 — гос./частные организации).\n- Топологии: **Single-root** (просто, но single point of failure), **Cross-certified** (peer-to-peer, CA доверяют друг другу, нет единой точки отказа), **Hierarchical** (root CA + subordinate CA, масштабируемость), возможен hybrid.\n- Формат сертификата — **X.509 v3** (SSL/TLS, IPsec IKE, S/MIME, EAP-TLS/802.1x).\n- Enrollment: CA-сертификат получают in-band, а **отпечаток проверяют out-of-band** (телефон).\n- Отзыв: **CRL** (список отозванных серийных номеров, клиенты периодически опрашивают) и **OCSP** (онлайн-запрос статуса конкретного сертификата).",
+      "en": "PKI is the framework of hardware, software, people, policies, and procedures used to create, manage, store, distribute, and revoke digital certificates. A CA is a trusted third party that binds a public key to a verified identity and signs the certificate with its private key. Trust topologies include single-root, cross-certified, and hierarchical. X.509 v3 defines the certificate format. Certificates are revoked using a CRL or checked in real time with OCSP.",
+      "terms": [
+        [
+          "CA",
+          "Certificate Authority — центр сертификации"
+        ],
+        [
+          "RA",
+          "Registration Authority — подчинённый центр регистрации"
+        ],
+        [
+          "X.509 v3",
+          "стандарт формата цифрового сертификата"
+        ],
+        [
+          "CRL",
+          "Certificate Revocation List — список отозванных сертификатов"
+        ],
+        [
+          "OCSP",
+          "Online Certificate Status Protocol — онлайн-проверка статуса сертификата"
+        ],
+        [
+          "Cross-certified",
+          "CA взаимно сертифицируют друг друга"
+        ]
+      ]
+    },
+    {
+      "h_ru": "Применение PKI и влияние шифрования на мониторинг",
+      "h_en": "Applications and Impacts of Cryptography",
+      "ru": "PKI используется для: SSL/TLS аутентификации, **IPsec VPN**, **HTTPS**, **802.1x**, почты **S/MIME**, IM, **code signing**, **EFS**, смарт-карт (2FA), защиты USB.\n**Cipher suite** SSL/TLS состоит из: MAC-алгоритма, алгоритма шифрования, обмена ключами и аутентификации — их можно менять без замены протокола.\nПроблемы: зашифрованный SSL/TLS трафик **нельзя обычным способом просмотреть** — через него можно занести малварь или слить данные. Предупреждения браузера: **validity date range** (not before / not after) и **signature validation error** (нет корневого CA в хранилище).\nЧто делает аналитик: правила для различения SSL/не-SSL трафика, проверка сертификатов через **CRL и OCSP**, антималварь и URL-фильтрация HTTPS, **SSL-appliance для расшифровки** и передачи в IPS.",
+      "en": "Common PKI uses include SSL/TLS peer authentication, IPsec VPNs, HTTPS, 802.1x, S/MIME email, code signing, EFS, and smart cards. A cipher suite combines MAC, encryption, key exchange, and authentication algorithms. Encrypted SSL/TLS traffic makes security monitoring harder because payloads cannot be inspected normally; analysts may decrypt it with an SSL appliance and feed it to an IPS. Browser warnings often relate to the validity date range or signature validation.",
+      "terms": [
+        [
+          "Cipher suite",
+          "набор алгоритмов TLS: MAC, шифрование, обмен ключами, аутентификация"
+        ],
+        [
+          "S/MIME",
+          "защищённая электронная почта на сертификатах"
+        ],
+        [
+          "EFS",
+          "Encrypting File System — шифрование файлов Windows"
+        ],
+        [
+          "Signature validation error",
+          "браузер не может проверить подпись сертификата"
+        ]
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "title": "Encryption algorithms",
+      "head": [
+        "Algorithm",
+        "Type",
+        "Key / note"
+      ],
+      "rows": [
+        [
+          "DES",
+          "Symmetric (block)",
+          "56-bit, legacy — не использовать"
+        ],
+        [
+          "3DES",
+          "Symmetric (block)",
+          "DES ×3, избегать"
+        ],
+        [
+          "AES",
+          "Symmetric (block)",
+          "128/192/256, рекомендуется"
+        ],
+        [
+          "SEAL",
+          "Symmetric (stream)",
+          "160-bit, быстрее AES"
+        ],
+        [
+          "RC4",
+          "Symmetric (stream)",
+          "уязвим, не использовать"
+        ],
+        [
+          "RSA",
+          "Asymmetric",
+          "512–2048+, факторизация; шифрование и подписи"
+        ],
+        [
+          "DH",
+          "Asymmetric",
+          "обмен ключами, 512–4096"
+        ],
+        [
+          "DSA/DSS",
+          "Asymmetric",
+          "только подписи, 512–1024"
+        ],
+        [
+          "ElGamal",
+          "Asymmetric",
+          "на базе DH, большой шифротекст"
+        ],
+        [
+          "Elliptic curve",
+          "Asymmetric",
+          "224+, адаптирует DH/ElGamal, ECDSA"
+        ]
+      ]
+    },
+    {
+      "title": "Hash functions",
+      "head": [
+        "Hash",
+        "Digest size",
+        "Status"
+      ],
+      "rows": [
+        [
+          "MD5",
+          "128 bit",
+          "legacy, избегать"
+        ],
+        [
+          "SHA-1",
+          "160 bit",
+          "legacy, есть уязвимости"
+        ],
+        [
+          "SHA-2",
+          "224/256/384/512",
+          "использовать SHA-256 и выше"
+        ],
+        [
+          "SHA-3",
+          "224/256/384/512",
+          "новейший, предпочтителен"
+        ],
+        [
+          "HMAC",
+          "зависит от хеша",
+          "хеш + секретный ключ → integrity + origin authentication"
+        ]
+      ]
+    },
+    {
+      "title": "Asymmetric key usage",
+      "head": [
+        "Encrypt with",
+        "Decrypt with",
+        "Goal"
+      ],
+      "rows": [
+        [
+          "Receiver's public key",
+          "Receiver's private key",
+          "Confidentiality"
+        ],
+        [
+          "Sender's private key",
+          "Sender's public key",
+          "Authentication (signature)"
+        ],
+        [
+          "Hash + sender's private key",
+          "Sender's public key",
+          "Integrity + non-repudiation"
+        ]
+      ]
+    }
+  ],
+  "labs": [
+    {
+      "name": "18.1.11 Lab — Use Classic and Modern Encryption Algorithms",
+      "ru": "В JCrypTool шифровали и расшифровывали одно сообщение классическим шифром Цезаря (сдвиг букв, ROT13), симметричным AES и асимметричным RSA. Вывод: Цезарь ломается тривиально, AES использует один общий ключ, RSA — пару ключей (публичный для шифрования, приватный для расшифровки).",
+      "cmds": [
+        "JCrypTool: Caesar (shift 13)",
+        "JCrypTool: AES",
+        "JCrypTool: RSA key pair"
+      ]
+    },
+    {
+      "name": "18.1.12 Lab — Encrypting and Decrypting Data Using OpenSSL",
+      "ru": "Зашифровали текстовый файл алгоритмом AES-256-CBC с паролем через OpenSSL, затем добавили -a, чтобы результат был в Base64 (можно вставить в письмо). Расшифровали опцией -d; при расшифровке тоже нужен -a, т.к. файл сначала надо декодировать из Base64. Замечание: такой способ имеет слабую деривацию ключа и не гарантирует целостность.",
+      "cmds": [
+        "openssl aes-256-cbc -in letter_to_grandma.txt -out message.enc",
+        "openssl aes-256-cbc -a -in letter_to_grandma.txt -out message.enc",
+        "openssl aes-256-cbc -a -d -in message.enc -out decrypted_letter.txt"
+      ]
+    },
+    {
+      "name": "18.1.13 Lab — Encrypting and Decrypting Data Using a Hacker Tool",
+      "ru": "Создали zip-архивы с паролями длиной 1–6 символов и восстанавливали пароли brute-force утилитой fcrackzip. Пароли из 1–4 символов находятся за секунды, 5 — минуты, 6 — часы. Вывод: длина пароля экспоненциально увеличивает время перебора, нужны пароли 12–16+ символов.",
+      "cmds": [
+        "zip -e file-1.zip sample-1.txt",
+        "fcrackzip -vul 1-4 file-1.zip"
+      ]
+    },
+    {
+      "name": "18.1.15 Lab — Determine the Encryption Algorithm to Use",
+      "ru": "Три сценария: личный файл — архив 7-Zip с AES-256 (сильнее ZipCrypto); домашний Wi‑Fi со старыми и новыми устройствами — WPA2/WPA3 Mixed Personal (AES); site-to-site IPsec VPN — шифрование AES, целостность/аутентификация SHA-2. DES/3DES и MD5 — устаревшие.",
+      "cmds": [
+        "7-Zip: Add to archive → AES-256"
+      ]
+    },
+    {
+      "name": "18.2.5 Lab — Use Steganography to Hide Data",
+      "ru": "С помощью Steghide спрятали документ внутрь JPEG-картинки, проверили информацию о встроенных данных и извлекли их обратно с паролем. Картинка визуально не изменилась — в этом и смысл стеганографии.",
+      "cmds": [
+        "steghide embed -cf keyboard.jpg -ef secret.odt",
+        "steghide info keyboard.jpg",
+        "steghide extract -sf keyboard.jpg"
+      ]
+    },
+    {
+      "name": "18.4.10 Lab — Hashing Things Out",
+      "ru": "Посчитали SHA-256 и SHA-512 хеши текстового файла через OpenSSL и sha256sum/sha512sum. Изменение одного символа полностью меняет хеш. Затем сравнили опубликованный хеш образа с вычисленным после скачивания — совпадение значит, что файл не повреждён.",
+      "cmds": [
+        "openssl sha256 letter_to_grandma.txt",
+        "openssl sha512 letter_to_grandma.txt",
+        "sha256sum sample.img",
+        "sha512sum letter_to_grandma.txt"
+      ]
+    },
+    {
+      "name": "18.5.5 Lab — Generate and Use a Digital Signature",
+      "ru": "Сгенерировали приватный RSA-ключ, извлекли из него публичный, подписали документ (SHA-256 + приватный ключ) и проверили подпись публичным ключом — «Verified OK». После изменения документа проверка дала «Verification Failure»: подпись доказывает авторство и неизменность.",
+      "cmds": [
+        "openssl genpkey -algorithm RSA -out private_key.pem",
+        "openssl pkey -in private_key.pem -pubout -out public_key.pem",
+        "openssl dgst -sha256 -sign private_key.pem -out signature contract.txt",
+        "openssl dgst -sha256 -verify public_key.pem -signature signature contract.txt"
+      ]
+    },
+    {
+      "name": "18.6.8 Lab — Certificate Authority Stores",
+      "ru": "Посмотрели доверенные корневые CA в хранилище Windows (через Chrome) и в Firefox. Затем получили сертификат сайта через openssl s_client и сравнили его отпечаток (fingerprint) с эталонным: если не совпадает — в сети работает HTTPS-прокси (MiTM). Такой прокси работает, только если его сертификат установлен в корневое хранилище клиента.",
+      "cmds": [
+        "echo -n | openssl s_client -connect cisco.com:443",
+        "openssl x509 -noout -in cisco.pem -fingerprint -sha1"
+      ]
+    }
+  ],
+  "traps": [
+    "Конфиденциальность: шифруют ПУБЛИЧНЫМ ключом ПОЛУЧАТЕЛЯ. Аутентификация/подпись: ПРИВАТНЫМ ключом ОТПРАВИТЕЛЯ.",
+    "Хеш сам по себе даёт только integrity и уязвим к MiTM; аутентичность источника даёт HMAC (хеш + секретный ключ).",
+    "Симметричное = быстро, для VPN/массовых данных; асимметричное = медленно, для подписей и обмена ключами.",
+    "DH не шифрует данные и не передаёт ключ — он позволяет обеим сторонам ВЫЧИСЛИТЬ общий секрет.",
+    "Соль не секретна и хранится вместе с хешем; она ломает rainbow/lookup tables, а не brute-force как таковой.",
+    "CRL — список, который периодически скачивают; OCSP — онлайн-запрос статуса конкретного сертификата. Чем выше класс сертификата (0–5), тем больше доверие."
+  ],
+  "questions": [
+    {
+      "type": "mc",
+      "q": "A company is deploying site-to-site VPNs that will carry large volumes of traffic. The administrator wants fast encryption with low CPU overhead. Which algorithm is the best choice for encrypting the data?",
+      "options": [
+        "RSA",
+        "AES",
+        "Diffie-Hellman",
+        "DSA"
+      ],
+      "answer": 1,
+      "explain_ru": "Для массового трафика VPN используют симметричное шифрование — оно быстрое и меньше грузит CPU. AES — рекомендуемый симметричный алгоритм. RSA, DH и DSA — асимметричные: медленные, применяются для подписей и обмена ключами.",
+      "keywords": [
+        [
+          "symmetric encryption",
+          "один общий ключ, быстро"
+        ],
+        [
+          "less CPU resources",
+          "меньше нагрузка на процессор — признак симметричного шифрования"
+        ]
+      ]
+    },
+    {
+      "type": "mc",
+      "q": "Alice wants to send a document to Bob so that only Bob can read it. Which key should Alice use to encrypt the document?",
+      "options": [
+        "Alice's private key",
+        "Alice's public key",
+        "Bob's private key",
+        "Bob's public key"
+      ],
+      "answer": 3,
+      "explain_ru": "Public Key (Encrypt) + Private Key (Decrypt) = Confidentiality. Алиса шифрует публичным ключом Боба, расшифровать может только Боб своим приватным ключом. Приватный ключ Боба у Алисы быть не может; шифрование своим приватным ключом даёт аутентификацию, а не конфиденциальность.",
+      "keywords": [
+        [
+          "only Bob can read",
+          "цель — конфиденциальность"
+        ],
+        [
+          "public key",
+          "публичный ключ получателя для шифрования"
+        ]
+      ]
+    },
+    {
+      "type": "mc",
+      "q": "Two routers need to establish an IPsec VPN and must generate an identical shared secret key without ever sending that key across the network. Which algorithm accomplishes this?",
+      "options": [
+        "SHA-256",
+        "HMAC",
+        "Diffie-Hellman",
+        "3DES"
+      ],
+      "answer": 2,
+      "explain_ru": "Diffie-Hellman позволяет двум сторонам вычислить одинаковый общий секрет без предварительного обмена ключом — сам ключ не передаётся. Используется в IPsec и SSH. SHA и HMAC — хеши, 3DES — симметричный шифр, которому ключ уже нужен.",
+      "keywords": [
+        [
+          "shared secret",
+          "общий секрет"
+        ],
+        [
+          "never exchanged",
+          "ключ не передаётся — признак DH"
+        ]
+      ]
+    },
+    {
+      "type": "mc",
+      "q": "Cisco routers are configured with OSPF authentication. R1 calculates a value from the link state update and a secret key and sends it with the update. R2 accepts the update only if its own calculated value matches. Which cryptographic method is being used?",
+      "options": [
+        "HMAC",
+        "digital certificate",
+        "salting",
+        "asymmetric encryption"
+      ],
+      "answer": 0,
+      "explain_ru": "Хеш, вычисленный из сообщения и общего секретного ключа, — это HMAC. Он даёт integrity и origin authentication. Сертификаты и асимметричное шифрование используют пару ключей, а соль применяется к паролям.",
+      "keywords": [
+        [
+          "secret key + hash",
+          "HMAC"
+        ],
+        [
+          "origin authentication",
+          "подтверждение источника"
+        ]
+      ]
+    },
+    {
+      "type": "mc",
+      "q": "A web developer notices that two users with the same password have identical hashes stored in the database. What should be implemented so that identical passwords produce different hashes?",
+      "options": [
+        "key stretching only",
+        "salting",
+        "MD5 hashing",
+        "rainbow tables"
+      ],
+      "answer": 1,
+      "explain_ru": "Salt — случайная строка, добавляемая к паролю перед хешированием, поэтому одинаковые пароли дают разные хеши. Key stretching лишь замедляет перебор, MD5 устарел и сам по себе не решает проблему, rainbow tables — инструмент атакующего.",
+      "keywords": [
+        [
+          "salt",
+          "соль — случайная добавка к паролю"
+        ],
+        [
+          "CSPRNG",
+          "генератор соли"
+        ]
+      ]
+    },
+    {
+      "type": "mc",
+      "q": "An organization needs a test database that looks realistic, but the values in the salary column must be rearranged among records taken from the same column. Which data masking technique is this?",
+      "options": [
+        "substitution",
+        "nulling out",
+        "steganography",
+        "shuffling"
+      ],
+      "answer": 3,
+      "explain_ru": "Shuffling формирует набор замен из того же столбца — значения перемешиваются, хорошо подходит для финансовых тестовых данных. Substitution подставляет новые правдоподобные значения, nulling out ставит NULL, а steganography прячет данные в файлах.",
+      "keywords": [
+        [
+          "shuffling",
+          "перемешивание значений одного столбца"
+        ],
+        [
+          "data masking",
+          "маскирование данных"
+        ]
+      ]
+    },
+    {
+      "type": "match",
+      "q": "Match the hash algorithm to its digest length or status.",
+      "pairs": [
+        [
+          "MD5",
+          "128-bit digest, legacy algorithm"
+        ],
+        [
+          "SHA-1",
+          "160-bit digest, legacy algorithm with known flaws"
+        ],
+        [
+          "SHA-2",
+          "family including SHA-256, SHA-384 and SHA-512"
+        ],
+        [
+          "SHA-3",
+          "newest family, eventual replacement for SHA-2"
+        ]
+      ],
+      "explain_ru": "MD5 — 128 бит, SHA-1 — 160 бит, оба устарели. SHA-2 включает SHA-224/256/384/512 (использовать 256+). SHA-3 — новейшее семейство, будущая замена SHA-2.",
+      "keywords": [
+        [
+          "digest",
+          "хеш-значение фиксированной длины"
+        ],
+        [
+          "legacy",
+          "устаревший алгоритм"
+        ]
+      ]
+    },
+    {
+      "type": "mc",
+      "q": "A security analyst wants a browser to query a server in real time to find out whether a specific X.509 certificate has been revoked, instead of downloading a periodically published list. Which method should be used?",
+      "options": [
+        "CRL",
+        "OCSP",
+        "PKCS",
+        "RA"
+      ],
+      "answer": 1,
+      "explain_ru": "OCSP — протокол онлайн-запроса статуса отзыва конкретного сертификата. CRL — список отозванных серийных номеров, который клиенты периодически скачивают. RA — подчинённый центр регистрации, а не способ проверки отзыва.",
+      "keywords": [
+        [
+          "OCSP",
+          "Online Certificate Status Protocol — онлайн-проверка"
+        ],
+        [
+          "CRL",
+          "список отозванных сертификатов"
+        ]
+      ]
+    },
+    {
+      "type": "mc",
+      "q": "A large company wants a PKI design in which a root CA issues certificates to subordinate CAs for different business units, improving scalability and manageability. Which PKI topology meets this requirement?",
+      "options": [
+        "single-root PKI",
+        "cross-certified CA",
+        "hierarchical CA",
+        "peer-to-peer CA"
+      ],
+      "answer": 2,
+      "explain_ru": "В hierarchical CA корневой CA выдаёт сертификаты подчинённым CA (для отделов, доменов) — это масштабируемо и подходит большим организациям. Single-root — один CA, единая точка отказа. Cross-certified — peer-to-peer модель взаимного доверия между CA.",
+      "keywords": [
+        [
+          "subordinate CA",
+          "подчинённый центр сертификации"
+        ],
+        [
+          "hierarchical",
+          "иерархическая топология"
+        ]
+      ]
+    },
+    {
+      "type": "multi",
+      "q": "Which two algorithms are symmetric encryption algorithms? (Choose two.)",
+      "options": [
+        "RSA",
+        "SEAL",
+        "ElGamal",
+        "AES",
+        "ECDSA"
+      ],
+      "answer": [
+        1,
+        3
+      ],
+      "explain_ru": "SEAL (потоковый, ключ 160 бит) и AES — симметричные алгоритмы с одним общим ключом. RSA, ElGamal и ECDSA — асимметричные (public-key).",
+      "keywords": [
+        [
+          "symmetric",
+          "один и тот же ключ для шифрования и расшифровки"
+        ],
+        [
+          "SEAL",
+          "Software-Optimized Encryption Algorithm"
+        ]
+      ]
+    },
+    {
+      "type": "multi",
+      "q": "A software vendor digitally signs its executable files. Which three assurances does code signing provide to the user? (Choose three.)",
+      "options": [
+        "The code is authentic and sourced by the publisher.",
+        "The code is encrypted so it cannot be read.",
+        "The code has not been modified since it left the publisher.",
+        "The code is free of all vulnerabilities.",
+        "The publisher undeniably published the code.",
+        "The code will run faster after verification."
+      ],
+      "answer": [
+        0,
+        2,
+        4
+      ],
+      "explain_ru": "Подпись кода гарантирует подлинность (authentic, от издателя), целостность (не изменён) и non-repudiation (издатель не может отказаться). Подпись не шифрует код и не гарантирует отсутствия уязвимостей.",
+      "keywords": [
+        [
+          "code signing",
+          "подпись кода"
+        ],
+        [
+          "nonrepudiation",
+          "неотказуемость от факта публикации"
+        ]
+      ]
+    },
+    {
+      "type": "match",
+      "q": "Match the element of secure communications to its description.",
+      "pairs": [
+        [
+          "data integrity",
+          "guarantees the message was not altered in transit"
+        ],
+        [
+          "origin authentication",
+          "guarantees the message is not a forgery and comes from the stated sender"
+        ],
+        [
+          "data confidentiality",
+          "guarantees only authorized users can read the message"
+        ],
+        [
+          "data non-repudiation",
+          "guarantees the sender cannot deny having sent the message"
+        ]
+      ],
+      "explain_ru": "Integrity — неизменность (SHA-2/SHA-3), origin authentication — подлинность отправителя (HMAC), confidentiality — читают только авторизованные (шифрование), non-repudiation — отправитель не может отказаться (цифровая подпись).",
+      "keywords": [
+        [
+          "integrity",
+          "целостность"
+        ],
+        [
+          "non-repudiation",
+          "неотказуемость"
+        ]
+      ]
+    }
+  ]
+}

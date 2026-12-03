@@ -1,0 +1,180 @@
+{
+  "id": "M15",
+  "att": 2,
+  "title_en": "Firewall Technologies",
+  "title_ru": "Технологии межсетевых экранов (файрволов)",
+  "summary_ru": "Модуль о типах файрволов (packet filtering, stateful, application gateway/proxy, NGFW, host-based, transparent, hybrid), их плюсах и минусах и о том, как файрволы встраиваются в архитектуру сети (inside/outside, DMZ, ZPF, многоуровневая защита). На экзамене спрашивают, на каких уровнях OSI работает каждый тип и как ходит трафик в DMZ.",
+  "theory": [
+    {
+      "h_ru": "Packet filtering (stateless) файрвол",
+      "h_en": "Packet Filtering (Stateless) Firewall",
+      "ru": "Обычно это часть роутера (ACL). Решение принимается по информации **Layer 3 и Layer 4** (IP-адреса, порты, протокол) по простой таблице правил. **Stateless** — не помнит соединения, каждый пакет оценивается сам по себе.\nПлюсы: простые правила permit/deny, **мало влияет на производительность**, легко внедрить, есть почти на всех роутерах, дешёво.\nМинусы:\n- уязвим к **IP spoofing**;\n- **плохо фильтрует фрагменты** (TCP-заголовок только в первом фрагменте, остальные проходят);\n- сложные ACL трудно поддерживать;\n- не умеет динамически фильтровать сервисы с **динамическими портами**.",
+      "en": "A packet filtering firewall is a stateless device, usually a router with ACLs, that permits or denies traffic using Layer 3 and Layer 4 information. It has low performance impact and is easy to implement. However, it is susceptible to IP spoofing, does not reliably filter fragmented packets and cannot dynamically handle sessions that negotiate ports.",
+      "terms": [["stateless", "без учёта состояния соединения"], ["packet filtering firewall", "пакетный фильтр"], ["fragmented packets", "фрагментированные пакеты"]]
+    },
+    {
+      "h_ru": "Stateful файрвол",
+      "h_en": "Stateful Firewall",
+      "ru": "Самый **распространённый и универсальный** тип. Ведёт **state table** (таблицу состояний соединений) и пропускает ответный трафик, только если он относится к уже открытому соединению. Классифицируется как сетевой уровень, но анализирует трафик на **Layer 4 и Layer 5**.\nПлюсы: основная линия обороны, строже пакетного фильтра, **производительнее** пакетных фильтров и прокси, защищает от **spoofing и DoS**, даёт больше логов.\nОграничения:\n- **не защищает от атак прикладного уровня** (не смотрит содержимое HTTP);\n- UDP и ICMP не создают состояния соединения — фильтровать их сложнее;\n- трудно с динамическими портами;\n- **не поддерживает аутентификацию пользователей**.",
+      "en": "A stateful firewall is the most common and versatile firewall type. It uses a state table to track connections and allows return traffic only if it belongs to an existing session. It analyzes traffic at Layers 3, 4 and 5. It cannot prevent application layer attacks and does not support user authentication.",
+      "terms": [["stateful firewall", "файрвол с отслеживанием состояния"], ["state table", "таблица состояний соединений"], ["application layer attack", "атака прикладного уровня"]]
+    },
+    {
+      "h_ru": "Application gateway (proxy) файрвол",
+      "h_en": "Application Gateway Firewall (Proxy Firewall)",
+      "ru": "Фильтрует на **Layer 3, 4, 5 и 7**. Большая часть фильтрации делается программно. Клиент подключается к **proxy-серверу**, а тот уже от своего имени подключается к удалённому серверу. Сервер видит **только proxy**, а не реального клиента.\nАналогия: секретарь, который сам звонит по вашему поручению — собеседник не знает вашего номера.",
+      "en": "An application gateway firewall, also called a proxy firewall, filters at Layers 3, 4, 5 and 7. The client connects to the proxy, which then connects to the remote server on the client's behalf. The server only sees a connection from the proxy. Most filtering is performed in software.",
+      "terms": [["proxy firewall", "прокси-файрвол"], ["application gateway", "шлюз прикладного уровня"]]
+    },
+    {
+      "h_ru": "Next-Generation Firewall и другие виды",
+      "h_en": "Next-Generation Firewall and other implementations",
+      "ru": "**NGFW** идёт дальше stateful-файрвола и даёт:\n- встроенную **систему предотвращения вторжений (IPS)**;\n- **application awareness and control** — видит и блокирует рискованные приложения;\n- возможность подключать будущие информационные фиды (threat intelligence);\n- методы против новых угроз.\nДругие варианты:\n- **Host-based** (серверный или персональный) — ПО-файрвол на ПК или сервере.\n- **Transparent** — фильтрует IP-трафик между парой **bridged (мостовых) интерфейсов**.\n- **Hybrid** — комбинация типов, например application inspection firewall = stateful + application gateway.",
+      "en": "Next-generation firewalls go beyond stateful firewalls by adding integrated intrusion prevention, application awareness and control, upgrade paths for future information feeds and techniques against evolving threats. A host-based firewall is software running on a PC or server. A transparent firewall filters traffic between bridged interfaces. A hybrid firewall combines several firewall types.",
+      "terms": [["NGFW", "файрвол нового поколения"], ["host-based firewall", "файрвол на самом хосте"], ["transparent firewall", "прозрачный файрвол между мостовыми интерфейсами"], ["hybrid firewall", "гибридный файрвол"]]
+    },
+    {
+      "h_ru": "Архитектуры: private/public и DMZ",
+      "h_en": "Common Security Architectures: Private and Public, DMZ",
+      "ru": "**Private/Public (inside/outside)**: внешняя сеть недоверенная, внутренняя доверенная.\n- Трафик изнутри наружу разрешается и **инспектируется**; ответы на него пропускаются.\n- Трафик, начатый снаружи внутрь, обычно **блокируется**.\n**DMZ** — третий интерфейс для публичных серверов (web, mail):\n- изнутри → в DMZ и наружу: инспектируется, ответы пропускаются;\n- из DMZ → внутрь: **обычно блокируется**;\n- из DMZ → наружу: выборочно по нуждам сервисов;\n- снаружи → в DMZ: **выборочно разрешается и инспектируется**;\n- снаружи → внутрь: **блокируется**.",
+      "en": "In a private/public design, traffic from the trusted inside network is inspected and allowed out, and only related return traffic comes back; traffic initiated from the outside is blocked. A DMZ design adds a third interface for publicly accessible servers. Outside traffic to the DMZ is selectively permitted and inspected, DMZ traffic to the inside is usually blocked, and outside traffic to the inside is blocked.",
+      "terms": [["DMZ (demilitarized zone)", "демилитаризованная зона для публичных серверов"], ["trusted / untrusted", "доверенная / недоверенная сеть"], ["inspected", "проверяется с учётом состояния"]]
+    },
+    {
+      "h_ru": "Zone-Based Policy Firewall (кратко)",
+      "h_en": "Zone-Based Policy Firewalls (ZPFs)",
+      "ru": "**Зона** — группа интерфейсов с похожими функциями и политиками безопасности (например, LAN1 и LAN2 в одной зоне). Политики задаются между зонами.\n- Трафик **внутри одной зоны** проходит свободно, без политик.\n- Трафик **между зонами** по умолчанию **блокируется** — нужна политика allow/inspect.\n- Исключение — **self zone** (сам роутер).\nПодробно ZPF — в модуле 16.",
+      "en": "ZPFs group interfaces with similar functions into zones and apply policies to traffic moving between zones. Traffic between interfaces in the same zone passes freely by default. All zone-to-zone traffic is blocked unless a policy permits or inspects it. The router's self zone is the exception to this default.",
+      "terms": [["zone", "зона — группа интерфейсов"], ["self zone", "зона самого роутера"]]
+    },
+    {
+      "h_ru": "Многоуровневая защита (layered defense)",
+      "h_en": "Layered Defense",
+      "ru": "Разные файрволы и средства защиты комбинируются в слои:\n- **Network core security** — защита от вредоносного ПО и аномалий трафика, применение политик, живучесть сети.\n- **Perimeter security** — защита границ между зонами.\n- **Communications security** — гарантия (assurance) информации.\n- **Endpoint security** — идентичность и соответствие устройств политике.\nОграничения файрволов: **не останавливают атаки изнутри** зоны, **не защищают от rogue access point**, **не заменяют бэкапы и disaster recovery**, не заменяют обученных людей.\nЛучшие практики: ставить файрволы на границах, **deny all по умолчанию** и разрешать только нужное, ограничить физический доступ, регулярно смотреть логи, change management, помнить что файрвол в основном защищает от внешних технических атак.",
+      "en": "A layered defense combines different firewalls and controls at the network core, perimeter, communications and endpoint layers. Firewalls do not stop intrusions from hosts inside a zone, do not protect against rogue access points and do not replace backup and disaster recovery. Best practices include placing firewalls at security boundaries, denying all traffic by default, controlling physical access, monitoring logs and using change management.",
+      "terms": [["layered defense / defense in depth", "многоуровневая защита"], ["perimeter security", "защита периметра"], ["rogue access point", "несанкционированная точка доступа"], ["bastion host", "укреплённый хост на границе"]]
+    }
+  ],
+  "tables": [
+    {"title": "Firewall types", "head": ["Type", "OSI layers", "Key point"], "rows": [
+      ["Packet filtering (stateless)", "L3, L4", "simple ACL rules; spoofing and fragments are weaknesses"],
+      ["Stateful", "L3, L4, L5", "state table; most common; no app-layer inspection, no user auth"],
+      ["Application gateway (proxy)", "L3, L4, L5, L7", "server sees only the proxy"],
+      ["NGFW", "up to L7", "integrated IPS, application awareness and control"],
+      ["Transparent", "-", "filters between bridged interfaces"],
+      ["Host-based", "-", "software firewall on PC/server"]
+    ]},
+    {"title": "DMZ traffic rules", "head": ["From → To", "Default handling"], "rows": [
+      ["Inside → Outside / DMZ", "permitted and inspected"],
+      ["Outside → DMZ", "selectively permitted and inspected"],
+      ["DMZ → Outside", "selectively permitted"],
+      ["DMZ → Inside", "usually blocked"],
+      ["Outside → Inside", "blocked"]
+    ]}
+  ],
+  "labs": [],
+  "traps": [
+    "Proxy (application gateway) = Layers 3, 4, 5 и 7; stateful = до Layer 4–5; packet filter = Layer 3–4.",
+    "Stateful НЕ защищает от атак прикладного уровня и НЕ поддерживает аутентификацию пользователей.",
+    "Transparent firewall — это про bridged interfaces, а не про «невидимость для пользователей».",
+    "В DMZ: снаружи в DMZ — выборочно; из DMZ внутрь — обычно блок; снаружи внутрь — блок.",
+    "Трафик внутри одной зоны ZPF проходит свободно; между зонами — блок по умолчанию.",
+    "Файрвол не спасает от инсайдеров внутри зоны и от rogue AP."
+  ],
+  "questions": [
+    {
+      "type": "mc",
+      "q": "A company deploys a firewall so that internal clients connect to it, and it then opens a separate connection to the remote web server on their behalf. The remote server sees only the firewall's address. Which type of firewall is this?",
+      "options": ["packet filtering firewall", "transparent firewall", "application gateway firewall", "stateful firewall"],
+      "answer": 2,
+      "explain_ru": "Application gateway (proxy) firewall сам подключается к серверу от имени клиента, поэтому сервер видит только proxy. Packet filter и stateful просто пропускают/блокируют пакеты, transparent работает между мостовыми интерфейсами.",
+      "keywords": [["proxy firewall", "подключается от имени клиента"], ["on behalf of", "от имени"]]
+    },
+    {
+      "type": "mc",
+      "q": "Which firewall type uses a table of connection information to determine whether a packet belongs to an existing session?",
+      "options": ["stateful firewall", "packet filtering firewall", "host-based firewall", "transparent firewall"],
+      "answer": 0,
+      "explain_ru": "Stateful firewall ведёт state table — таблицу соединений и пропускает ответы только на существующие сессии. Packet filter — stateless, каждый пакет проверяется отдельно.",
+      "keywords": [["state table", "таблица состояний соединений"], ["stateful", "с отслеживанием состояния"]]
+    },
+    {
+      "type": "mc",
+      "q": "Which is a disadvantage of a packet filtering firewall?",
+      "options": ["It has a high impact on network performance.", "It is not supported by most routers.", "It cannot filter traffic based on Layer 3 addresses.", "It does not reliably filter fragmented packets."],
+      "answer": 3,
+      "explain_ru": "TCP-заголовок есть только в первом фрагменте, поэтому остальные фрагменты пакетный фильтр пропускает — это его минус. Остальные варианты неверны: пакетный фильтр как раз быстрый, есть почти на всех роутерах и работает по L3/L4.",
+      "keywords": [["fragmented packets", "фрагментированные пакеты"], ["stateless", "без учёта состояния"]]
+    },
+    {
+      "type": "mc",
+      "q": "An organization uses a stateful firewall at its edge. An attacker sends a malicious payload inside a legitimate HTTP session. Why might the stateful firewall fail to block it?",
+      "options": ["Stateful firewalls cannot track TCP connections.", "Stateful firewalls do not examine the actual contents of the HTTP connection.", "Stateful firewalls filter only at Layer 2.", "Stateful firewalls permit all traffic by default."],
+      "answer": 1,
+      "explain_ru": "Ограничение stateful firewall: он не анализирует содержимое прикладного уровня (cannot prevent application layer attacks). TCP-соединения он как раз отслеживает. Для такой защиты нужен proxy или NGFW.",
+      "keywords": [["application layer attacks", "атаки прикладного уровня"], ["limitation", "ограничение"]]
+    },
+    {
+      "type": "mc",
+      "q": "A company hosts a public web server that must be reachable from the internet, while the internal network must remain unreachable from outside. Which firewall design best meets this requirement?",
+      "options": ["a DMZ design with the web server on the DMZ interface", "a private and public design with the web server on the inside network", "a transparent firewall between two bridged LAN segments", "a host-based firewall on each internal client only"],
+      "answer": 0,
+      "explain_ru": "Публичные серверы размещают в DMZ: трафик снаружи в DMZ выборочно разрешается и инспектируется, а снаружи во внутреннюю сеть блокируется. В простой схеме inside/outside трафик снаружи внутрь блокируется, и сервер был бы недоступен.",
+      "keywords": [["DMZ", "зона для публичных серверов"], ["selectively permitted", "выборочно разрешено"]]
+    },
+    {
+      "type": "mc",
+      "q": "In a DMZ firewall design, how is traffic that originates in the DMZ and is destined for the private network usually handled?",
+      "options": ["It is permitted and inspected.", "It is selectively permitted based on service requirements.", "It is usually blocked.", "It is always permitted without inspection."],
+      "answer": 2,
+      "explain_ru": "Трафик из DMZ во внутреннюю сеть обычно блокируется: если сервер в DMZ взломают, злоумышленник не должен попасть внутрь. Выборочно разрешается трафик из DMZ наружу и снаружи в DMZ.",
+      "keywords": [["DMZ to private", "из DMZ во внутреннюю сеть — блок"]]
+    },
+    {
+      "type": "mc",
+      "q": "Which feature distinguishes a next-generation firewall (NGFW) from a traditional stateful firewall?",
+      "options": ["filtering based only on source IP address", "filtering traffic between a pair of bridged interfaces", "integrated intrusion prevention and application awareness and control", "simple permit and deny rule sets with low performance impact"],
+      "answer": 2,
+      "explain_ru": "NGFW добавляет к stateful встроенный IPS и application awareness and control (видит и блокирует рискованные приложения). Фильтр по источнику — это standard ACL, bridged interfaces — transparent, простые правила — packet filter.",
+      "keywords": [["NGFW", "файрвол нового поколения"], ["application awareness", "распознавание приложений"]]
+    },
+    {
+      "type": "mc",
+      "q": "A router is configured with zone-based policy firewall. Two LAN interfaces are placed in the same zone and no policy is defined for them. What happens to traffic between hosts on these two interfaces?",
+      "options": ["It is dropped by default.", "It passes freely without any policy.", "It is inspected statefully.", "It is sent to the self zone for processing."],
+      "answer": 1,
+      "explain_ru": "В ZPF трафик между интерфейсами одной зоны не подчиняется политикам и проходит свободно. Блокируется по умолчанию именно трафик между разными зонами.",
+      "keywords": [["same zone", "одна и та же зона"], ["zone-to-zone traffic", "межзонный трафик — блок по умолчанию"]]
+    },
+    {
+      "type": "multi",
+      "q": "A network administrator explains to management why a perimeter firewall alone is not enough. Which two limitations of firewalls should be mentioned? (Choose two.)",
+      "options": ["Firewalls typically do not stop intrusions from hosts within the same network or zone.", "Firewalls cannot filter traffic based on port numbers.", "Firewalls do not protect against rogue access point installations.", "Firewalls cannot log any traffic.", "Firewalls always block all outbound traffic."],
+      "answer": [0, 2],
+      "explain_ru": "Firewall не останавливает атаки изнутри зоны и не защищает от rogue access point (а также не заменяет бэкапы и обучение людей). Фильтрация по портам и логирование у файрволов есть.",
+      "keywords": [["rogue access point", "несанкционированная точка доступа"], ["layered defense", "многоуровневая защита"]]
+    },
+    {
+      "type": "multi",
+      "q": "Which three are recommended best practices for a firewall security policy? (Choose three.)",
+      "options": ["Position firewalls at security boundaries.", "Permit all traffic by default and deny only known threats.", "Regularly monitor firewall logs.", "Allow unrestricted physical access to the firewall for faster troubleshooting.", "Practice change management for firewall configuration changes.", "Rely on the firewall to replace backup and disaster recovery."],
+      "answer": [0, 2, 4],
+      "explain_ru": "Рекомендации: ставить файрволы на границах безопасности, регулярно смотреть логи, вести change management. Правильно наоборот: deny all по умолчанию, ограничивать физический доступ, файрвол не заменяет бэкапы.",
+      "keywords": [["deny by default", "запрет по умолчанию"], ["change management", "управление изменениями"]]
+    },
+    {
+      "type": "match",
+      "q": "Match the firewall type to its description.",
+      "pairs": [["packet filtering firewall", "stateless filtering using Layer 3 and Layer 4 information"], ["stateful firewall", "tracks sessions in a state table"], ["application gateway firewall", "filters at Layers 3, 4, 5 and 7 acting as a proxy"], ["transparent firewall", "filters IP traffic between a pair of bridged interfaces"], ["hybrid firewall", "combines different firewall types"]],
+      "explain_ru": "Packet filter — stateless L3/L4. Stateful — state table. Proxy (application gateway) — L3, L4, L5, L7. Transparent — между bridged-интерфейсами. Hybrid — комбинация, например stateful + application gateway.",
+      "keywords": [["stateless", "без состояния"], ["bridged interfaces", "мостовые интерфейсы"]]
+    },
+    {
+      "type": "match",
+      "q": "Match the layer of a layered defense to its function.",
+      "pairs": [["network core security", "protects against malware and traffic anomalies and ensures survivability"], ["perimeter security", "secures boundaries between zones"], ["communications security", "provides information assurance"], ["endpoint security", "provides identity and device security policy compliance"]],
+      "explain_ru": "Core — защита от вредоносного ПО и аномалий, живучесть. Perimeter — границы между зонами. Communications — information assurance. Endpoint — идентичность и соответствие устройств политике.",
+      "keywords": [["perimeter", "периметр, граница"], ["endpoint", "конечное устройство"]]
+    }
+  ]
+}

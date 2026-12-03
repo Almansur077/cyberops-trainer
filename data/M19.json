@@ -1,0 +1,167 @@
+{
+  "id": "M19",
+  "att": 2,
+  "title_en": "Technologies and Protocols",
+  "title_ru": "Технологии и протоколы",
+  "summary_ru": "Модуль о том, как обычные протоколы (syslog, NTP, DNS, HTTP/HTTPS, почта, ICMP) используются злоумышленниками и как технологии (ACL, NAT/PAT, шифрование, P2P, Tor, балансировка нагрузки) мешают мониторингу безопасности. На экзамене — сценарии «что видит аналитик и что это значит».",
+  "theory": [
+    {
+      "h_ru": "Syslog — централизованные логи",
+      "h_en": "Syslog",
+      "ru": "**Syslog** — стандарт для отправки сообщений о событиях от сетевых устройств и хостов на центральный сервер (syslog daemon). Он вендор-нейтральный, поэтому собирать логи со всех устройств в одном месте удобно — это делает мониторинг практичным. Сервер обычно слушает **UDP 514**.\nПоскольку логи помогают обнаружить атаку, **syslog-серверы сами становятся мишенью**: злоумышленник может блокировать передачу логов, подменять/удалять их или ломать ПО, которое их создаёт — особенно при медленной **эксфильтрации данных**. **syslog-ng** (next generation) добавляет защиту от части таких атак.",
+      "en": "Syslog is a standard for sending event messages from network devices and endpoints to a central syslog server, which typically listens on UDP port 514. Centralized logging makes security monitoring practical. Because logs can reveal exploits, threat actors may block, tamper with, or destroy log data. Syslog-ng offers enhancements against some of these attacks.",
+      "terms": [["Syslog daemon", "служба-сервер, принимающая syslog-сообщения"], ["UDP 514", "порт syslog"], ["syslog-ng", "улучшенная реализация syslog"], ["Exfiltration", "кража/вывод данных из сети"]]
+    },
+    {
+      "h_ru": "NTP — единое время для корреляции",
+      "h_en": "NTP",
+      "ru": "Чтобы сопоставлять события с разных устройств по **timestamp**, все устройства должны иметь одинаковое время. Для этого используется **NTP** — иерархия авторитетных источников времени, порт **UDP 123**.\nАтаки на NTP:\n- **искажение времени**, чтобы сломать корреляцию логов и скрыть следы эксплойта;\n- использование уязвимых NTP-серверов/клиентов для **DDoS** — это бьёт по доступности, а не по данным мониторинга.",
+      "en": "NTP synchronizes clocks using a hierarchy of authoritative time sources and operates on UDP port 123. Consistent timestamps are essential to correlate log events from many devices. Threat actors may attack NTP to corrupt time information and hide exploit traces, or abuse NTP to launch DDoS attacks.",
+      "terms": [["NTP", "Network Time Protocol — синхронизация времени"], ["UDP 123", "порт NTP"], ["Timestamp", "метка времени события"], ["Correlation", "сопоставление событий с разных источников"]]
+    },
+    {
+      "h_ru": "DNS — туннели и эксфильтрация",
+      "h_en": "DNS",
+      "ru": "Организации часто слабее защищают DNS, и злоумышленники этим пользуются: **инкапсулируют другие протоколы в DNS**, малварь связывается с **CnC-серверами** и **выводит данные** под видом обычных DNS-запросов. Данные кодируют (**Base64, Hex, 8-bit binary**), чтобы обойти **DLP**.\nПример: запрос `длинная-строка-украденных-данных.example.com` уходит на NS-сервер атакующего, который записывает «поддомен» — это и есть украденные данные.\nПризнаки: **аномально длинные или случайные поддомены**, резкий всплеск таких запросов. Обнаружение: анализ **DNS proxy logs**, модель нормальной длины поддоменов; блокировка — **Cisco Umbrella** (passive DNS).",
+      "en": "Malware commonly uses DNS to communicate with CnC servers and to exfiltrate data disguised as normal queries, often encoding the data in Base64 or hex inside long subdomains. Queries for randomly generated domains or very long random-looking subdomains, especially if they spike, are suspicious. DNS proxy logs and Cisco Umbrella help detect and block such activity.",
+      "terms": [["CnC / C2", "command-and-control — сервер управления малварью"], ["DNS exfiltration", "кража данных через DNS-запросы"], ["DLP", "Data Loss Prevention — предотвращение утечек"], ["Cisco Umbrella", "облачный DNS-сервис безопасности"]]
+    },
+    {
+      "h_ru": "HTTP и HTTPS",
+      "h_en": "HTTP and HTTPS",
+      "ru": "**HTTP** передаёт всё **открытым текстом**, не защищает от перехвата и изменения. Типичный эксплойт — **iFrame injection**: злоумышленник взламывает веб-сервер и вставляет **невидимый iFrame** на популярную страницу; при загрузке он скачивает малварь, часто с **другого URL**. Защита — **Cisco Web Reputation filtering**.\n**HTTPS** добавляет шифрование через SSL/TLS — данные нечитаемы в пути. Но HTTPS **не защищает сам веб-сервер**, только трафик в транзите. Для аналитика HTTPS усложняет мониторинг: нужна SSL-расшифровка (нагрузка и вопросы приватности), а пакетные дампы сложнее из-за рукопожатия.",
+      "en": "HTTP sends all data in plaintext and does not protect it from interception or alteration. A common HTTP exploit is iFrame injection, where a compromised web server serves an invisible iFrame that downloads malware from another URL. HTTPS encrypts HTTP in transit with SSL/TLS but does not secure the web server itself, and it complicates security monitoring.",
+      "terms": [["iFrame injection", "внедрение невидимого фрейма, загружающего малварь"], ["Web Reputation filtering", "фильтрация по репутации сайтов (Cisco)"], ["SSL decryption", "расшифровка трафика для инспекции"]]
+    },
+    {
+      "h_ru": "Почтовые протоколы и ICMP",
+      "h_en": "Email Protocols and ICMP",
+      "ru": "**SMTP** отправляет почту (хост → сервер, сервер → сервер) — его использовала малварь для **эксфильтрации данных**. **POP3 и IMAP** скачивают почту на хост — именно они **приносят малварь на компьютер**. Мониторинг может показать, когда вложение вошло в сеть и какой хост заражён первым; затем **retrospective analysis** отслеживает поведение малвари, а вложение можно отправить в **sandbox**.\n**ICMP** используется для разведки (поиск хостов, структуры сети, определение ОС), **DoS** и **эксфильтрации**: малварь передаёт файлы в специально сформированных ICMP-пакетах — **ICMP tunneling** (например, **LOKI**, Ping Tunnel).",
+      "en": "SMTP sends email and has been used by malware to exfiltrate data. IMAP and POP3 download email to the host and are the protocols that bring malware to it. ICMP can be used for reconnaissance, DoS attacks, and data exfiltration through ICMP tunneling, as in the LOKI exploit.",
+      "terms": [["SMTP", "отправка почты"], ["POP3 / IMAP", "получение почты на хост"], ["ICMP tunneling", "передача данных внутри ICMP-пакетов"], ["LOKI", "известный эксплойт ICMP-туннелирования"], ["Sandbox", "песочница для анализа малвари"]]
+    },
+    {
+      "h_ru": "ACL — ложное чувство безопасности",
+      "h_en": "Security Technologies: ACLs",
+      "ru": "ACL фильтруют трафик по адресам, протоколам и портам (пример: внутренний сервер может пинговать наружу, а обратно пускаются только echo reply, source quench и unreachable). Но **чрезмерная опора на ACL даёт ложное чувство безопасности**:\n- атакующий узнаёт разрешённые адреса/порты через **port scanning, pentest, разведку**;\n- **подделывает source IP** (spoofing), использует произвольные порты, манипулирует флагами (например, **established** в TCP);\n- правила не могут предусмотреть все новые техники.\nНужны поведенческие/контекстные средства: **Cisco NGFW, AMP**, email- и web-appliances.",
+      "en": "ACLs can give a false sense of security if relied on too heavily. Attackers can learn which addresses, protocols, and ports are permitted through scanning and reconnaissance, spoof source addresses, and manipulate fields such as the TCP established flag. Rule-based measures should be complemented by behavior- and context-based tools such as NGFWs and AMP.",
+      "terms": [["ACL", "Access Control List — список контроля доступа"], ["Spoofing", "подделка адреса источника"], ["Established flag", "признак установленной TCP-сессии, которым можно манипулировать"], ["AMP", "Advanced Malware Protection (Cisco)"]]
+    },
+    {
+      "h_ru": "NAT/PAT и шифрование/туннели",
+      "h_en": "NAT, PAT, Encryption, Encapsulation, and Tunneling",
+      "ru": "**NAT/PAT** прячут внутренние адреса за публичными. Для аналитика это проблема: трудно понять, **какой внутренний хост** отправил/получил трафик (при PAT все выходят с одного inside global адреса). Особенно страдает **NetFlow**: потоки однонаправленные и определяются адресами/портами, поэтому NAT «разрывает» поток. Cisco умеет «сшивать» (stitch) потоки.\n**Шифрование** (VPN, HTTPS) делает содержимое нечитаемым для всех, кроме конечных точек. Малварь может строить **зашифрованный туннель поверх доверенного протокола** и выводить через него данные (как в DNS-туннелях).",
+      "en": "NAT and PAT hide internal addresses behind public ones, which makes it hard to identify the internal host involved in an event and breaks NetFlow flows at the NAT gateway. Encryption makes packet contents unreadable except to the endpoints. Malware can build an encrypted tunnel over a common, trusted protocol to exfiltrate data.",
+      "terms": [["NAT", "Network Address Translation — трансляция адресов"], ["PAT", "Port Address Translation — много хостов за одним адресом"], ["Inside global address", "публичный адрес, под которым выходят внутренние хосты"], ["Tunneling", "инкапсуляция одного протокола в другой"]]
+    },
+    {
+      "h_ru": "P2P и Tor",
+      "h_en": "Peer-to-Peer Networking and Tor",
+      "ru": "В **P2P** хост одновременно клиент и сервер. Три типа P2P-приложений: **file sharing** (BitTorrent), **processor sharing** (донорство вычислений для науки), **instant messaging**. Bitcoin — тоже P2P (распределённый реестр).\nP2P file sharing **не должен быть разрешён в корпоративной сети**: обходит firewall, использует много IP и **динамические порты**, файлы часто заражены. Для IM лучше корпоративные решения (Webex Teams).\n**Tor** — сеть P2P-узлов-маршрутизаторов для анонимного браузинга. **Onion routing**: многослойное шифрование, каждый relay «снимает» свой слой и знает только **следующий хоп**, никто не знает весь путь. Проблемы: используется на **dark net**, как канал **CnC**, и **обходит block lists**, т.к. конечный адрес скрыт.",
+      "en": "In P2P networking hosts act as both clients and servers; the three P2P application types are file sharing, processor sharing, and instant messaging. P2P file sharing can bypass firewalls, uses dynamic ports, and spreads malware, so it should not be allowed on corporate networks. Tor provides anonymous browsing using onion routing, where each relay knows only the next hop. Tor is used for dark net activity and malware CnC and evades block lists.",
+      "terms": [["P2P", "peer-to-peer — одноранговая сеть"], ["Onion routing", "луковая маршрутизация — слои шифрования снимаются по пути"], ["Tor relay", "узел-ретранслятор Tor"], ["Dark net", "даркнет"]]
+    },
+    {
+      "h_ru": "Балансировка нагрузки",
+      "h_en": "Load Balancing",
+      "ru": "**Load balancing** распределяет трафик между устройствами/путями, чтобы не перегружать ресурсы; в интернете часто через **DNS** (одно имя — несколько IP). Для аналитика это может выглядеть подозрительно:\n- одна транзакция приходит с **нескольких IP-адресов** (гео-распределённые серверы);\n- **LBM (load balancing manager)** шлёт **пробы** для проверки здоровья серверов и путей — если аналитик не знает о них, они похожи на сканирование.",
+      "en": "Load balancing distributes traffic across devices or paths, often using DNS to map one domain name to multiple IP addresses. A single transaction may therefore appear to involve multiple IP addresses. Load balancing manager probes that test server health can look like suspicious traffic to an analyst who is unaware of them.",
+      "terms": [["Load balancing", "балансировка нагрузки"], ["LBM", "Load Balancing Manager — менеджер балансировки"], ["Probe", "проверочный запрос состояния сервера/пути"]]
+    }
+  ],
+  "tables": [
+    {"title": "Protocols and how threat actors abuse them", "head": ["Protocol", "Port", "Abuse / monitoring concern"], "rows": [
+      ["Syslog", "UDP 514", "атака на лог-сервер: блокировка, подмена, удаление логов"],
+      ["NTP", "UDP 123", "искажение времени для сокрытия следов; DDoS"],
+      ["DNS", "UDP/TCP 53", "CnC-связь, эксфильтрация в длинных поддоменах"],
+      ["HTTP", "TCP 80", "открытый текст, iFrame injection"],
+      ["HTTPS", "TCP 443", "шифрование мешает инспекции"],
+      ["SMTP", "TCP 25", "эксфильтрация данных малварью"],
+      ["POP3 / IMAP", "TCP 110 / 143", "доставляют малварь на хост"],
+      ["ICMP", "—", "разведка, DoS, ICMP tunneling (LOKI)"]
+    ]},
+    {"title": "Technologies that complicate monitoring", "head": ["Technology", "Problem for the analyst"], "rows": [
+      ["ACL", "ложное чувство безопасности, обход через spoofing/сканирование"],
+      ["NAT/PAT", "скрывает внутренний хост, рвёт NetFlow-потоки"],
+      ["Encryption/VPN/tunnels", "содержимое нечитаемо, туннели для эксфильтрации"],
+      ["P2P", "обход firewall, динамические порты, малварь"],
+      ["Tor", "анонимность, CnC, обход block lists"],
+      ["Load balancing", "много IP на одну транзакцию, пробы LBM похожи на атаку"]
+    ]}
+  ],
+  "labs": [
+    {"name": "18.1.14 Lab — Examining Telnet and SSH in Wireshark",
+     "ru": "Запустили захват в Wireshark, подключились к localhost по Telnet и через фильтр telnet + Follow TCP Stream увидели логин и пароль открытым текстом. Затем то же самое по SSH (фильтр ssh) — поток полностью зашифрован и нечитаем. Вывод: для удалённого доступа всегда использовать SSH; при этом шифрование скрывает содержимое и от аналитика.",
+     "cmds": ["sudo wireshark-gtk", "telnet localhost", "ssh localhost", "Wireshark filter: telnet / ssh", "Follow TCP Stream"]}
+  ],
+  "traps": [
+    "IMAP и POP3 ПРИНОСЯТ малварь на хост (получение почты); SMTP — отправка, использовался для ЭКСФИЛЬТРАЦИИ.",
+    "Syslog — UDP 514, NTP — UDP 123. Атака на NTP мешает КОРРЕЛЯЦИИ событий по времени.",
+    "HTTPS защищает только трафик в пути, а не сам веб-сервер.",
+    "Длинные случайные поддомены в DNS-запросах = признак DNS-эксфильтрации/туннеля, а не балансировки.",
+    "Три типа P2P: file sharing, processor sharing, instant messaging (Bitcoin — пример P2P, но не «тип»).",
+    "Tor обходит block lists, потому что виден только следующий хоп, а не конечный адрес."
+  ],
+  "questions": [
+    {"type": "mc",
+     "q": "An analyst reviewing DNS proxy logs notices a sharp increase in queries for subdomains that are extremely long and random-looking, all under one external domain. What is the most likely explanation?",
+     "options": ["load balancing across geographically distributed servers", "normal DNS caching behavior", "data exfiltration or CnC communication over DNS", "an NTP synchronization problem"], "answer": 2,
+     "explain_ru": "Малварь кодирует украденные данные (Base64/Hex) в поддомены и отправляет их на NS-сервер атакующего. Extremely long random subdomains и всплеск таких запросов — классический признак DNS-эксфильтрации или CnC. Балансировка нагрузки не создаёт случайных длинных поддоменов.",
+     "keywords": [["DNS exfiltration", "вывод данных через DNS"], ["long random subdomains", "длинные случайные поддомены — красный флаг"]]},
+    {"type": "mc",
+     "q": "Which port does a syslog server typically listen on to receive log messages?",
+     "options": ["UDP 123", "TCP 22", "UDP 514", "TCP 443"], "answer": 2,
+     "explain_ru": "Syslog-серверы обычно слушают UDP 514. UDP 123 — NTP, TCP 22 — SSH, TCP 443 — HTTPS.",
+     "keywords": [["syslog", "централизованное логирование"], ["UDP 514", "порт syslog"]]},
+    {"type": "mc",
+     "q": "A threat actor compromises the time source used by network devices. Why could this action help the attacker avoid detection?",
+     "options": ["It encrypts the syslog messages so they cannot be read.", "It corrupts timestamps, making it difficult to correlate logged events across devices.", "It blocks DNS queries to CnC servers.", "It disables ACLs on the edge router."], "answer": 1,
+     "explain_ru": "NTP обеспечивает единое время; события эксплойта оставляют следы на многих устройствах, и их сопоставляют по timestamp. Если исказить время, корреляция ломается и следы атаки размываются. NTP не шифрует логи и не влияет на ACL/DNS.",
+     "keywords": [["NTP", "синхронизация времени, UDP 123"], ["correlate", "сопоставлять события"]]},
+    {"type": "mc",
+     "q": "Users who visit a popular, legitimate website are being infected because a hidden element on the page silently downloads malware from a different URL. Which exploit is described?",
+     "options": ["iFrame injection", "ICMP tunneling", "DNS tunneling", "SQL injection"], "answer": 0,
+     "explain_ru": "При iFrame injection злоумышленник взламывает веб-сервер и вставляет невидимый iFrame, который загружает малварь, часто с другого URL. Защита — Cisco Web Reputation filtering. ICMP и DNS tunneling — каналы эксфильтрации, SQL injection — атака на базу данных.",
+     "keywords": [["iFrame", "inline frame — встроенный невидимый фрейм"], ["Web Reputation filtering", "фильтрация по репутации"]]},
+    {"type": "mc",
+     "q": "Malware on an infected host transfers files to a threat actor by hiding the data inside crafted echo request packets, as in the LOKI exploit. Which method is being used?",
+     "options": ["P2P file sharing", "ICMP tunneling", "SMTP exfiltration", "onion routing"], "answer": 1,
+     "explain_ru": "LOKI и Ping Tunnel — примеры ICMP tunneling: данные передаются внутри специально сформированных ICMP-пакетов. SMTP — почтовая эксфильтрация, onion routing — Tor, P2P — обмен файлами между узлами.",
+     "keywords": [["ICMP tunneling", "передача данных в ICMP-пакетах"], ["LOKI", "известный ICMP-эксплойт"]]},
+    {"type": "mc",
+     "q": "A security analyst is investigating an alert, but all outbound traffic leaves the network using the same inside global address. Which technology is making it difficult to identify the specific internal host?",
+     "options": ["PAT", "Tor", "HTTPS", "load balancing"], "answer": 0,
+     "explain_ru": "PAT отображает много внутренних адресов на один публичный (inside global), поэтому трудно определить, какой внутренний хост отправлял трафик; также NAT «рвёт» NetFlow-потоки. HTTPS скрывает содержимое, а не адрес хоста.",
+     "keywords": [["PAT", "Port Address Translation"], ["inside global address", "внешний адрес после трансляции"]]},
+    {"type": "mc",
+     "q": "Why is Tor traffic a challenge for cybersecurity analysts who rely on block lists?",
+     "options": ["Tor uses UDP port 514, which is always permitted.", "Tor traffic is sent in plaintext and is too large to inspect.", "The destination address is hidden by layered encryption, and only the next-hop Tor node is visible.", "Tor relies on NAT to change source ports dynamically."], "answer": 2,
+     "explain_ru": "В onion routing каждый слой шифрования снимается на relay, и устройство видит только следующий хоп. Конечный адрес скрыт, поэтому block lists не срабатывают. Tor используют на dark net и для CnC малвари.",
+     "keywords": [["onion routing", "луковая маршрутизация"], ["block list", "список блокируемых адресов"]]},
+    {"type": "mc",
+     "q": "A network administrator configured ACLs to permit only ICMP echo replies and unreachable messages into the network and believes the network is now fully protected. What is the main concern with this approach?",
+     "options": ["ACLs encrypt traffic, which hides attacks from the IDS.", "ACLs can give a false sense of security because attackers can discover permitted traffic and craft spoofed or manipulated packets.", "ACLs break NetFlow flows at the gateway.", "ACLs prevent syslog messages from reaching the server."], "answer": 1,
+     "explain_ru": "Чрезмерная опора на ACL даёт false sense of security: атакующий через сканирование узнаёт разрешённые адреса/порты, подделывает source IP, манипулирует флагами (established). Нужны поведенческие средства — NGFW, AMP. ACL не шифруют трафик; NetFlow рвёт NAT, а не ACL.",
+     "keywords": [["false sense of security", "ложное чувство безопасности"], ["spoofed source address", "поддельный адрес источника"]]},
+    {"type": "multi",
+     "q": "Which two protocols download email from a mail server to a host and are therefore responsible for bringing malware attachments to the host? (Choose two.)",
+     "options": ["SMTP", "IMAP", "NTP", "POP3", "syslog"], "answer": [1, 3],
+     "explain_ru": "IMAP и POP3 загружают почту с сервера на хост — именно они приносят малварь-вложения. SMTP отправляет почту (использовался для эксфильтрации), NTP — время, syslog — логи.",
+     "keywords": [["IMAP / POP3", "протоколы получения почты"], ["SMTP", "протокол отправки почты"]]},
+    {"type": "multi",
+     "q": "Which three are types of peer-to-peer (P2P) applications? (Choose three.)",
+     "options": ["file sharing", "load balancing", "processor sharing", "instant messaging", "network address translation", "syslog forwarding"], "answer": [0, 2, 3],
+     "explain_ru": "Три типа P2P-приложений: file sharing (BitTorrent), processor sharing (донорство вычислений для научных задач) и instant messaging. Load balancing, NAT и syslog к P2P не относятся.",
+     "keywords": [["P2P", "хост одновременно клиент и сервер"], ["processor sharing", "предоставление вычислительных ресурсов"]]},
+    {"type": "match",
+     "q": "Match the protocol to its default port.",
+     "pairs": [["syslog", "UDP 514"], ["NTP", "UDP 123"], ["DNS", "UDP 53"], ["HTTPS", "TCP 443"]],
+     "explain_ru": "Syslog — UDP 514, NTP — UDP 123, DNS — 53, HTTPS — TCP 443. Порты syslog и NTP явно упоминаются в модуле.",
+     "keywords": [["UDP 514", "syslog"], ["UDP 123", "NTP"]]},
+    {"type": "match",
+     "q": "Match the technology to the way it can affect security monitoring.",
+     "pairs": [["NAT/PAT", "hides internal IP addresses and breaks NetFlow flows"], ["load balancing", "one transaction may appear from multiple IP addresses and health probes look suspicious"], ["HTTPS", "makes packet payloads unreadable without decryption"], ["P2P file sharing", "uses dynamic ports and can circumvent firewall protections"], ["Tor", "hides the final destination so block lists are evaded"]],
+     "explain_ru": "NAT/PAT скрывают внутренние адреса; балансировка даёт несколько IP и пробы LBM; HTTPS шифрует содержимое; P2P использует динамические порты и обходит firewall; Tor скрывает конечный адрес и обходит block lists.",
+     "keywords": [["LBM probes", "пробы менеджера балансировки"], ["dynamic ports", "динамические порты"]]}
+  ]
+}

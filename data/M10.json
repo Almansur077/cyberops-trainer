@@ -1,0 +1,165 @@
+{
+  "id": "M10",
+  "att": 1,
+  "title_en": "Cybersecurity Principles, Practices, and Processes",
+  "title_ru": "Принципы, практики и процессы кибербезопасности",
+  "summary_ru": "Модуль про куб кибербезопасности (CIA, три состояния данных, три вида защитных мер), способы хранения и передачи данных, а также программные/аппаратные контрмеры, обучение персонала, политики, стандарты и рекомендации. Экзамен любит вопросы «к какому измерению/состоянию относится» и «какая мера обеспечивает доступность/целостность».",
+  "theory": [
+    {
+      "h_ru": "Куб кибербезопасности: три измерения",
+      "h_en": "The Cybersecurity Cube",
+      "ru": "Куб (McCumber Cube) — способ думать о защите данных в трёх измерениях:\n1. **Security principles** (цели): конфиденциальность, целостность, доступность — **CIA**.\n2. **Data states** (состояния данных): **in transit** (передаются), **at rest / in storage** (хранятся), **in process** (обрабатываются).\n3. **Safeguards** (меры защиты): **technology**, **policy and practices**, **people** (education, training, awareness).\nАналогия: чтобы защитить ценность, надо знать, ЧТО защищаем (CIA), ГДЕ находятся данные (состояние) и ЧЕМ защищаем (технологии, правила, люди).",
+      "en": "The cybersecurity cube has three dimensions: security principles (confidentiality, integrity, availability), data states (in transit, at rest/in storage, in process), and safeguards (technology; policy and practices; education, training and awareness of people).",
+      "terms": [["CIA triad", "конфиденциальность, целостность, доступность"], ["Data states", "состояния данных"], ["Safeguards", "меры защиты"]]
+    },
+    {
+      "h_ru": "Конфиденциальность: токенизация и управление правами",
+      "h_en": "CIA Triad – The Principle of Confidentiality",
+      "ru": "**Tokenization** — подмена чувствительного значения случайным **токеном**, не связанным с оригиналом математически. Вне системы токен бессмысленен. Даёт конфиденциальность **без шифрования** и может сохранять формат (тип и длину) — удобно для баз данных и платёжных карт.\n**Rights management**:\n- **DRM** (Digital Rights Management) — защищает авторский контент: музыку, фильмы, книги;\n- **IRM** (Information Rights Management) — защищает корпоративные письма и документы.\nТипы чувствительной информации: personal, business, classified.",
+      "en": "Tokenization substitutes sensitive data with a random token that has no mathematical relationship to the original; it provides confidentiality without encryption and can preserve data format, useful for databases and card payments. DRM protects copyrighted material; IRM protects organizational email and documents.",
+      "terms": [["Tokenization", "замена данных случайным токеном"], ["DRM", "защита авторского контента"], ["IRM", "защита корпоративных документов и почты"]]
+    },
+    {
+      "h_ru": "Целостность данных",
+      "h_en": "Data Integrity",
+      "ru": "**Integrity** — точность, согласованность и достоверность данных на всём их жизненном цикле (сбор, хранение, извлечение, обновление, передача). Данные не должны меняться посторонними.\nМетоды обеспечения: **hashing**, проверки валидации (data validation checks), проверки согласованности (consistency checks), **access controls**.\nУровни потребности в целостности: **critical, high, medium, low** (например, для банковских транзакций — critical, для блога — low).",
+      "en": "Integrity is the accuracy, consistency and trustworthiness of data across its entire lifecycle. It is ensured with hashing, data validation checks, data consistency checks and access controls. The need for integrity ranges from critical to high, medium and low.",
+      "terms": [["Integrity", "целостность"], ["Hashing", "хеширование для проверки неизменности"], ["Consistency check", "проверка согласованности"]]
+    },
+    {
+      "h_ru": "Обеспечение доступности",
+      "h_en": "Ensuring Availability",
+      "ru": "Меры, повышающие **availability** (данные доступны, когда нужны):\n- **Equipment maintenance** — замена компонентов, чистка, юстировка;\n- **OS and software updates/patches**;\n- **Backup testing** — бэкапы нужно не только делать, но и **проверять восстановление**;\n- **Disaster planning** — отработка процедур реагирования и восстановления;\n- **New technology implementations** — постоянно внедрять и тестировать новые технологии;\n- **Activity monitoring** — мониторинг журналов событий, алертов, логов доступа в реальном времени;\n- **Availability testing** — port scans, vulnerability scans, penetration tests.",
+      "en": "Availability is improved through equipment maintenance, OS and software patching, backup testing, disaster planning, evaluating new technologies, continuous activity monitoring of logs and alerts, and availability testing such as port scans, vulnerability scans and penetration tests.",
+      "terms": [["Backup testing", "проверка, что бэкап восстанавливается"], ["Activity monitoring", "мониторинг журналов и алертов"], ["Availability testing", "сканирование портов, уязвимостей, пентест"]]
+    },
+    {
+      "h_ru": "Данные в покое (at rest) и способы хранения",
+      "h_en": "Data at Rest",
+      "ru": "Данные **at rest** — не передаются и не обрабатываются (включая бэкапы). Варианты хранения:\n- **DAS** (Direct-attached storage) — подключён к одному компьютеру, по умолчанию не расшарен; труднее всего контролировать, уязвим к атакам на хост;\n- **RAID** — несколько дисков, которые ОС видит как один; производительность + отказоустойчивость;\n- **NAS** — хранилище в сети, централизованное, гибкое и масштабируемое;\n- **SAN** — сетевая система хранения с **высокоскоростными интерфейсами**, несколько серверов подключаются к центральному дисковому хранилищу;\n- **Cloud storage** — место в дата-центре провайдера, доступ через Интернет, обычно по подписке.\nСетевые хранилища (RAID, SAN, NAS) безопаснее DAS; стоит автоматизировать и централизовать бэкапы и ограничивать, что хранится на DAS.",
+      "en": "Data at rest is not being transmitted or processed. It can be stored on DAS, RAID, NAS, SAN or in the cloud. DAS is the hardest to manage and is vulnerable to attacks on the local host; network storage (RAID, SAN, NAS) offers better security, performance and redundancy.",
+      "terms": [["DAS", "диск, подключённый напрямую к хосту"], ["NAS", "сетевое хранилище файлов"], ["SAN", "высокоскоростная сеть хранения для серверов"], ["RAID", "массив дисков как один диск"]]
+    },
+    {
+      "h_ru": "Данные в передаче (in transit)",
+      "h_en": "Methods of Transmitting Data / Challenges of Data in Transit",
+      "ru": "Способы передачи:\n- **Sneaker net** — перенос данных на съёмных носителях «ногами»;\n- **Wired networks** — медь и оптика, LAN и WAN;\n- **Wireless networks** — радиоволны, гости с мобильными устройствами.\nДанные идут **пакетами**; формат пакетов задают открытые стандарты (IP, HTTP).\nЗадачи защиты:\n- **конфиденциальность** — VPN, SSL, IPsec, шифрование;\n- **целостность** — системы проверки целостности и подлинности: **hashing**, data redundancy;\n- **доступность** — **mutual authentication** (пользователь аутентифицируется на сервере, а сервер — перед пользователем).",
+      "en": "Data in transit moves via sneaker net, wired or wireless networks as packets defined by open standards such as IP and HTTP. Confidentiality in transit is protected with VPNs, SSL and IPsec; integrity with hashing and data redundancy; availability with mutual authentication.",
+      "terms": [["Sneaker net", "перенос данных на флешке/диске"], ["Mutual authentication", "взаимная аутентификация клиента и сервера"], ["Packet", "единица передаваемых данных"]]
+    },
+    {
+      "h_ru": "Данные в обработке (in process)",
+      "h_en": "Data in Process",
+      "ru": "**Data in process** — данные во время ввода, изменения, вычисления или вывода.\n- **Input** — защита целостности начинается со ввода: ручной ввод, сканирование форм, загрузка файлов, данные с датчиков. Риски: ошибки ввода, неверные форматы, сломанные сенсоры.\n- **Modification** — любое изменение исходных данных (пользователем или программой); бывает случайным или злонамеренным. Если данные стали нечитаемыми — **data corruption**.\n- **Output** — вывод на принтеры, экраны, динамики; точность вывода важна, т.к. на нём принимаются решения.\nЗащита требует хорошо спроектированных систем и политик тестирования, обслуживания и обновления.",
+      "en": "Data in process covers input, modification, computation and output. Integrity protection starts at input (data entry, scanned forms, uploads, sensors). Unintended or malicious modification that makes data unusable is data corruption. Accurate output is critical because it drives decisions.",
+      "terms": [["Data in process", "данные в обработке"], ["Data corruption", "повреждение данных"], ["Input", "ввод данных"]]
+    },
+    {
+      "h_ru": "Программные и аппаратные контрмеры",
+      "h_en": "Hardware-Based and Software-Based Technologies",
+      "ru": "**Программные** (ставятся на хосты/серверы):\n- **Software firewalls** — контроль удалённого доступа к системе;\n- **Network and port scanners** — находят и мониторят открытые порты;\n- **Protocol analyzers** — собирают и анализируют трафик, ищут проблемы производительности, неправильные настройки, строят baseline нормального трафика;\n- **Vulnerability scanners** — оценивают слабые места;\n- **Host-based IDS** — анализируют активность только на хосте, пишут логи и алармы.\n**Аппаратные**:\n- **Firewalls** — блокируют нежелательный трафик по правилам;\n- **Proxy servers** — показывают Интернету один IP организации, действуют от имени клиента и скрывают источник запроса;\n- **Hardware-based access control** — биометрия (отпечаток, радужка);\n- **Network switches** — точки подключения в LAN с функциями безопасности.",
+      "en": "Software safeguards include software firewalls, network and port scanners, protocol analyzers, vulnerability scanners and host-based IDS. Hardware safeguards include firewalls, proxy servers that present one organization-wide IP address, biometric hardware-based access control, and network switches.",
+      "terms": [["Protocol analyzer", "анализатор трафика (сниффер)"], ["Vulnerability scanner", "сканер уязвимостей"], ["Proxy server", "посредник, скрывающий реальный источник запроса"]]
+    },
+    {
+      "h_ru": "Культура осведомлённости и обучение",
+      "h_en": "Establishing a Culture of Cybersecurity Awareness",
+      "ru": "Деньги на технологии бесполезны, если люди не обучены: сотрудник может навредить не со зла, а по незнанию. **Люди — первая линия обороны**, организация сильна настолько, насколько силён её самый слабый сотрудник.\nКак обучать: включить security awareness в **onboarding**, привязать к должностным требованиям и оценке работы, очные тренинги с геймификацией (capture the flag), онлайн-курсы.\nАктивная программа осведомлённости зависит от: среды и сети организации, уровня угроз, характера хранимых данных.",
+      "en": "People are the first line of defense, and an organization is only as strong as its weakest link. Awareness training should be part of onboarding, tied to job requirements and performance reviews, and delivered through gamified sessions and online courses. A program depends on the environment, the threat level and the nature of the data held.",
+      "terms": [["Security awareness program", "программа повышения осведомлённости"], ["Onboarding", "ввод нового сотрудника в должность"], ["Weakest link", "самое слабое звено"]]
+    },
+    {
+      "h_ru": "Политики, стандарты, рекомендации",
+      "h_en": "Policies, Standards, Guidelines",
+      "ru": "**Security policy** задаёт цели безопасности, правила поведения и системные требования. Она: демонстрирует приверженность организации безопасности, задаёт ожидаемое поведение, обеспечивает единообразие, определяет **юридические последствия** нарушений, даёт службе безопасности поддержку руководства.\nСостав: identification and authentication, password, **acceptable use (AUP)** — что пользователям можно/нельзя, remote access, network maintenance, incident handling.\n**Standards** — обеспечивают **единообразие (consistency)**; пример: пароль с заглавными, строчными, цифрами и спецсимволами, смена каждые 30 дней, история 12 паролей.\n**Guidelines** — **рекомендации** как делать эффективнее и безопаснее; источники: NIST Computer Security Resource Center, NSA Security Configuration Guides, Common Criteria.",
+      "en": "A security policy sets security objectives, rules of behavior and system requirements, and defines legal consequences of violations. Components include identification and authentication, password, acceptable use, remote access, network maintenance and incident handling policies. Standards ensure consistency (e.g., specific password rules). Guidelines are suggestions for doing things more efficiently and securely (NIST, NSA, Common Criteria).",
+      "terms": [["AUP", "политика допустимого использования"], ["Standard", "обязательное единообразное требование"], ["Guideline", "рекомендация, лучшая практика"]]
+    }
+  ],
+  "tables": [
+    {"title": "Data storage options (data at rest)", "head": ["Type", "Key feature"], "rows": [
+      ["DAS", "attached to one computer, not shared by default, hardest to control"],
+      ["RAID", "multiple disks seen as one; performance + fault tolerance"],
+      ["NAS", "network storage, centralized, flexible and scalable"],
+      ["SAN", "network storage with high-speed interfaces, many servers to central repository"],
+      ["Cloud", "provider data center, accessed over the Internet by subscription"]
+    ]},
+    {"title": "Protecting data in transit", "head": ["Goal", "Method"], "rows": [
+      ["Confidentiality", "VPN, SSL, IPsec, encryption"],
+      ["Integrity", "hashing, data redundancy"],
+      ["Availability", "mutual authentication"]
+    ]}
+  ],
+  "labs": [
+    {"name": "10.1.11 Lab — The Cybersecurity Sorcery Cube Scatter Quizlet",
+     "ru": "В лабе сопоставляли элементы трёх измерений куба McCumber: принципы CIA, состояния данных (хранение, передача, обработка) и меры защиты (политики и практики, человеческий фактор, технологии). Вывод: защита информации требует учёта всех трёх измерений одновременно.",
+     "cmds": []},
+    {"name": "10.1.13 Packet Tracer — File and Data Integrity Checks",
+     "ru": "После кибератаки восстановили файлы с FTP-сервера и сравнили их MD5-хеши с эталонными хешами из HQ: у одного файла хеш не совпал — значит, он был изменён, его переслали аналитику для расследования. Затем проверили критичный файл через HMAC-SHA256 с секретным ключом — значения совпали. Вывод: HMAC надёжнее простого хеша, т.к. без ключа подделать его нельзя.",
+     "cmds": ["md5sum <file>", "openssl dgst -sha256 -hmac <key> <file>"]},
+    {"name": "10.1.15 Packet Tracer — Explore File and Data Encryption",
+     "ru": "Расшифровали зашифрованные учётные данные FTP с помощью OpenSSL (AES-256-CBC, PBKDF2), загрузили и скачали зашифрованный файл через FTP, затем расшифровали его ключом. Вывод: FTP передаёт логин и пароль открытым текстом, но содержимое заранее зашифрованного файла остаётся защищённым.",
+     "cmds": ["openssl aes-256-cbc -pbkdf2 -a -d", "openssl aes-256-cbc -pbkdf2 -a -d -in clientinfo.enc -out clientinfo.txt", "ftp <server>", "put / get / dir / quit"]},
+    {"name": "10.2.10 Lab — Data Security Challenges",
+     "ru": "Исследовали защиту данных в трёх состояниях. At rest: DAS (аппаратная аутентификация, шифрование BitLocker/VeraCrypt, бэкапы — но для компании не рекомендуется), NAS (контроль доступа, firewall/IPS, автобэкапы), облако. In transit: WPA2/WPA3 с AES для Wi-Fi, site-to-site IPsec/SSL VPN для конфиденциальности, SHA-2 для целостности, взаимная аутентификация для доступности. In process: политика, требующая одобрения руководителем изменений цен.",
+     "cmds": []}
+  ],
+  "traps": [
+    "Tokenization даёт конфиденциальность БЕЗ шифрования; токен не связан с оригиналом математически.",
+    "DRM — авторский контент (музыка, фильмы), IRM — корпоративные письма и документы.",
+    "Доступность данных в передаче — mutual authentication, а не шифрование (шифрование = конфиденциальность).",
+    "SAN — высокоскоростные интерфейсы и несколько серверов; NAS — файловое сетевое хранилище; DAS — подключено к одному ПК.",
+    "Standard = единообразие (конкретные правила пароля), guideline = рекомендация, policy = цели и правила поведения.",
+    "Третье измерение куба — safeguards: technology, policy and practices, people (education/training/awareness)."
+  ],
+  "questions": [
+    {"type": "mc", "q": "A payment processor replaces credit card numbers in its database with random values that have no mathematical relationship to the original numbers but keep the same length and format. Which technique is being used?",
+     "options": ["encryption", "hashing", "tokenization", "obfuscation"], "answer": 2,
+     "explain_ru": "Tokenization заменяет данные случайным токеном без математической связи с оригиналом и может сохранять формат — идеально для платёжных карт. Шифрование и хеширование математически связаны с исходными данными.",
+     "keywords": [["tokenization", "токенизация"], ["no mathematical relationship", "нет математической связи с оригиналом"]]},
+    {"type": "mc", "q": "Which type of rights management protects copyrighted material such as music, films, and books?",
+     "options": ["DRM", "IRM", "DLP", "RAID"], "answer": 0,
+     "explain_ru": "DRM (Digital Rights Management) защищает авторский контент. IRM защищает корпоративные письма и документы, DLP — предотвращение утечек, RAID — массив дисков.",
+     "keywords": [["DRM", "защита авторских прав на цифровой контент"], ["IRM", "защита корпоративной информации"]]},
+    {"type": "mc", "q": "A data center needs a storage system that connects multiple servers to a centralized disk repository using high-speed interfaces. Which storage solution should be chosen?",
+     "options": ["NAS", "DAS", "RAID", "SAN"], "answer": 3,
+     "explain_ru": "SAN — сетевая система хранения с высокоскоростными интерфейсами, к ней подключается несколько серверов. NAS — сетевое файловое хранилище для пользователей, DAS — диск одного ПК, RAID — массив дисков.",
+     "keywords": [["SAN", "Storage Area Network"], ["high-speed interfaces", "высокоскоростные интерфейсы"]]},
+    {"type": "mc", "q": "A network security professional wants to protect the availability of data in transit by ensuring that users authenticate to the server and the server authenticates to the users. What should be implemented?",
+     "options": ["hashing", "a VPN", "mutual authentication", "tokenization"], "answer": 2,
+     "explain_ru": "Для доступности данных в передаче Cisco называет mutual authentication — двустороннюю аутентификацию. VPN защищает конфиденциальность, hashing — целостность.",
+     "keywords": [["mutual authentication", "взаимная аутентификация"], ["availability", "доступность"]]},
+    {"type": "mc", "q": "A disgruntled employee manually changed the advertised prices of products in a company database, causing large revenue losses. Which state of data was compromised?",
+     "options": ["data in transit", "data at rest", "data in storage", "data in process"], "answer": 3,
+     "explain_ru": "Изменение (modification) данных — это data in process (ввод, изменение, вычисление, вывод). At rest/in storage — данные, которые никто не трогает, in transit — передаваемые.",
+     "keywords": [["data in process", "данные в обработке"], ["modification", "изменение данных"]]},
+    {"type": "mc", "q": "Which software-based countermeasure collects and examines network traffic to identify performance problems and establish normal traffic patterns?",
+     "options": ["vulnerability scanner", "port scanner", "protocol analyzer", "software firewall"], "answer": 2,
+     "explain_ru": "Protocol analyzer собирает и анализирует трафик, ищет проблемы производительности и неправильные настройки, строит baseline. Port scanner ищет открытые порты, vulnerability scanner — слабые места, firewall контролирует доступ.",
+     "keywords": [["protocol analyzer", "анализатор протоколов/трафика"], ["baseline", "нормальный профиль трафика"]]},
+    {"type": "mc", "q": "An organization requires passwords to contain uppercase, lowercase and special characters, to be changed every 30 days, and keeps a history of the 12 most recent passwords. Which type of document defines these specific requirements to ensure consistency?",
+     "options": ["a guideline", "a standard", "a procedure", "an acceptable use policy"], "answer": 1,
+     "explain_ru": "В курсе это пример standard — конкретные обязательные требования для единообразия (consistency). Guideline — лишь рекомендация, AUP — что пользователям можно и нельзя.",
+     "keywords": [["standard", "стандарт, обеспечивает единообразие"], ["guideline", "рекомендация"]]},
+    {"type": "mc", "q": "Which component of a security policy defines what users can and cannot do on the various system components?",
+     "options": ["incident handling policy", "remote access policy", "network maintenance policy", "acceptable use policy"], "answer": 3,
+     "explain_ru": "AUP (acceptable use policy) — один из самых распространённых компонентов, определяет допустимое использование ресурсов. Incident handling — обработка инцидентов, remote access — удалённый доступ, network maintenance — процедуры обновлений.",
+     "keywords": [["AUP", "политика допустимого использования"], ["incident handling", "обработка инцидентов"]]},
+    {"type": "multi", "q": "Which three elements make up the safeguards dimension of the cybersecurity cube? (Choose three.)",
+     "options": ["integrity", "technology", "data in transit", "policy and practices", "availability", "education, training, and awareness"], "answer": [1, 3, 5],
+     "explain_ru": "Safeguards — третье измерение: technology, policy and practices, people (education, training, awareness). Integrity и availability — принципы (первое измерение), data in transit — состояние данных (второе).",
+     "keywords": [["safeguards", "меры защиты"], ["cybersecurity cube", "куб кибербезопасности"]]},
+    {"type": "multi", "q": "Which two are hardware-based cybersecurity countermeasures? (Choose two.)",
+     "options": ["protocol analyzers", "proxy servers", "vulnerability scanners", "biometric access control devices", "host-based IDS"], "answer": [1, 3],
+     "explain_ru": "Аппаратные: firewalls, proxy servers, hardware-based access control (биометрия), switches. Protocol analyzers, vulnerability scanners и host-based IDS в курсе отнесены к программным мерам.",
+     "keywords": [["hardware-based", "аппаратные меры"], ["proxy server", "прокси-сервер"]]},
+    {"type": "match", "q": "Match the storage option to its description.",
+     "pairs": [["DAS", "connected directly to one computer and not shared by default"], ["RAID", "combines multiple disks so the OS sees a single disk"], ["NAS", "centralized network storage that is flexible and scalable"], ["SAN", "high-speed network storage connecting multiple servers"], ["Cloud storage", "remote space in a provider data center accessed over the Internet"]],
+     "explain_ru": "DAS — напрямую к ПК; RAID — массив дисков как один; NAS — сетевое централизованное хранилище; SAN — высокоскоростная сеть хранения для серверов; облако — дата-центр провайдера через Интернет.",
+     "keywords": [["NAS", "Network Attached Storage"], ["DAS", "Direct-Attached Storage"]]},
+    {"type": "match", "q": "Match the availability measure to its description.",
+     "pairs": [["Backup testing", "verifying that backed-up data can actually be recovered"], ["Activity monitoring", "reviewing event logs, alerts and access logs in real time"], ["Availability testing", "port scans, vulnerability scans and penetration tests"], ["Equipment maintenance", "component replacement, cleaning and alignment"], ["Disaster planning", "practicing response protocols and restoring critical systems"]],
+     "explain_ru": "Backup testing — проверка восстановления; activity monitoring — логи и алерты в реальном времени; availability testing — сканирование и пентест; equipment maintenance — обслуживание железа; disaster planning — подготовка к катастрофам.",
+     "keywords": [["availability", "доступность"], ["penetration test", "тест на проникновение"]]}
+  ]
+}

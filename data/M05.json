@@ -1,0 +1,186 @@
+{
+  "id": "M05",
+  "att": 1,
+  "title_en": "Wireless Network Communication",
+  "title_ru": "Беспроводная сетевая связь",
+  "summary_ru": "Как работают WLAN (802.11, CSMA/CA, ассоциация клиента с AP), какие угрозы им грозят (rogue AP, evil twin, DoS) и как их защищают (WEP/WPA/WPA2/WPA3, TKIP/AES, Personal vs Enterprise с RADIUS). На экзамене очень любят вопросы про методы шифрования и rogue AP.",
+  "theory": [
+    {
+      "h_ru": "Беспроводные и проводные LAN",
+      "h_en": "Wireless versus Wired LANs",
+      "ru": "WLAN по стандарту **802.11** передаёт данные по радио (RF), а проводной Ethernet (**802.3**) — по кабелям.\n- Доступ к среде: Wi-Fi использует **collision avoidance** (избегание коллизий), Ethernet — **collision detection** (обнаружение).\n- Доступность: к Wi-Fi может подключиться любой, у кого есть беспроводная карта в зоне действия AP; для Ethernet нужен физический кабель.\n- Wi-Fi подвержен помехам, а правила использования частот различаются по странам.\nПроще говоря: радио «слышат» все вокруг, поэтому Wi-Fi по природе менее защищён, чем кабель.",
+      "en": "802.11 WLANs use radio frequency (RF) at the physical layer, while 802.3 Ethernet uses cables. WLANs use collision avoidance; wired Ethernet uses collision detection. Anyone with a wireless NIC within range of an AP can attempt to access a WLAN.",
+      "terms": [["RF (radio frequency)", "радиочастота — физическая среда Wi-Fi"], ["Wireless NIC", "беспроводной сетевой адаптер"], ["802.11 / 802.3", "стандарт Wi-Fi / стандарт проводного Ethernet"]]
+    },
+    {
+      "h_ru": "Структура кадра 802.11",
+      "h_en": "802.11 Frame Structure",
+      "ru": "Любой кадр 2 уровня = заголовок + полезная нагрузка + **FCS** (контроль ошибок). Кадр 802.11 похож на Ethernet, но полей больше:\n- **Frame Control** — тип кадра, версия, управление питанием, настройки безопасности.\n- **Duration** — сколько времени ещё нужно на передачу.\n- **Address1** — MAC получателя (обычно AP или клиент), **Address2** — MAC отправителя, **Address3** — иногда MAC назначения (например, шлюза), **Address4** — обычно отсутствует, используется только в ad hoc.\n- **Sequence Control** — порядок и фрагментация.\n- **Payload** — данные, **FCS** — проверка ошибок на уровне 2.",
+      "en": "An 802.11 frame has a header, payload and FCS, like Ethernet, but with more fields. Frame Control identifies the frame type and security settings. Address4 is normally missing because it is used only in ad hoc mode. The FCS provides Layer 2 error control.",
+      "terms": [["FCS (Frame Check Sequence)", "контрольная сумма кадра для обнаружения ошибок"], ["Frame Control", "поле, задающее тип кадра и параметры безопасности"], ["Ad hoc mode", "режим прямой связи клиентов без AP"]]
+    },
+    {
+      "h_ru": "CSMA/CA — как Wi-Fi решает, когда передавать",
+      "h_en": "CSMA/CA",
+      "ru": "WLAN — **полудуплексная общая среда**: клиент не может слушать во время передачи, значит не может обнаружить коллизию. Поэтому используется **CSMA/CA**:\n- Клиент слушает канал — свободен ли он.\n- Отправляет AP запрос **RTS** (ready to send).\n- Получает от AP **CTS** (clear to send) — разрешение передавать. Если CTS не пришёл — ждёт случайное время и начинает заново.\n- Передаёт данные.\n- Каждая передача подтверждается (**ACK**). Нет подтверждения → считается, что была коллизия, процесс повторяется.\nАналогия: поднять руку на уроке (RTS) и ждать, пока учитель кивнёт (CTS).",
+      "en": "WLANs are half-duplex shared media, so a client cannot detect collisions while sending. CSMA/CA has the client listen for an idle channel, send an RTS to the AP, wait for a CTS, then transmit. All transmissions are acknowledged; a missing acknowledgment is treated as a collision.",
+      "terms": [["CSMA/CA", "множественный доступ с контролем несущей и избеганием коллизий"], ["RTS / CTS", "запрос на передачу / разрешение на передачу"], ["Half-duplex", "в один момент только приём или только передача"]]
+    },
+    {
+      "h_ru": "Подключение клиента к AP: discover, authenticate, associate",
+      "h_en": "Wireless Client and AP Association; Passive and Active Discovery",
+      "ru": "Чтобы общаться по Wi-Fi, клиент проходит три шага: **обнаружить AP → аутентифицироваться → ассоциироваться**.\nКлиент и AP должны совпадать по параметрам: **SSID**, пароль, **network mode** (802.11a/b/g/n/ac/ad), **security mode** (WEP/WPA/WPA2), настройки канала.\nОбнаружение бывает двух видов:\n- **Passive mode** — AP сама периодически рассылает широковещательные **beacon frames** с SSID, стандартами и настройками безопасности.\n- **Active mode** — клиент должен знать SSID и сам рассылает **probe request** по нескольким каналам; AP с этим SSID отвечает **probe response**.",
+      "en": "Wireless devices discover, authenticate with, and then associate with an AP. Both must agree on SSID, password, network mode, security mode and channel. In passive mode the AP periodically broadcasts beacon frames; in active mode the client broadcasts probe requests and the AP answers with a probe response.",
+      "terms": [["SSID", "имя беспроводной сети"], ["Beacon frame", "кадр-маяк, которым AP объявляет о себе"], ["Probe request / response", "запрос клиента на поиск сети / ответ AP"], ["Association", "ассоциация — установление связи клиента с AP"]]
+    },
+    {
+      "h_ru": "Беспроводные устройства: AP, LWAP, WLC",
+      "h_en": "Wireless Devices - AP, LWAP, and WLC",
+      "ru": "Домашний беспроводной роутер совмещает в себе роутер, коммутатор и точку доступа.\nВ больших сетях управление всеми AP централизуют в **Wireless LAN Controller (WLC)**. Тогда AP перестают быть автономными и становятся **lightweight AP (LWAP)** — они лишь пересылают данные между WLAN и WLC.\nГлавный плюс WLC — **упрощённая настройка и мониторинг** большого числа точек доступа (и централизованные политики против rogue AP).",
+      "en": "Home wireless routers combine router, switch and AP functions. A WLC centralizes control and management of many APs, which then operate as lightweight APs (LWAPs) that only forward data between the WLAN and the WLC. The main benefit is simplified configuration and monitoring.",
+      "terms": [["WLC (Wireless LAN Controller)", "контроллер беспроводной сети, централизованно управляет AP"], ["LWAP (Lightweight AP)", "«облегчённая» AP, управляемая контроллером"], ["Autonomous AP", "самостоятельная AP, настраивается отдельно"]]
+    },
+    {
+      "h_ru": "Угрозы WLAN и DoS",
+      "h_en": "Wireless Security Overview; DoS Attacks",
+      "ru": "Злоумышленнику с беспроводной картой не нужно заходить в здание. Основные угрозы:\n- **Interception of data** (перехват) → лечится шифрованием.\n- **Wireless intruders** (посторонние пользователи) → лечится надёжной аутентификацией.\n- **DoS** — отказ в обслуживании (случайный или умышленный).\n- **Rogue APs** — неавторизованные точки доступа, выявляются ПО мониторинга.\nПричины беспроводного DoS: **неправильно настроенные устройства**, **намеренные помехи** злоумышленника, **случайные помехи** (микроволновки, радиотелефоны, радионяни). Диапазон **2.4 GHz более подвержен помехам**, чем 5 GHz.\nЗащита: hardening устройств, надёжные пароли, бэкапы, изменения конфигурации — в нерабочее время.",
+      "en": "WLANs are vulnerable to data interception, wireless intruders, DoS attacks and rogue APs. Wireless DoS can result from misconfigured devices, intentional interference, or accidental interference from devices such as microwave ovens and cordless phones. The 2.4 GHz band is more prone to interference than 5 GHz.",
+      "terms": [["Eavesdropper", "тот, кто подслушивает трафик"], ["DoS (Denial of Service)", "отказ в обслуживании"], ["Interference", "радиопомехи"]]
+    },
+    {
+      "h_ru": "Rogue AP и атака Evil Twin (MITM)",
+      "h_en": "Rogue Access Points; Man-in-the-Middle Attack",
+      "ru": "**Rogue AP** — точка доступа или роутер, подключённые к корпоративной сети **без явного разрешения** и вопреки политике. Её может поставить как «доброжелательный» сотрудник, так и злоумышленник; даже **личный хотспот** телефона может быть rogue AP. Через неё атакующий может собирать MAC-адреса, перехватывать пакеты, получать доступ к ресурсам или проводить MITM.\nЗащита: настроить на WLC **политики против rogue AP** и мониторить радиоэфир специальным ПО.\n**MITM** — атакующий встаёт между двумя сторонами и читает/меняет трафик. Вариант для Wi-Fi — **evil twin AP**: rogue AP с **тем же SSID**, что и легитимная. Клиенты рядом видят более сильный сигнал и подключаются к ней, а она перехватывает трафик и пересылает его на настоящую AP.",
+      "en": "A rogue AP is an AP or wireless router connected to a corporate network without explicit authorization. It can be used to capture MAC addresses and data or to launch a man-in-the-middle attack. In an evil twin attack, the attacker configures a rogue AP with the same SSID as a legitimate AP so clients associate with the stronger signal.",
+      "terms": [["Rogue AP", "несанкционированная точка доступа"], ["Evil twin AP", "«злой двойник» — поддельная AP с тем же SSID"], ["MITM (man-in-the-middle)", "атака «человек посередине»"]]
+    },
+    {
+      "h_ru": "SSID cloaking, MAC-фильтрация и исходные методы аутентификации",
+      "h_en": "SSID Cloaking and MAC Address Filtering; 802.11 Original Authentication Methods",
+      "ru": "Две ранние меры защиты:\n- **SSID cloaking** — отключить рассылку beacon с SSID; клиент вводит SSID вручную.\n- **MAC address filtering** — вручную разрешить/запретить клиентов по MAC-адресу.\nНо обе меры **слабые**: SSID легко обнаружить даже без beacon, а MAC-адрес можно **подделать (spoof)**. Лучшая защита — **аутентификация и шифрование**.\nВ исходном 802.11 два типа аутентификации:\n- **Open system** — подключается кто угодно; только если безопасность не важна.\n- **Shared key** — механизмы WEP, WPA, WPA2, WPA3 для аутентификации и шифрования.",
+      "en": "SSID cloaking disables the SSID beacon, and MAC address filtering permits or denies clients by MAC address, but SSIDs are easily discovered and MAC addresses can be spoofed. The original 802.11 standard defined open system authentication and shared key authentication. Authentication and encryption are the best way to secure a WLAN.",
+      "terms": [["SSID cloaking", "скрытие имени сети"], ["MAC address filtering", "фильтрация по MAC-адресам"], ["Spoofing", "подделка адреса"], ["Open system authentication", "открытая аутентификация (без защиты)"]]
+    },
+    {
+      "h_ru": "WEP, WPA, WPA2, WPA3 и шифрование TKIP/AES",
+      "h_en": "Shared Key Authentication Methods; Encryption Methods",
+      "ru": "- **WEP** — исходный метод, шифр **RC4** со **статическим ключом**, который никогда не меняется → легко взломать, не использовать никогда.\n- **WPA** — стандарт Wi-Fi Alliance, использует **TKIP**, который меняет ключ для каждого пакета; поддерживает старое оборудование.\n- **WPA2** — отраслевой стандарт, шифрование **AES** (самое сильное) с протоколом **CCMP**, который позволяет обнаружить изменение зашифрованных/незашифрованных битов.\n- **WPA3** — следующее поколение, запрещает устаревшие протоколы, требует **Protected Management Frames (PMF)**. Включает WPA3-Personal, WPA3-Enterprise, Open Networks, IoT Onboarding. Если доступен — рекомендуется (WPA2 уже не считается полностью безопасным).",
+      "en": "WEP uses RC4 with a static key and should never be used. WPA uses TKIP, which changes the key for each packet. WPA2 uses AES with CCMP and is the current industry standard. WPA3 disallows legacy protocols and requires Protected Management Frames (PMF).",
+      "terms": [["TKIP", "протокол временной целостности ключа (WPA), меняет ключ для каждого пакета"], ["AES", "Advanced Encryption Standard — сильнейшее шифрование (WPA2)"], ["CCMP", "режим AES, проверяющий целостность данных"], ["PMF", "защищённые управляющие кадры (обязательны в WPA3)"]]
+    },
+    {
+      "h_ru": "Personal vs Enterprise: PSK и RADIUS/802.1X",
+      "h_en": "Authenticating a Home User; Authentication in the Enterprise",
+      "ru": "- **Personal (PSK)** — для дома и малого офиса: все клиенты вводят один **pre-shared key** (общий пароль).\n- **Enterprise** — для организаций: нужен **AAA-сервер RADIUS**. Устройство аутентифицируется на RADIUS, затем пользователь — по стандарту **802.1X** с **EAP**.\nДля Enterprise на AP задают: **IP-адрес RADIUS-сервера**, **UDP-порты** (1812 — аутентификация, 1813 — учёт; альтернативно 1645 и 1646) и **shared key**, которым AP аутентифицируется на RADIUS-сервере.\nВажно: shared key в Enterprise — это ключ между AP и сервером, а не пароль пользователя.",
+      "en": "WPA2 Personal uses a pre-shared key (PSK) and is intended for home and small office networks. WPA2 Enterprise requires a RADIUS server; users authenticate with 802.1X using EAP. RADIUS uses UDP 1812 for authentication and 1813 for accounting, and a shared key authenticates the AP to the RADIUS server.",
+      "terms": [["PSK (pre-shared key)", "заранее известный общий ключ/пароль"], ["RADIUS", "сервер AAA для централизованной аутентификации"], ["802.1X / EAP", "стандарт контроля доступа к порту / расширяемый протокол аутентификации"], ["AAA", "Authentication, Authorization, Accounting"]]
+    }
+  ],
+  "tables": [
+    {"title": "Wireless security methods", "head": ["Method", "Encryption", "Note"], "rows": [
+      ["WEP", "RC4, static key", "easily cracked, never use"],
+      ["WPA", "TKIP", "key changes per packet, legacy support"],
+      ["WPA2", "AES (CCMP)", "current industry standard"],
+      ["WPA3", "latest methods + PMF", "recommended if available"]
+    ]},
+    {"title": "WLAN threats and mitigation", "head": ["Threat", "Mitigation"], "rows": [
+      ["Interception of data", "encryption"],
+      ["Wireless intruders", "strong authentication"],
+      ["DoS", "harden devices, secure passwords, backups, off-hours changes"],
+      ["Rogue AP / evil twin", "WLC rogue AP policies, RF monitoring software"]
+    ]},
+    {"title": "RADIUS settings for WPA2 Enterprise", "head": ["Setting", "Value"], "rows": [
+      ["Authentication port", "UDP 1812 (or 1645)"],
+      ["Accounting port", "UDP 1813 (or 1646)"],
+      ["Shared key", "authenticates the AP to the RADIUS server"]
+    ]}
+  ],
+  "labs": [
+    {"name": "5.3.10 Packet Tracer — Configure Basic Wireless Security",
+     "ru": "В Packet Tracer мы сначала проверили, что ноутбук открывает веб-сервер, затем зашли в веб-интерфейс беспроводного роутера через адрес шлюза по умолчанию. Для диапазона 2.4 GHz сменили режим безопасности с Disabled на WPA2 Personal (AES) и задали pre-shared key. После этого на ноутбуке в утилите PC Wireless выбрали SSID и ввели тот же ключ — соединение восстановилось уже в зашифрованном виде. Вывод: WPA2-PSK не пускает в сеть устройства без правильного ключа.",
+     "cmds": ["web GUI роутера (default gateway)", "Wireless Security: WPA2 Personal, AES", "PC Wireless utility", "web browser"]},
+    {"name": "5.3.11 Packet Tracer — Troubleshoot a Wireless Connection",
+     "ru": "Ноутбуки не могли выйти в сеть: ping до веб-сервера не проходил. С проводного ПК командой ipconfig узнали адрес шлюза (роутера), зашли в его веб-интерфейс и посмотрели настройки: SSID, режим WPA2 Personal, AES и ключ. Затем на ноутбуках настроили профиль Wi-Fi с правильными SSID и PSK и проверили связь через ping и браузер. Типичные причины проблем: неверный SSID, несовпадение режима безопасности или ключа, отсутствие IP-адреса.",
+     "cmds": ["ipconfig", "ping", "web GUI роутера", "PC Wireless utility"]}
+  ],
+  "traps": [
+    "WLAN использует CSMA/CA (collision **Avoidance**), а проводной Ethernet — CSMA/CD (collision **Detection**).",
+    "TKIP — это WPA, AES — это WPA2. WEP использует RC4 со статическим ключом.",
+    "SSID cloaking и MAC filtering НЕ являются надёжной защитой: SSID обнаруживается, MAC подделывается.",
+    "Passive mode — AP шлёт beacon; Active mode — клиент шлёт probe request. Не перепутай, кто инициатор.",
+    "Enterprise = RADIUS + 802.1X/EAP; Personal = PSK. Порты RADIUS: 1812 (authentication), 1813 (accounting).",
+    "Rogue AP — любая несанкционированная AP (даже от сотрудника); evil twin — rogue AP с ТЕМ ЖЕ SSID."
+  ],
+  "questions": [
+    {"type": "mc",
+     "q": "A wireless client wants to send data. It listens to the channel, sends an RTS to the AP, and waits for a CTS before transmitting. Which media access method is the client using?",
+     "options": ["CSMA/CD", "token passing", "CSMA/CA", "full-duplex switching"],
+     "answer": 2,
+     "explain_ru": "Последовательность «послушать канал → RTS → CTS → передача → ACK» — это CSMA/CA (collision avoidance), метод доступа WLAN. CSMA/CD (collision detection) используется в проводном Ethernet, потому что там коллизии можно обнаружить. Token passing и full-duplex к Wi-Fi не относятся.",
+     "keywords": [["CSMA/CA", "избегание коллизий — Wi-Fi"], ["RTS/CTS", "запрос на передачу / разрешение"]]},
+    {"type": "mc",
+     "q": "Why do WLANs use collision avoidance instead of collision detection?",
+     "options": ["Wireless frames do not contain an FCS field.", "A wireless client cannot hear while it is sending, so it cannot detect collisions.", "WLANs operate in full-duplex mode.", "The AP assigns a dedicated channel to each client."],
+     "answer": 1,
+     "explain_ru": "WLAN — полудуплексная общая среда: клиент не слышит канал во время собственной передачи, поэтому обнаружить коллизию невозможно, и используется её избегание. FCS в кадре 802.11 есть, full-duplex — неверно, отдельные каналы клиентам не выдаются.",
+     "keywords": [["half-duplex", "передача и приём не одновременно"], ["shared media", "общая среда передачи"]]},
+    {"type": "mc",
+     "q": "A user brings a laptop into range of a WLAN. The laptop immediately shows the network name in its list because the AP periodically broadcasts frames containing the SSID and security settings. Which discovery mode is being used?",
+     "options": ["active mode", "ad hoc mode", "probe mode", "passive mode"],
+     "answer": 3,
+     "explain_ru": "Когда AP сама периодически рассылает beacon frames с SSID — это passive mode. В active mode инициатор — клиент, который рассылает probe request с известным ему SSID. Ad hoc — режим без AP, а «probe mode» как режима обнаружения нет.",
+     "keywords": [["passive mode", "AP рассылает beacon"], ["beacon frame", "кадр-маяк с SSID"]]},
+    {"type": "mc",
+     "q": "An organization deploys 60 access points and wants to simplify their configuration and monitoring. After the change, the APs only forward data between the WLAN and a central device. What has been implemented?",
+     "options": ["a WLC with lightweight APs", "SSID cloaking", "a RADIUS server", "MAC address filtering"],
+     "answer": 0,
+     "explain_ru": "Централизованное управление AP выполняет Wireless LAN Controller (WLC); подчинённые ему AP становятся lightweight AP (LWAP) и лишь пересылают данные. RADIUS — сервер аутентификации, а SSID cloaking и MAC filtering — меры безопасности, не управления.",
+     "keywords": [["WLC", "контроллер беспроводной сети"], ["LWAP", "облегчённая AP под управлением WLC"]]},
+    {"type": "mc",
+     "q": "An attacker sets up an access point in a coffee shop using the same SSID as the shop's legitimate AP. Customers near the attacker connect to it because of the stronger signal, and their traffic is captured before being forwarded to the real AP. What type of attack is this?",
+     "options": ["wireless DoS", "evil twin AP", "MAC address spoofing", "SSID cloaking"],
+     "answer": 1,
+     "explain_ru": "Поддельная AP с тем же SSID, к которой клиенты подключаются из-за более сильного сигнала, — это evil twin, разновидность MITM-атаки. DoS направлен на отказ в обслуживании, MAC spoofing — подделка адреса, а SSID cloaking — защитная мера.",
+     "keywords": [["evil twin", "поддельная AP с тем же SSID"], ["man-in-the-middle", "перехват трафика между сторонами"]]},
+    {"type": "mc",
+     "q": "An employee plugs an inexpensive wireless router into a network jack in the office to get better Wi-Fi coverage, without the approval of the IT department. How is this device classified?",
+     "options": ["lightweight AP", "rogue AP", "wireless LAN controller", "authorized hotspot"],
+     "answer": 1,
+     "explain_ru": "Любая AP или беспроводной роутер, подключённые к корпоративной сети без явного разрешения и вопреки политике, — rogue AP, даже если сотрудник действовал из лучших побуждений. Для противодействия на WLC настраивают rogue AP policies и мониторят радиоэфир.",
+     "keywords": [["rogue AP", "несанкционированная точка доступа"], ["without explicit authorization", "без явного разрешения"]]},
+    {"type": "mc",
+     "q": "Which wireless security method uses the RC4 cipher with a static key that never changes and should never be used?",
+     "options": ["WPA", "WPA2", "WPA3", "WEP"],
+     "answer": 3,
+     "explain_ru": "WEP — исходный метод 802.11: RC4 и статический ключ, поэтому легко взламывается. WPA использует TKIP (ключ меняется для каждого пакета), WPA2 — AES, WPA3 — новейшие методы и PMF.",
+     "keywords": [["WEP", "Wired Equivalent Privacy — устаревший, небезопасный"], ["RC4 static key", "шифр со статическим ключом"]]},
+    {"type": "mc",
+     "q": "A network administrator configures a wireless router to use WPA2. Which encryption protocol will provide the strongest protection for the data?",
+     "options": ["TKIP", "AES", "RC4", "EAP"],
+     "answer": 1,
+     "explain_ru": "WPA2 использует AES (с CCMP) — самый сильный протокол шифрования из перечисленных. TKIP относится к WPA, RC4 — к WEP, а EAP — протокол аутентификации, а не шифрования.",
+     "keywords": [["AES", "сильнейшее шифрование, используется в WPA2"], ["CCMP", "режим AES с проверкой целостности"]]},
+    {"type": "multi",
+     "q": "A company wants to use WPA2 Enterprise for its WLAN. Which two items must be configured on the AP to communicate with the authentication server? (Choose two.)",
+     "options": ["the IP address of the RADIUS server", "a MAC address filter list", "the shared key used to authenticate the AP with the RADIUS server", "SSID cloaking", "TKIP encryption"],
+     "answer": [0, 2],
+     "explain_ru": "Для режима Enterprise на AP указывают IP-адрес RADIUS-сервера, UDP-порты (1812/1813) и shared key, которым AP аутентифицируется на сервере. MAC filtering и SSID cloaking — отдельные слабые меры, а TKIP — шифрование WPA, к связи с RADIUS отношения не имеет.",
+     "keywords": [["RADIUS server IP address", "адрес сервера аутентификации"], ["shared key", "ключ между AP и RADIUS"], ["Enterprise", "режим с RADIUS и 802.1X"]]},
+    {"type": "multi",
+     "q": "Which two features were used as early WLAN security measures but are considered weak because they can be easily bypassed? (Choose two.)",
+     "options": ["WPA2 Enterprise", "SSID cloaking", "AES encryption", "MAC address filtering", "802.1X/EAP"],
+     "answer": [1, 3],
+     "explain_ru": "SSID cloaking (отключение beacon) и MAC address filtering — ранние меры: SSID легко обнаружить даже без рассылки, а MAC-адрес можно подделать (spoof). WPA2 Enterprise, AES и 802.1X/EAP — надёжные механизмы аутентификации и шифрования.",
+     "keywords": [["SSID cloaking", "скрытие SSID"], ["MAC address filtering", "фильтрация по MAC"], ["spoofed", "подделанный"]]},
+    {"type": "match",
+     "q": "Match the WLAN threat to the recommended countermeasure.",
+     "pairs": [["interception of data", "encrypt the wireless traffic"], ["wireless intruders", "use effective authentication techniques"], ["rogue APs", "monitor the radio spectrum and configure WLC policies"], ["DoS caused by misconfiguration", "harden devices and make changes off-hours"]],
+     "explain_ru": "Перехват (interception) блокируется шифрованием, посторонние пользователи (intruders) — аутентификацией, rogue AP выявляются мониторингом радиоэфира и политиками на WLC, а DoS из-за ошибок конфигурации снижается hardening'ом, бэкапами и изменениями в нерабочее время.",
+     "keywords": [["interception", "перехват данных"], ["intruder", "посторонний пользователь"], ["hardening", "усиление защиты устройства"]]},
+    {"type": "match",
+     "q": "Match the 802.11 frame field to its function.",
+     "pairs": [["Frame Control", "identifies the frame type and security settings"], ["Address4", "used only in ad hoc mode"], ["FCS", "provides Layer 2 error control"], ["Sequence Control", "handles sequencing and fragmented frames"], ["Duration", "indicates time needed to receive the next transmission"]],
+     "explain_ru": "Frame Control задаёт тип кадра и настройки безопасности; Address4 обычно отсутствует и нужен только в ad hoc; FCS — контроль ошибок уровня 2; Sequence Control отвечает за порядок и фрагментацию; Duration — оставшееся время передачи.",
+     "keywords": [["FCS", "Frame Check Sequence — проверка ошибок"], ["Frame Control", "тип кадра"], ["fragmented frames", "фрагментированные кадры"]]}
+  ]
+}

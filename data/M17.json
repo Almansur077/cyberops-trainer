@@ -1,0 +1,193 @@
+{
+  "id": "M17",
+  "att": 2,
+  "title_en": "Cloud Security",
+  "title_ru": "Безопасность облака",
+  "summary_ru": "Модуль о виртуализации (гипервизоры, контейнеры, VDI), облачных моделях (SaaS/PaaS/IaaS; private/public/hybrid/community; fog/edge), угрозах облаку, 14 доменах CSA, модели разделённой ответственности, безопасной разработке приложений, защите данных (состояния данных, шифрование, хеширование) и защите VM. На экзамене часто спрашивают, кто за что отвечает в IaaS/PaaS/SaaS, типы облаков и гипервизоров.",
+  "theory": [
+    {
+      "h_ru": "Виртуализация: гипервизоры, контейнеры, VDI",
+      "h_en": "The Virtual Environment",
+      "ru": "Виртуализация уменьшает количество физических машин. **Гипервизор** — ПО или аппаратная программа, позволяющая запускать несколько независимых ОС на одной физической системе.\n- **Type 1 (hardware virtualization, bare-metal)** — гостевые ОС работают прямо на железе.\n- **Type 2 (hosted virtualization)** — приложение на хостовой ОС создаёт виртуальные машины (как VirtualBox).\nVM нужно патчить; взлом VM может привести к компрометации хоста.\n**Контейнер** — только приложение и его зависимости, без полной ОС; работает через движок (**Docker**), управляется, например, **Kubernetes**. Если внутри контейнера повышенные привилегии — под угрозой базовая ОС.\n**VDI** — рабочие столы пользователей хранятся на сервере (тонкие клиенты); нужна высокая доступность и много хранилища.",
+      "en": "A hypervisor allows multiple independent operating systems to run on one physical system. A Type 1 hypervisor runs guest operating systems directly on the hardware, while a Type 2 hypervisor is an application on a host OS that creates VMs. A container packages only an application and its dependencies and runs on an engine such as Docker. VDI stores user desktops on a remote server.",
+      "terms": [["hypervisor", "гипервизор"], ["Type 1 / Type 2 hypervisor", "на «голом железе» / поверх хостовой ОС"], ["container", "контейнер: приложение + зависимости"], ["VDI", "инфраструктура виртуальных рабочих столов"]]
+    },
+    {
+      "h_ru": "Облачные модели сервисов и развёртывания, fog и edge",
+      "h_en": "Cloud-Based Technology and Cloud Computing",
+      "ru": "Сервисные модели (XaaS):\n- **SaaS** — готовые приложения и БД; инфраструктурой управляет провайдер.\n- **PaaS** — платформа и инструменты разработки по подписке.\n- **IaaS** — виртуальные вычислительные ресурсы (серверы, хранилище, сеть) по подписке.\nМодели развёртывания:\n- **Private** — внутреннее облако организации: больше контроля, но дороже.\n- **Public** — у провайдера, оплата за использование: дешевле, но меньше контроля над данными.\n- **Hybrid** — комбинация private и public.\n- **Community** — общая платформа нескольких организаций одной отрасли (здравоохранение, энергетика).\n**Fog computing** — обработка в IoT-шлюзе / fog node внутри локальной сети, между устройством и ЦОД (где важны миллисекунды: беспилотные авто). **Edge computing** — данные обрабатываются **на самом устройстве или датчике**.",
+      "en": "SaaS delivers ready-to-use application software, PaaS provides development platforms and tools, and IaaS provides virtualized computing resources over the internet. A private cloud gives more control at higher cost, a public cloud is cheaper but offers less control, a hybrid cloud combines both, and a community cloud is shared by organizations in the same industry. Fog computing processes data in a local fog node or IoT gateway, while edge computing processes it on the device itself.",
+      "terms": [["SaaS / PaaS / IaaS", "ПО / платформа / инфраструктура как сервис"], ["community cloud", "облако для организаций одной отрасли"], ["fog computing", "обработка в узле (шлюзе) локальной сети"], ["edge computing", "обработка на самом устройстве"]]
+    },
+    {
+      "h_ru": "Главные угрозы облаку",
+      "h_en": "Top Threats to Cloud Computing",
+      "ru": "Взломанные облачные ресурсы злоумышленник может использовать для атак на других, хостинга малвари на «уважаемом» провайдере, DDoS, спама, фишинга.\nТиповые угрозы:\n- **Data breaches** — доступ посторонних к чувствительным данным.\n- **Cloud misconfiguration** — неправильно настроенные ресурсы.\n- **Poor cloud security architecture strategy** — непонимание разделённой ответственности.\n- **Compromised account credentials** — угон аккаунтов, особенно **service account** с максимальными правами.\n- **Insider threat** — сотрудник/подрядчик намеренно или случайно вредит.\n- **Insecure UI/API** — самые открытые в интернет точки.\n- **Limited cloud usage visibility** — клиент не видит всего, сложно отличить безопасные файлы от вредных.",
+      "en": "Cloud-specific threats include data breaches, cloud misconfiguration, poor cloud security architecture strategy, compromised account credentials, insider threats, insecure user interfaces and APIs, and limited cloud usage visibility. A hijacked service account in a public cloud can give a threat actor control of all cloud resources. Compromised cloud resources can be abused for DDoS, spam, phishing and malware hosting.",
+      "terms": [["cloud misconfiguration", "неверная настройка облака"], ["insecure API", "небезопасный программный интерфейс"], ["service account", "сервисная учётная запись с высокими правами"], ["limited visibility", "ограниченная видимость использования облака"]]
+    },
+    {
+      "h_ru": "14 доменов безопасности облака (CSA)",
+      "h_en": "The Domains of Cloud Security",
+      "ru": "**Cloud Security Alliance (CSA)** выпустила документ Security Guidance for Critical Areas of Focus in Cloud Computing v4 с **14 доменами**. Ключевые:\n- Cloud Computing Concepts and Architectures; Governance and Enterprise Risk Management; Legal Issues, Contracts and Electronic Discovery; Compliance and Audit Management; Information Governance;\n- **Management Plane and Business Continuity** — защита плоскости управления облаком, BC/DR;\n- **Security as a Service**; **Infrastructure Security**; **Virtualization and Containers**; **Incident Response**;\n- **Application Security** — безопасная разработка для PaaS и IaaS;\n- **Data Security and Encryption** — защита основана на риске, главное — шифрование;\n- **IAM (Identity, Entitlement, and Access Management)** — чем облачная идентичность отличается от традиционной;\n- Related Technologies.",
+      "en": "The Cloud Security Alliance (CSA) Security Guidance v4 defines 14 domains of cloud security. Examples include Governance and Enterprise Risk Management, Management Plane and Business Continuity, Infrastructure Security, Virtualization and Containers, Incident Response, Application Security, Data Security and Encryption, and Identity, Entitlement, and Access Management.",
+      "terms": [["CSA", "Cloud Security Alliance"], ["management plane", "плоскость управления облаком"], ["IAM", "управление идентификацией и доступом"]]
+    },
+    {
+      "h_ru": "Безопасность инфраструктуры и разделённая ответственность",
+      "h_en": "Cloud Infrastructure Security and Shared Responsibility",
+      "ru": "Два слоя инфраструктуры: **физические/логические ресурсы** (CPU, память, сети, хранилище), из которых строится облако, и **виртуальная инфраструктура** клиента. Традиционные меры (контроль физических путей, вставка аппаратных устройств) не работают; используют виртуальные appliance и агенты (могут создавать узкие места), **SDN** (лёгкая изоляция, **security groups** вместо аппаратных файрволов).\n**Shared responsibility model**: CSP отвечает за свою часть, клиент — за остальное.\n- **Data** — всегда клиент.\n- **Physical infrastructure** — CSP в IaaS/PaaS/SaaS.\n- **OS** — клиент в IaaS, CSP в PaaS и SaaS.\n- **Application, network control** — клиент в IaaS, shared в PaaS, CSP в SaaS.\n- **Identity management** — клиент в IaaS, shared в PaaS/SaaS; **endpoints** — shared только в SaaS.\nДругое: политики компании против **un-sanctioned apps**, **layered security** (4 слоя: hardware, infrastructure, platform, application; встроенная DDoS-защита, **virtual private cloud**, виртуальные файрволы, **flow logs**, VPN, IAM), **microsegmentation** (hypersegregation) — много маленьких изолированных программных сетей без доп. железа.",
+      "en": "Cloud security follows a shared responsibility model between the client and the cloud service provider (CSP), and the split depends on the service model. The client is always responsible for data, while the CSP is responsible for physical infrastructure in IaaS, PaaS and SaaS. SDN enables easy network isolation and security groups. Microsegmentation uses virtual network topologies to create many smaller, isolated networks without additional hardware.",
+      "terms": [["CSP", "облачный провайдер"], ["shared responsibility model", "модель разделённой ответственности"], ["microsegmentation", "микросегментация — мелкие изолированные виртуальные сети"], ["security group", "облачный виртуальный файрвол"], ["flow logs", "журналы трафика через сетевые интерфейсы"]]
+    },
+    {
+      "h_ru": "Безопасность облачных приложений",
+      "h_en": "Cloud Application Security",
+      "ru": "Этапы разработки: **development/testing** (менее строгая среда, version control, **sandbox**, QA), **provisioning/deprovisioning** (создание/удаление ПО, можно через self-service портал), **staging** (копия production для проверки настроек безопасности) → **production**.\nТехники безопасного кода:\n- **Normalization** — приводит ввод к простейшей форме, помогает целостности БД и выявлению вредного ввода.\n- **Stored procedure** — заранее скомпилированные SQL-запросы в БД.\n- **Obfuscation** (заменяет данные случайными символами) и **camouflage** (заменяет реалистичными фиктивными данными) — против reverse engineering.\n- **Code reuse** и **SDK/сторонние библиотеки** — экономия, но риск унаследовать уязвимости.\n**Input validation** и **validation rules**: size, format, consistency, range, check digit.\n**Integrity checks**: хеш (MD5, SHA-1, SHA-256, SHA-512), **checksum**, version control, backups, authorization.\n**Code signing** доказывает подлинность ПО; **secure cookies** передаются только по HTTPS.",
+      "en": "Secure development moves code through development and testing, provisioning, staging and production. Secure coding techniques include normalization, stored procedures, obfuscation and camouflage, careful code reuse and vetted SDKs. Validation rules check size, format, consistency, range and check digits of input data. Integrity checks use hash functions such as checksums, while code signing proves that software is authentic and unchanged.",
+      "terms": [["normalization", "нормализация ввода"], ["obfuscation / camouflage", "запутывание / подмена реалистичными данными"], ["validation rule", "правило проверки ввода"], ["code signing", "цифровая подпись кода"], ["checksum", "контрольная сумма"]]
+    },
+    {
+      "h_ru": "Защита данных: состояния, шифрование, хеширование",
+      "h_en": "Cloud Data Security",
+      "ru": "Три **состояния данных**:\n- **Data at rest** — хранятся (диск, сервер, облачное хранилище), никто не обращается.\n- **Data in transit** — передаются (по шине, сети, интернету).\n- **Data in process** — при вводе, изменении, вычислении, выводе.\n**Криптография** — наука создания и взлома шифров. Plaintext → **ciphertext** с помощью ключа.\n- **Symmetric** — один общий ключ (private key encryption), например **AES** (блок 128 бит, ключ 128/192/256).\n- **Asymmetric** — разные ключи для шифрования и расшифровки: **RSA, Diffie-Hellman, ElGamal, ECC**.\n**Хеширование** — односторонняя функция, даёт **хеш фиксированной длины** (message digest) из входа любой длины; необратимо; разные входы почти никогда не дают один хеш. Обеспечивает **целостность**, используется и для хранения паролей.",
+      "en": "Data must be protected at rest, in transit and in process. Symmetric algorithms such as AES use the same pre-shared key to encrypt and decrypt, while asymmetric algorithms such as RSA, Diffie-Hellman, ElGamal and ECC use different keys. A cryptographic hash is a one-way function that takes input of any length and produces a fixed-length digest, ensuring data integrity.",
+      "terms": [["data at rest / in transit / in process", "данные в хранении / при передаче / при обработке"], ["symmetric encryption", "симметричное шифрование — один ключ"], ["asymmetric encryption", "асимметричное — пара ключей"], ["hash value / message digest", "хеш, дайджест фиксированной длины"]]
+    },
+    {
+      "h_ru": "Защита виртуальных машин и VM sprawl",
+      "h_en": "Protecting VMs",
+      "ru": "VM, как и физический компьютер, нужны патчи, обновления и антивирус. Дополнительные меры в облаке:\n- **Plan subnet placement** — размещать VM в подсети только с нужным доступом наружу.\n- **Disable unneeded ports and services**.\n- **Enforce account management** — отключить учётки по умолчанию, сложные пароли, **least privilege**.\n- **Antivirus/antimalware** — и держать обновлённым.\n- **Host-based firewall и IDS/IPS**.\n**VM sprawl** — у организации много неуправляемых VM: они устаревают, становятся уязвимыми и зря тратят ресурсы (хранилище, публичные IP). Решение — **логировать, мониторить и аудировать** использование облачных ресурсов.",
+      "en": "VM instances need patches, updates and antimalware just like physical computers. Cloud-specific protections include planning subnet placement, disabling unneeded ports and services, enforcing account management policies, installing antimalware, and using host-based firewalls and IDS/IPS. VM sprawl occurs when many VM instances are not properly managed; logging, monitoring and auditing cloud resource usage mitigates it.",
+      "terms": [["VM sprawl", "разрастание неуправляемых VM"], ["least privilege", "минимальные необходимые права"], ["subnet placement", "размещение в подсети"]]
+    }
+  ],
+  "tables": [
+    {"title": "Shared responsibility (Client / Shared / CSP)", "head": ["Responsibility", "On-prem", "IaaS", "PaaS", "SaaS"], "rows": [
+      ["Data", "Client", "Client", "Client", "Client"],
+      ["Endpoints", "Client", "Client", "Client", "Shared"],
+      ["Identity management", "Client", "Client", "Shared", "Shared"],
+      ["Application", "Client", "Client", "Shared", "CSP"],
+      ["Network control", "Client", "Client", "Shared", "CSP"],
+      ["Operating system", "Client", "Client", "CSP", "CSP"],
+      ["Physical infrastructure", "Client", "CSP", "CSP", "CSP"]
+    ]},
+    {"title": "Cloud deployment models", "head": ["Model", "Key point"], "rows": [
+      ["Private", "hosted on private platform; more control, more cost"],
+      ["Public", "hosted by provider; cheaper, less control of data"],
+      ["Hybrid", "combines private and public"],
+      ["Community", "shared by organizations of one industry (healthcare, energy)"]
+    ]}
+  ],
+  "labs": [
+    {
+      "name": "17.4.8 Lab — Recommend a Cloud Security Solution",
+      "ru": "В лабе мы подбирали облачное решение для стартапа электронной коммерции, продающего товары по всему миру. Рекомендовали public cloud (масштабируемость и доступность) с моделью SaaS (готовые приложения без управления инфраструктурой). Заполнили таблицу разделённой ответственности для SaaS: данные — клиент; endpoints и identity management — shared; приложение, сеть, ОС и физическая инфраструктура — провайдер. Назвали угрозы (data breaches, угон аккаунтов, небезопасные API, misconfiguration, insider threats) и меры (IAM, шифрование TLS/HTTPS, файрволы и IPS, патчи). Вывод: полностью положиться на провайдера нельзя — за данные и доступ пользователей всегда отвечает клиент.",
+      "cmds": []
+    }
+  ],
+  "traps": [
+    "Type 1 = прямо на железе (hardware virtualization), Type 2 = hosted, поверх ОС.",
+    "Data — ВСЕГДА ответственность клиента, даже в SaaS. Physical infrastructure — CSP во всех облачных моделях.",
+    "Fog — обработка в fog node/IoT-шлюзе в LAN; edge — прямо на устройстве/датчике.",
+    "Community cloud — несколько организаций одной отрасли; hybrid — смесь private и public.",
+    "Obfuscation = случайные символы, camouflage = реалистичные фиктивные данные.",
+    "AES — симметричный; RSA, Diffie-Hellman, ElGamal, ECC — асимметричные. Хеш: любой вход → фиксированная длина, необратимо."
+  ],
+  "questions": [
+    {
+      "type": "mc",
+      "q": "Which type of hypervisor runs guest operating systems directly on the hardware platform?",
+      "options": ["hosted virtualization", "Type 1 hypervisor", "Type 2 hypervisor", "container engine"],
+      "answer": 1,
+      "explain_ru": "Type 1 (hardware virtualization) работает прямо на железе. Type 2 — это hosted virtualization, приложение поверх хостовой ОС. Container engine (Docker) не запускает полноценные гостевые ОС.",
+      "keywords": [["Type 1 hypervisor", "гипервизор на «голом железе»"], ["hosted", "поверх хостовой ОС — Type 2"]]
+    },
+    {
+      "type": "mc",
+      "q": "Several hospitals want to share one cloud platform designed specifically for the needs and regulations of the healthcare industry. Which cloud model fits this requirement?",
+      "options": ["private cloud", "public cloud", "hybrid cloud", "community cloud"],
+      "answer": 3,
+      "explain_ru": "Community cloud — совместная платформа нескольких организаций одной отрасли (здравоохранение, энергетика). Private — одна организация, public — для всех, hybrid — смесь private и public.",
+      "keywords": [["community cloud", "облако для организаций одной отрасли"]]
+    },
+    {
+      "type": "mc",
+      "q": "A manufacturer deploys sensors that analyze vibration data directly on the sensor itself without sending it to a data center. Which computing approach is being used?",
+      "options": ["edge computing", "fog computing", "public cloud computing", "virtual desktop infrastructure"],
+      "answer": 0,
+      "explain_ru": "Edge computing — данные обрабатываются прямо на устройстве или датчике. Fog computing — в IoT-шлюзе (fog node) внутри локальной сети, между устройством и облаком.",
+      "keywords": [["edge computing", "обработка на устройстве"], ["fog node", "узел/шлюз обработки в LAN"]]
+    },
+    {
+      "type": "mc",
+      "q": "A company moves its email to a SaaS provider. According to the shared responsibility model, who is responsible for securing the operating system of the email servers?",
+      "options": ["the client", "the client and the CSP equally", "the cloud service provider", "the end users"],
+      "answer": 2,
+      "explain_ru": "В SaaS операционную систему, сеть, приложение и физическую инфраструктуру обеспечивает CSP. Клиент в SaaS всегда отвечает за данные, а endpoints и identity management — shared.",
+      "keywords": [["shared responsibility model", "модель разделённой ответственности"], ["CSP", "облачный провайдер"]]
+    },
+    {
+      "type": "mc",
+      "q": "An audit finds that a company has dozens of forgotten cloud VM instances that are unpatched and still consuming storage and public IP addresses. What is this problem called?",
+      "options": ["cloud misconfiguration", "VM sprawl", "VM escape", "limited cloud usage visibility"],
+      "answer": 1,
+      "explain_ru": "VM sprawl — много неуправляемых VM, которые устаревают, становятся уязвимыми и тратят ресурсы. Решение — логировать, мониторить и аудировать использование облака. Misconfiguration — неправильная настройка ресурса.",
+      "keywords": [["VM sprawl", "разрастание неуправляемых VM"], ["audit", "аудит"]]
+    },
+    {
+      "type": "mc",
+      "q": "A cloud architect wants to run many small, isolated virtual networks for different workloads without buying additional hardware. Which technique should be used?",
+      "options": ["virtual desktop infrastructure", "normalization", "microsegmentation", "code signing"],
+      "answer": 2,
+      "explain_ru": "Microsegmentation (hypersegregation) использует виртуальные топологии, чтобы создать много маленьких изолированных сетей без затрат на железо. VDI — удалённые рабочие столы, normalization и code signing — техники разработки.",
+      "keywords": [["microsegmentation", "микросегментация"], ["hypersegregation", "другое название микросегментации"]]
+    },
+    {
+      "type": "mc",
+      "q": "Customer records are being sent from a web application to a cloud database over the internet. In which state is this data?",
+      "options": ["data at rest", "data in process", "data in storage", "data in transit"],
+      "answer": 3,
+      "explain_ru": "Данные, которые передаются по сети или интернету, — data in transit; их защищают шифрованием и хешированием. Data at rest — в хранении, data in process — во время ввода, изменения, вычисления.",
+      "keywords": [["data in transit", "данные при передаче"], ["data at rest", "данные в хранении"]]
+    },
+    {
+      "type": "mc",
+      "q": "Which encryption algorithm uses the same pre-shared key to encrypt and decrypt data and supports key sizes of 128, 192 or 256 bits?",
+      "options": ["AES", "RSA", "Diffie-Hellman", "ECC"],
+      "answer": 0,
+      "explain_ru": "AES — симметричный алгоритм (один общий ключ), блок 128 бит, ключ 128/192/256 бит. RSA, Diffie-Hellman и ECC — асимметричные алгоритмы с разными ключами.",
+      "keywords": [["symmetric encryption", "симметричное шифрование"], ["AES", "Advanced Encryption Standard"]]
+    },
+    {
+      "type": "multi",
+      "q": "Which three are properties of a cryptographic hash function? (Choose three.)",
+      "options": ["The input can be any length.", "The output has a fixed length.", "The function can be easily reversed with the right key.", "The function is one-way.", "The output length always equals the input length.", "It uses a pair of public and private keys."],
+      "answer": [0, 1, 3],
+      "explain_ru": "Свойства хеша: вход любой длины, выход фиксированной длины, функция односторонняя (необратимая), разные входы почти никогда не дают одинаковый хеш. Ключи и обратимость — это про шифрование, а не про хеширование.",
+      "keywords": [["one-way", "односторонняя, необратимая"], ["fixed length", "фиксированная длина"]]
+    },
+    {
+      "type": "multi",
+      "q": "A company is deploying new VM instances in a public cloud. Which three measures are recommended to protect them? (Choose three.)",
+      "options": ["Disable unneeded ports and services.", "Keep the default administrator accounts enabled for easier support.", "Install host-based firewall and IDS/IPS.", "Place all VMs in a public subnet for easy access.", "Enforce account management policies such as least privilege.", "Skip antimalware because the CSP secures all VMs."],
+      "answer": [0, 2, 4],
+      "explain_ru": "Для защиты VM: отключить ненужные порты и сервисы, поставить host-based firewall и IDS/IPS, применять политики учётных записей (least privilege, отключение учёток по умолчанию). Подсеть надо планировать с минимальным доступом, а антивирус обязателен.",
+      "keywords": [["least privilege", "минимальные права"], ["host-based firewall", "файрвол на самой VM"]]
+    },
+    {
+      "type": "match",
+      "q": "Match the cloud threat to its description.",
+      "pairs": [["data breach", "sensitive data is accessed by an unauthorized entity"], ["cloud misconfiguration", "a cloud resource is set up incorrectly and becomes vulnerable"], ["compromised account credentials", "a hijacked privileged account gives control of cloud assets"], ["insecure API", "the most exposed interface used by customers to interact with services"], ["limited cloud usage visibility", "the client cannot fully see the service to tell safe from malicious files"]],
+      "explain_ru": "Data breach — утечка/доступ посторонних. Misconfiguration — неверная настройка. Compromised credentials — угон аккаунта (особенно service account). Insecure API — самый открытый в интернет интерфейс. Limited visibility — клиент не видит всего, что происходит в облаке.",
+      "keywords": [["data breach", "утечка данных"], ["API", "программный интерфейс"]]
+    },
+    {
+      "type": "match",
+      "q": "Match the secure application technique to its description.",
+      "pairs": [["normalization", "converts input to its simplest known form"], ["stored procedure", "precompiled SQL statements stored in the database"], ["obfuscation", "hides original data with random characters"], ["camouflage", "replaces sensitive data with realistic fictional data"], ["code signing", "proves software is authentic and unchanged since it was signed"]],
+      "explain_ru": "Normalization — приведение ввода к простейшей форме. Stored procedure — предкомпилированные SQL-запросы. Obfuscation — случайные символы, camouflage — правдоподобные фиктивные данные. Code signing — цифровая подпись, подтверждающая автора и неизменность кода.",
+      "keywords": [["obfuscation", "запутывание"], ["camouflage", "маскировка реалистичными данными"], ["code signing", "подпись кода"]]
+    }
+  ]
+}

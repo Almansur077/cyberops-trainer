@@ -1,0 +1,150 @@
+{
+  "id": "M24",
+  "att": 2,
+  "title_en": "Threat Intelligence",
+  "title_ru": "Разведка угроз (Threat Intelligence)",
+  "summary_ru": "Модуль об источниках информации об угрозах (SANS, MITRE, FIRST, (ISC)2, CIS, отчёты и блоги Cisco) и сервисах threat intelligence (Cisco Talos, FireEye, AIS, CVE, STIX/TAXII/CybOX, MISP, TIP, honeypots). На экзамене типичны вопросы «организация/стандарт → что делает».",
+  "theory": [
+    {
+      "h_ru": "Сообщества сетевой разведки",
+      "h_en": "Network intelligence communities",
+      "ru": "- **SANS** — в основном бесплатные ресурсы: **Internet Storm Center** (система раннего предупреждения), **NewsBites** (еженедельный дайджест новостей), **@RISK** (еженедельный дайджест новых векторов атак и активно эксплуатируемых уязвимостей), flash-оповещения, **Reading Room** (1200+ исследований), курсы.\n- **MITRE** — ведёт список **CVE**.\n- **FIRST** — объединяет команды реагирования на инциденты (CSIRT) из госсектора, бизнеса и образования для обмена информацией и быстрого реагирования.\n- **SecurityNewsWire** — новостной портал, агрегирует новости об alerts, exploits, vulnerabilities.\n- **(ISC)2** — вендор-нейтральное обучение и карьерные сервисы (75 000+ специалистов, 135+ стран).\n- **CIS** — через **MS-ISAC** обслуживает госорганы уровня штатов, местные, племенные и территориальные (SLTT): круглосуточные предупреждения, поиск уязвимостей, реагирование.",
+      "en": "SANS offers the Internet Storm Center early warning system, NewsBites and @RISK digests, and the Reading Room. MITRE maintains the CVE list. FIRST brings together incident response teams from government, commercial and educational organizations. SecurityNewsWire aggregates security news. (ISC)2 provides vendor-neutral education. CIS supports SLTT governments through the MS-ISAC.",
+      "terms": [["SANS", "SysAdmin, Audit, Network, Security institute"], ["Internet Storm Center", "система раннего предупреждения SANS"], ["@RISK", "дайджест SANS о новых векторах атак"], ["FIRST", "Forum of Incident Response and Security Teams"], ["MS-ISAC", "центр обмена инфо об угрозах для SLTT при CIS"]]
+    },
+    {
+      "h_ru": "Как оставаться в курсе: отчёты, блоги, подкасты",
+      "h_en": "Staying current: Cisco reports, blogs and podcasts",
+      "ru": "Специалист должен **следить за угрозами** (real-time feeds, сайты, блоги, подкасты) и **постоянно повышать квалификацию** (тренинги, воркшопы, конференции) — у сетевой безопасности очень крутая кривая обучения.\n- **Cisco Annual Cybersecurity Report** и **Mid-Year Cybersecurity Report** — состояние готовности, анализ главных уязвимостей, причины роста атак (adware, spam и др.).\n- Блоги и подкасты дают советы, исследования и меры защиты. У Cisco есть блоги экспертов и **Cisco Talos Group**, а Talos выпускает 80+ подкастов.",
+      "en": "Security professionals must keep abreast of the latest threats and continually upgrade their skills. The Cisco Annual and Mid-Year Cybersecurity Reports summarize the state of security preparedness and top vulnerabilities. Security blogs and podcasts, including those from Cisco Talos, provide research and recommended mitigations.",
+      "terms": [["Cisco Annual Cybersecurity Report", "ежегодный отчёт Cisco"], ["Mid-Year Cybersecurity Report", "полугодовой отчёт Cisco"], ["Continuous professional development", "постоянное профессиональное развитие"]]
+    },
+    {
+      "h_ru": "Сервисы threat intelligence и Cisco Talos",
+      "h_en": "Threat intelligence services: Cisco Talos",
+      "ru": "**Threat intelligence services** обмениваются информацией об угрозах — уязвимости, **IOC (indicators of compromise)**, меры защиты — не только с людьми, но и с **системами безопасности**: по мере появления угроз сервис создаёт и рассылает правила firewall и IOC подписанным устройствам.\n**Cisco Talos** — одна из крупнейших коммерческих команд threat intelligence (исследователи, аналитики, инженеры). Собирает данные об активных и новых угрозах, защищает подписчиков, используется продуктами Cisco в реальном времени, предоставляет бесплатное ПО и данные. Talos поддерживает наборы правил обнаружения для **Snort.org, ClamAV и SpamCop**.",
+      "en": "Threat intelligence services share vulnerabilities, indicators of compromise (IOCs) and mitigations with people and with security devices, automatically distributing firewall rules and IOCs to subscribers. Cisco Talos is one of the largest commercial threat intelligence teams and maintains the rule sets for Snort.org, ClamAV and SpamCop.",
+      "terms": [["IOC", "индикатор компрометации (IP, домен, хеш)"], ["Cisco Talos", "команда threat intelligence Cisco"], ["Snort", "IDS/IPS с правилами от Talos"], ["ClamAV", "открытый антивирус"], ["SpamCop", "сервис борьбы со спамом"]]
+    },
+    {
+      "h_ru": "FireEye",
+      "h_en": "FireEye",
+      "ru": "**FireEye** использует подход из трёх составляющих: **security intelligence, security expertise, technology**. Предлагает SIEM и SOAR в **Helix Security Platform** — облачной платформе security operations с поведенческим анализом и продвинутым обнаружением, опирающейся на сеть threat intelligence **Mandiant**. **FireEye Security System** блокирует атаки через веб и email, а также скрытый malware в файловых хранилищах; останавливает продвинутый malware, обходящий сигнатурную защиту. Использует **signature-less** движок со stateful attack analysis для обнаружения **zero-day** и покрывает все стадии жизненного цикла атаки.",
+      "en": "FireEye combines security intelligence, security expertise and technology. Its cloud-hosted Helix platform provides SIEM and SOAR capabilities backed by Mandiant threat intelligence. The FireEye Security System blocks web and email threats and uses a signature-less engine with stateful attack analysis to detect zero-day threats.",
+      "terms": [["Helix", "облачная платформа FireEye (SIEM + SOAR)"], ["Mandiant", "сеть threat intelligence FireEye"], ["Signature-less engine", "обнаружение без сигнатур"], ["Zero-day", "уязвимость без известного патча"]]
+    },
+    {
+      "h_ru": "Automated Indicator Sharing (AIS)",
+      "h_en": "Automated Indicator Sharing",
+      "ru": "**AIS** — **бесплатный** сервис **U.S. Department of Homeland Security (DHS)** для обмена индикаторами угроз в **реальном времени** между федеральным правительством США и **частным сектором** (например, вредоносные IP, адрес отправителя фишингового письма). Создаётся экосистема: как только угроза распознана, она сразу передаётся сообществу.",
+      "en": "Automated Indicator Sharing (AIS) is a free DHS service that enables real-time exchange of cyber threat indicators, such as malicious IP addresses or phishing sender addresses, between the U.S. federal government and the private sector.",
+      "terms": [["AIS", "автоматический обмен индикаторами (DHS)"], ["DHS", "Министерство внутренней безопасности США"], ["Cyber threat indicator", "индикатор киберугрозы"]]
+    },
+    {
+      "h_ru": "База CVE",
+      "h_en": "Common Vulnerabilities and Exposures (CVE) database",
+      "ru": "Правительство США спонсировало корпорацию **MITRE** для создания и ведения каталога известных угроз — **CVE**. CVE — это **словарь общих имён (CVE Identifiers)** для известных уязвимостей. Единые идентификаторы (формат CVE-ГГГГ-NNNN) упрощают обмен данными между вендорами, инструментами и аналитиками.",
+      "en": "The CVE list, created and maintained by MITRE with U.S. government sponsorship, is a dictionary of common names (CVE identifiers) for publicly known cybersecurity vulnerabilities. Unique identifiers make it easier to share vulnerability data across tools and organizations.",
+      "terms": [["CVE", "Common Vulnerabilities and Exposures — словарь уязвимостей"], ["CVE Identifier", "уникальный ID уязвимости"], ["MITRE", "организация, ведущая CVE"]]
+    },
+    {
+      "h_ru": "Стандарты обмена: STIX, TAXII, CybOX, MISP",
+      "h_en": "Threat intelligence communication standards",
+      "ru": "Открытые стандарты позволяют обмениваться **CTI (cyber threat intelligence)** автоматически, единообразно и в машиночитаемом формате:\n- **STIX** (Structured Threat Information Expression) — спецификации обмена информацией об угрозах между организациями; **CybOX включён в STIX**.\n- **TAXII** (Trusted Automated Exchange of Indicator Information) — **протокол прикладного уровня** для передачи CTI **по HTTPS**; создан для поддержки STIX.\n- **CybOX** (Cyber Observable Expression) — стандартизированные схемы описания событий и свойств сетевых операций.\n**MISP** (Malware Information Sharing Platform) — **open-source платформа** обмена IOC о новых угрозах, поддерживается **Евросоюзом**, 6000+ организаций, использует STIX и другие форматы. Аналогия: STIX — «язык» сообщения, TAXII — «почта», которая его доставляет.",
+      "en": "STIX is a set of specifications for exchanging cyber threat information and incorporates CybOX. TAXII is an application layer protocol that carries CTI over HTTPS and is designed to support STIX. CybOX provides standardized schemas for describing observable network events. MISP is an open-source, EU-supported platform for sharing IOCs using STIX and other formats.",
+      "terms": [["CTI", "cyber threat intelligence"], ["STIX", "формат/язык описания угроз"], ["TAXII", "протокол передачи CTI по HTTPS"], ["CybOX", "схемы наблюдаемых событий, часть STIX"], ["MISP", "открытая платформа обмена IOC (ЕС)"]]
+    },
+    {
+      "h_ru": "Threat intelligence platforms и honeypots",
+      "h_en": "Threat intelligence platforms (TIP) and honeypots",
+      "ru": "Источников много, и у каждого свой формат — работать с ними вручную долго. **TIP (threat intelligence platform)** централизует сбор данных из многих источников и форматов, агрегирует их и, главное, представляет в понятном и пригодном к использованию виде. Три основных типа данных:\n- **IOC** — индикаторы компрометации;\n- **TTP** — tools, techniques, and procedures (инструменты, техники, процедуры атакующих);\n- **reputation information** — репутация интернет-адресов и доменов.\nОрганизации сами вносят вклад, автоматически делясь данными о вторжениях; сервисы используют данные подписчиков. **Honeypots** — имитация сетей или серверов, приманка для атакующих; собранные данные передаются подписчикам TIP. Хостинг honeypot сам по себе риск, поэтому размещение **в облаке** изолирует его от production-сети.",
+      "en": "A threat intelligence platform (TIP) centralizes threat data from many sources and formats and presents it in a usable way. The three major types of threat intelligence data are indicators of compromise (IOC), tools, techniques and procedures (TTP), and reputation information about internet destinations or domains. Honeypots are decoy systems that attract attackers; hosting them in the cloud isolates them from production networks.",
+      "terms": [["TIP", "платформа threat intelligence"], ["TTP", "tools, techniques, and procedures атакующих"], ["Reputation information", "репутация IP/доменов"], ["Honeypot", "приманка для атакующих"]]
+    }
+  ],
+  "tables": [
+    {"title": "Information sources and services", "head": ["Organization / service", "What it provides"], "rows": [
+      ["SANS", "Internet Storm Center, NewsBites, @RISK, Reading Room, courses"],
+      ["MITRE", "Maintains the CVE list"],
+      ["FIRST", "Cooperation of incident response teams (gov, commercial, education)"],
+      ["SecurityNewsWire", "News portal aggregating alerts, exploits, vulnerabilities"],
+      ["(ISC)2", "Vendor-neutral education and career services"],
+      ["CIS", "MS-ISAC for SLTT governments, 24x7 warnings"],
+      ["Cisco Talos", "Commercial TI; rule sets for Snort, ClamAV, SpamCop"],
+      ["FireEye", "Helix (SIEM+SOAR), Mandiant intel, signature-less zero-day detection"],
+      ["DHS AIS", "Free real-time indicator sharing gov <-> private sector"],
+      ["MISP", "Open-source EU-supported IOC sharing platform"]
+    ]},
+    {"title": "Threat intelligence sharing standards", "head": ["Standard", "Role"], "rows": [
+      ["STIX", "Specifications/language for exchanging CTI (includes CybOX)"],
+      ["TAXII", "Application layer protocol to transport CTI over HTTPS; supports STIX"],
+      ["CybOX", "Schemas for observable events and properties of network operations"]
+    ]}
+  ],
+  "labs": [
+    {"name": "24.1.4 Lab — Evaluate Cybersecurity Reports",
+     "ru": "Изучали бесплатные отчёты threat intelligence (Webroot Threat Report, отраслевые отчёты FireEye/Mandiant, Verizon DBIR, IBM X-Force, CrowdStrike, ENISA) и выделяли тренды malware, ransomware и фишинга. Разобрали виды разведки: strategic (тренды для руководства), operational (кампании против отрасли), tactical (TTP), technical (IOC — IP, домены, хеши). На сайте CISA смотрели актуальные alerts и каталог Known Exploited Vulnerabilities (KEV). Вывод: отчёты вендоров могут быть предвзяты и быстро устаревают, их надо дополнять текущими фидами (CISA, CVE).",
+     "cmds": ["CISA cybersecurity advisories", "CISA KEV catalog"]},
+    {"name": "24.2.8 Lab — Identify Relevant Threat Intelligence",
+     "ru": "В роли аналитика Tier 1 изучили термины программы CVE (CVE ID, CVE Record, CNA, ADP), нашли критический Cisco Security Advisory и его CVE (workaround — временная мера до патча). В MITRE ATT&CK Enterprise matrix разбирали тактики Reconnaissance, Command and Control, Impact и их техники с мерами защиты. Подозрительный файл из IPS-алерта проверили по SHA-256 хешу в Cisco Talos File Reputation и VirusTotal: «PDF» оказался вредоносной DLL, алерт подтверждён как true positive и эскалирован на Tier 2.",
+     "cmds": ["sha256sum <file>", "VirusTotal hash search", "Cisco Talos File Reputation", "MITRE ATT&CK (attack.mitre.org)"]}
+  ],
+  "traps": [
+    "CVE ведёт MITRE (а не SANS и не NIST) — это словарь имён уязвимостей.",
+    "STIX — формат описания угроз, TAXII — протокол доставки по HTTPS; CybOX включён в STIX.",
+    "MISP — платформа (open-source, ЕС), а не стандарт; AIS — бесплатный сервис DHS.",
+    "Talos поддерживает правила для Snort, ClamAV и SpamCop.",
+    "Три типа данных TI: IOC, TTP, reputation information.",
+    "Honeypot размещают в облаке, чтобы изолировать от production-сети."
+  ],
+  "questions": [
+    {"type": "mc", "q": "An analyst finds the identifier CVE-2023-20198 in a vendor advisory. Which organization maintains the catalog that assigns this type of common name to known vulnerabilities?",
+     "options": ["SANS", "FIRST", "MITRE", "(ISC)2"], "answer": 2,
+     "explain_ru": "CVE — каталог (словарь) известных уязвимостей, который по заказу правительства США создаёт и ведёт MITRE. SANS — Internet Storm Center и дайджесты, FIRST — сообщество CSIRT, (ISC)2 — обучение и сертификация.",
+     "keywords": [["CVE", "Common Vulnerabilities and Exposures"], ["MITRE", "ведёт список CVE"]]},
+    {"type": "mc", "q": "A security analyst wants a free weekly digest of newly discovered attack vectors and vulnerabilities with active exploits, plus access to the Internet Storm Center. Which organization provides these resources?",
+     "options": ["SecurityNewsWire", "SANS Institute", "CIS", "FIRST"], "answer": 1,
+     "explain_ru": "SANS предоставляет Internet Storm Center, NewsBites и @RISK (дайджест новых векторов атак и эксплуатируемых уязвимостей), а также Reading Room. SecurityNewsWire — новостной агрегатор, CIS — MS-ISAC для госорганов, FIRST — сообщество команд реагирования.",
+     "keywords": [["Internet Storm Center", "система раннего предупреждения SANS"], ["@RISK", "еженедельный дайджест уязвимостей"]]},
+    {"type": "mc", "q": "Which security organization brings together computer security incident response teams from government, commercial, and educational organizations to foster cooperation and rapid reaction?",
+     "options": ["FIRST", "MITRE", "Cisco Talos", "SecurityNewsWire"], "answer": 0,
+     "explain_ru": "FIRST (Forum of Incident Response and Security Teams) объединяет CSIRT разных секторов для обмена информацией и быстрого реагирования. MITRE ведёт CVE, Talos — коммерческая TI-команда Cisco, SecurityNewsWire — новостной портал.",
+     "keywords": [["FIRST", "форум команд реагирования на инциденты"], ["incident response team", "команда реагирования (CSIRT)"]]},
+    {"type": "mc", "q": "A SOC needs to transport STIX-formatted threat intelligence to partner organizations over HTTPS. Which standard defines the application layer protocol for this exchange?",
+     "options": ["CybOX", "MISP", "CVE", "TAXII"], "answer": 3,
+     "explain_ru": "TAXII — протокол прикладного уровня для передачи CTI по HTTPS, создан для поддержки STIX. CybOX — схемы описания наблюдаемых событий (входит в STIX), MISP — платформа обмена IOC, CVE — словарь уязвимостей.",
+     "keywords": [["TAXII", "протокол передачи CTI по HTTPS"], ["STIX", "формат описания угроз"]]},
+    {"type": "mc", "q": "A U.S. private company wants to receive and share cyber threat indicators, such as malicious IP addresses, with the federal government in real time at no cost. Which service should it use?",
+     "options": ["MISP", "FireEye Helix", "Automated Indicator Sharing (AIS)", "Cisco Annual Cybersecurity Report"], "answer": 2,
+     "explain_ru": "AIS — бесплатный сервис DHS для обмена индикаторами угроз в реальном времени между правительством США и частным сектором. MISP — открытая платформа ЕС, Helix — коммерческая платформа FireEye, отчёт Cisco — не обмен индикаторами.",
+     "keywords": [["AIS", "Automated Indicator Sharing от DHS"], ["real-time", "в реальном времени"]]},
+    {"type": "mc", "q": "Cisco Talos maintains the security incident detection rule sets for which network security tools?",
+     "options": ["Nessus, Retina, and Core Impact", "Snort.org, ClamAV, and SpamCop", "Nmap, Zenmap, and SuperScan", "Helix, Mandiant, and MISP"], "answer": 1,
+     "explain_ru": "Talos поддерживает наборы правил для Snort.org (IDS/IPS), ClamAV (антивирус) и SpamCop (антиспам). Nessus/Retina — сканеры уязвимостей, Nmap/SuperScan — сканеры портов, Helix/Mandiant относятся к FireEye.",
+     "keywords": [["Cisco Talos", "команда TI Cisco"], ["Snort", "система обнаружения вторжений"]]},
+    {"type": "mc", "q": "A threat intelligence team wants to deploy a honeypot to gather attack data but is concerned that hosting it could put production systems at risk. Which approach best addresses this concern?",
+     "options": ["place the honeypot on the internal user LAN", "run the honeypot on the SIEM server", "host the honeypot in the cloud", "connect the honeypot directly to the core switch"], "answer": 2,
+     "explain_ru": "Хостинг honeypot сам несёт риск, поэтому его размещают в облаке — это изолирует его от production-сети. Остальные варианты, наоборот, приближают приманку к рабочим системам.",
+     "keywords": [["honeypot", "ловушка-приманка"], ["isolate", "изолировать от production"]]},
+    {"type": "mc", "q": "Which cloud-hosted security operations platform from FireEye provides SIEM and SOAR capabilities supported by the Mandiant threat intelligence network?",
+     "options": ["Talos", "Helix", "MISP", "AIS"], "answer": 1,
+     "explain_ru": "Helix — облачная платформа FireEye, объединяющая SIEM и SOAR с поведенческим анализом и разведкой Mandiant. Talos — Cisco, MISP — открытая платформа ЕС, AIS — сервис DHS.",
+     "keywords": [["Helix", "платформа FireEye"], ["Mandiant", "TI-сеть FireEye"]]},
+    {"type": "multi", "q": "A threat intelligence platform aggregates data from many sources. Which three are the major types of threat intelligence data? (Choose three.)",
+     "options": ["indicators of compromise (IOC)", "SOC 2 attestation reports", "tools, techniques, and procedures (TTP)", "bandwidth utilization reports", "reputation information about internet destinations or domains"], "answer": [0, 2, 4],
+     "explain_ru": "Три основных типа данных TI: IOC, TTP (инструменты, техники и процедуры атакующих) и репутация интернет-адресов/доменов. Отчёты SOC 2 и загрузка канала к threat intelligence не относятся.",
+     "keywords": [["IOC", "индикаторы компрометации"], ["TTP", "tools, techniques, procedures"], ["reputation", "репутация доменов/IP"]]},
+    {"type": "multi", "q": "Which three are open standards used to exchange cyber threat intelligence in an automated, machine-readable format? (Choose three.)",
+     "options": ["STIX", "CVE", "TAXII", "AIS", "CybOX", "MISP"], "answer": [0, 2, 4],
+     "explain_ru": "Три стандарта обмена CTI: STIX, TAXII и CybOX. CVE — словарь уязвимостей, AIS — сервис DHS, MISP — платформа, которая использует STIX, но сама стандартом не является.",
+     "keywords": [["STIX", "Structured Threat Information Expression"], ["TAXII", "Trusted Automated Exchange of Indicator Information"], ["CybOX", "Cyber Observable Expression"]]},
+    {"type": "match", "q": "Match the organization to the resource or service it provides.",
+     "pairs": [["SANS", "Internet Storm Center early warning system"], ["MITRE", "list of Common Vulnerabilities and Exposures"], ["SecurityNewsWire", "portal aggregating news on alerts, exploits, and vulnerabilities"], ["(ISC)2", "vendor-neutral education products and career services"], ["CIS", "MS-ISAC warnings and advisories for SLTT governments"]],
+     "explain_ru": "SANS — Internet Storm Center, MITRE — CVE, SecurityNewsWire — новостной агрегатор, (ISC)2 — вендор-нейтральное обучение, CIS — MS-ISAC для госорганов штатов и местных властей.",
+     "keywords": [["MS-ISAC", "центр обмена информацией для SLTT"], ["(ISC)2", "организация сертификации и обучения"]]},
+    {"type": "match", "q": "Match the threat intelligence term to its description.",
+     "pairs": [["STIX", "specifications for exchanging cyber threat information between organizations"], ["MISP", "open-source EU-supported platform for sharing indicators of compromise"], ["TIP", "centralizes threat data collected from numerous sources and formats"], ["Honeypot", "simulated network or server designed to attract attackers"], ["CVE", "dictionary of common identifiers for known vulnerabilities"]],
+     "explain_ru": "STIX — спецификации обмена CTI, MISP — открытая платформа обмена IOC (ЕС), TIP — централизует данные из разных источников, honeypot — приманка, CVE — словарь идентификаторов уязвимостей.",
+     "keywords": [["TIP", "threat intelligence platform"], ["MISP", "Malware Information Sharing Platform"]]}
+  ]
+}

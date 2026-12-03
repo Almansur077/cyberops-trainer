@@ -1,0 +1,210 @@
+{
+  "id": "M27",
+  "att": 2,
+  "title_en": "Digital Forensics and Incident Analysis and Response",
+  "title_ru": "Цифровая криминалистика, анализ инцидентов и реагирование",
+  "summary_ru": "Финальный модуль: как собирать и хранить доказательства (порядок волатильности RFC 3227, chain of custody, NIST 800-86), как атрибутировать атаку (TTP, MITRE ATT&CK), как разбирать атаку моделями Cyber Kill Chain и Diamond Model, как реагировать по NIST 800-61r2 и как восстанавливаться после катастроф (DRP, BCP, RTO/RPO). Очень частая тема экзамена — шаги Kill Chain, фазы NIST и элементы Diamond Model.",
+  "theory": [
+    {
+      "h_ru": "Цифровая криминалистика и её 4 фазы",
+      "h_en": "Digital Forensics and the Digital Forensics Process",
+      "ru": "**Digital forensics** — восстановление и исследование информации на цифровых устройствах в связи с преступлениями. **Indicators of compromise (IOC)** — доказательства, что инцидент произошёл (данные на дисках, в RAM, pcap, логи); их надо сохранять для анализа и атрибуции.\nРасследования бывают **private** (внутренние нарушения сотрудников) и **public** (с участием правоохранительных органов). Регуляторы требуют действий при утечках: например, по **HIPAA** при утечке данных > 500 пациентов в штате нужно уведомить ещё и СМИ — криминалистика определяет, кого затронуло. Уничтожение доказательств может привести к уголовной ответственности.\n**NIST SP 800-86** рекомендует 4 фазы:\n1. **Collection** — найти источники и получить, обработать, сохранить данные без повреждения;\n2. **Examination** — извлечь значимое (распаковка, расшифровка, отсев лишнего);\n3. **Analysis** — сделать выводы, задокументировать людей, места, время, события, коррелировать источники;\n4. **Reporting** — беспристрастный отчёт, альтернативные объяснения, ограничения, следующие шаги.",
+      "en": "Digital forensics is the recovery and investigation of information on digital devices related to criminal activity, and indicators of compromise must be preserved for analysis and attribution. NIST SP 800-86 describes four phases: collection, examination, analysis, and reporting. Analysis draws conclusions and correlates data from multiple sources, while reporting should be impartial and include limitations and alternative explanations.",
+      "terms": [["Digital forensics", "цифровая криминалистика"], ["Indicator of compromise (IOC)", "индикатор компрометации"], ["NIST SP 800-86", "руководство по форензике в реагировании на инциденты"], ["Examination", "извлечение значимых данных"], ["Analysis", "выводы и корреляция"]]
+    },
+    {
+      "h_ru": "Типы доказательств и порядок волатильности",
+      "h_en": "Types of Evidence and Evidence Collection Order",
+      "ru": "Юридически доказательства бывают **direct** (точно были у обвиняемого или показания очевидца) и **indirect**. Дальше:\n- **Best evidence** — в **оригинальном** состоянии (диски обвиняемого, архивы, доказуемо неизменённые);\n- **Corroborating evidence** — **подтверждает** вывод, сделанный по best evidence;\n- **Indirect (circumstantial)** — вместе с другими фактами формирует гипотезу (например, что человек совершал похожие преступления).\n**IETF RFC 3227** — собирать от **самого волатильного к наименее волатильному**:\n1. регистры, кэш;\n2. таблица маршрутизации, ARP-кэш, таблица процессов, статистика ядра, RAM;\n3. временные файловые системы;\n4. энергонезависимые носители (фиксированные и съёмные);\n5. удалённые логи и данные мониторинга;\n6. физические соединения и топология;\n7. архивные носители, ленты, бэкапы.\nТакже записывают детали систем: кто имеет доступ, конфигурацию железа и ПО.",
+      "en": "Best evidence is evidence in its original, unaltered state; corroborating evidence supports an assertion developed from best evidence; indirect (circumstantial) evidence establishes a hypothesis in combination with other facts. IETF RFC 3227 directs collectors to gather evidence from the most volatile to the least volatile. Registers and cache come first, and archival media such as backup tapes come last.",
+      "terms": [["Best evidence", "наилучшее (оригинальное) доказательство"], ["Corroborating evidence", "подтверждающее доказательство"], ["Indirect / circumstantial evidence", "косвенное доказательство"], ["Order of volatility", "порядок волатильности"], ["RFC 3227", "руководство IETF по сбору цифровых доказательств"]]
+    },
+    {
+      "h_ru": "Chain of custody и целостность данных",
+      "h_en": "Chain of Custody and Data Integrity and Preservation",
+      "ru": "Защита может заявить, что доказательства подделаны после сбора. Поэтому нужна строгая **chain of custody (цепочка хранения)** — сбор, обращение и безопасное хранение. Фиксируют:\n- кто обнаружил и собрал доказательство;\n- все детали обращения: время, место, люди;\n- кто основной ответственный, когда назначен и когда сменился хранитель;\n- кто имел физический доступ во время хранения (минимум людей).\nВ NIST IR также: место хранения, идентификаторы (серийный номер, MAC, hostname, IP), данные участников, время/дата сбора и каждого обращения.\n**Data integrity and preservation**: анализ только на **копиях** (bit-level), оригинал архивируется; не открывать файлы на оригинале (меняются timestamps); процесс копирования документируется; сравнение образов (хэши) показывает подделку. Для RAM — спецсредства **до** выключения. Пользователям **нельзя** выключать/отключать заражённые машины без указания службы безопасности.",
+      "en": "Chain of custody documents the collection, handling, and secure storage of evidence: who collected it, when and where it was handled, who was responsible, and who had access. Analysis should be performed only on bit-level copies so the original remains unaltered and timestamps are preserved. Volatile memory must be captured with special tools before a device is powered off.",
+      "terms": [["Chain of custody", "цепочка хранения доказательств"], ["Bit-level copy", "побитовая копия диска"], ["Timestamp", "метка времени файла"], ["Data preservation", "сохранение данных в исходном виде"]]
+    },
+    {
+      "h_ru": "Атрибуция атаки и MITRE ATT&CK",
+      "h_en": "Attack Attribution and the MITRE ATT&CK Framework",
+      "ru": "**Threat attribution** — определение лица, организации или государства, ответственного за атаку. Должна быть основана на **систематическом исследовании доказательств**; догадки о мотивах не должны искажать расследование.\nКоманда сопоставляет **TTP (Tactics, Techniques, Procedures)** инцидента с известными атаками через threat intelligence. Помогают: расположение исходных хостов/доменов, особенности кода малвари, инструменты. Для **внутренних** угроз важен asset management: IP, MAC, **DHCP-логи**, **AAA-логи** (кто к чему и когда обращался).\n**MITRE ATT&CK** — глобальная база знаний о **поведении атакующих** (а не о самой атаке), основанная на реальных атаках:\n- **Tactics** — технические цели атакующего;\n- **Techniques** — как цели достигаются;\n- **Procedures** — конкретные задокументированные действия.\nПример — анализ ransomware в песочнице **ANY.RUN** с матрицей ATT&CK.",
+      "en": "Threat attribution identifies the individual, organization, or nation responsible for an attack through systematic, evidence-based investigation. Investigators correlate tactics, techniques, and procedures (TTP) with known exploits using threat intelligence. The MITRE ATT&CK Framework is a global knowledge base of adversary behavior that maps attack steps to a matrix of tactics (goals), techniques (how goals are achieved), and procedures (specific real-world actions).",
+      "terms": [["Threat attribution", "атрибуция — установление виновника"], ["TTP", "тактики, техники и процедуры"], ["MITRE ATT&CK", "база знаний о поведении атакующих"], ["AAA logs", "логи аутентификации/авторизации/учёта"]]
+    },
+    {
+      "h_ru": "Cyber Kill Chain (Lockheed Martin)",
+      "h_en": "The Cyber Kill Chain",
+      "ru": "**Lockheed Martin** создала модель из **7 шагов**; цель защитника — остановить атаку **как можно раньше**. Если цепь разорвана на любом шаге — атака сорвана; атакующий успешен, только завершив шаг 7.\n1. **Reconnaissance** — сбор информации, выбор целей (email-адреса, соцсети, пресс-релизы, сканирование IP/портов). Защита: анализ веб-логов, playbooks для выявления разведки.\n2. **Weaponization** — создание «оружия» из найденных уязвимостей (weaponizer, документ-приманка, бэкдор, C2-инфраструктура; zero-day). Защита: актуальные IDS-сигнатуры, анализ малвари.\n3. **Delivery** — доставка: сайт, USB, email-вложение. Защита: блокировать доставку, собирать email/веб-логи.\n4. **Exploitation** — эксплуатация уязвимости (приложения, ОС, пользователи; adversary-triggered или victim-triggered). Защита: обучение, безопасный код, hardening, сканирование.\n5. **Installation** — **бэкдор/персистентность** (webshell, сервисы, AutoRun-ключи, подмена timestamp). Защита: HIPS, аудит эндпоинтов.\n6. **Command and Control (C2/CnC)** — канал управления; хост «бикает» наружу (web, DNS, email, IRC). **Последний шанс** заблокировать операцию: блок C2, изоляция Dynamic DNS.\n7. **Actions on Objectives** — цель: кража данных, DDoS, спам, майнинг; lateral movement, эскалация привилегий. Удалить атакующего крайне сложно.",
+      "en": "The Cyber Kill Chain, developed by Lockheed Martin, has seven steps: reconnaissance, weaponization, delivery, exploitation, installation, command and control, and actions on objectives. Defenders aim to detect and stop an attack as early as possible because breaking any link stops the intrusion. Installation establishes a persistent backdoor, and command and control is the defender's last chance to block the operation before the attacker acts on objectives.",
+      "terms": [["Reconnaissance", "разведка"], ["Weaponization", "создание вредоносного инструмента"], ["Delivery", "доставка"], ["Exploitation", "эксплуатация уязвимости"], ["Installation", "установка бэкдора, закрепление"], ["Command and Control (C2)", "канал управления"], ["Actions on Objectives", "достижение цели"]]
+    },
+    {
+      "h_ru": "Diamond Model of Intrusion Analysis",
+      "h_en": "The Diamond Model of Intrusion Analysis",
+      "ru": "Модель описывает **событие (event)** — ограниченную во времени активность на конкретном шаге, где **adversary использует capability через infrastructure против victim**.\nЧетыре **core features**:\n- **Adversary** — ответственные за вторжение;\n- **Capability** — инструмент или техника атаки (например, малварь);\n- **Infrastructure** — сетевой путь(и) для установления и поддержки C2 над capability (например, email, IP, домены);\n- **Victim** — цель; может затем стать частью инфраструктуры.\n**Meta-features**: **Timestamp** (начало/конец), **Phase** (аналог шага Kill Chain), **Result** (что получил — нарушение C, I, A), **Direction** (Adversary→Infrastructure, Infrastructure→Victim и обратно), **Methodology** (тип события: port scan, phishing, SYN flood), **Resources** (ПО, знания, пароли, деньги, доступ).\n**Pivoting**: от жертвы к малвари → C2-доменам → IP → адверсарию и другим жертвам. События связываются в **activity thread** и накладываются на Kill Chain (вертикально по цепи, горизонтальный pivot к новой жертве).",
+      "en": "The Diamond Model represents an intrusion event in which an adversary uses a capability over infrastructure against a victim. The four core features are adversary, capability, infrastructure, and victim, and meta-features include timestamp, phase, result, direction, methodology, and resources. Analysts pivot across the diamond, and threads of events can be mapped onto the Cyber Kill Chain.",
+      "terms": [["Adversary", "противник"], ["Capability", "инструмент/техника атаки"], ["Infrastructure", "инфраструктура — сетевые пути для C2"], ["Victim", "жертва"], ["Meta-features", "метапризнаки (timestamp, phase, result, direction, methodology, resources)"], ["Pivoting", "переход от одного элемента события к другому"]]
+    },
+    {
+      "h_ru": "Создание возможностей реагирования: CSIRC, участники, CMMC",
+      "h_en": "Establishing an Incident Response Capability",
+      "ru": "**Incident response** — методы, политики, процедуры реагирования; цели — ограничить ущерб, оценить его, восстановиться. Основа — **NIST SP 800-61r2 «Computer Security Incident Handling Guide»** (независим от платформ/ОС).\nПервый шаг — создать **CSIRC (computer security incident response capability)** через:\n- **Policy elements**: заявление о поддержке руководства, цели, область, определения, роли и полномочия, приоритеты серьёзности, метрики, формы отчётов;\n- **Plan elements**: миссия, стратегии и цели, **одобрение высшего руководства**, подход, коммуникации, метрики, место в организации;\n- **Procedure elements**: технические процессы, техники, формы, чек-листы = **SOP**; снижают ошибки под стрессом.\n**Stakeholders**: Management, Information Assurance (меняет правила firewall), IT Support, **Legal** (законность, доказательства, суд), Public Affairs/Media, **HR** (дисциплинарные меры), Business Continuity Planners, Physical Security and Facilities.\n**CMMC** — сертификация подрядчиков **Министерства обороны США**: 17 доменов, 5 уровней (для incident response — 4 уровня, 2–5). Уровень 4 — использование TTP и SOC 24/7; уровень 5 — систематическая форензика и автоматические ответы.",
+      "en": "NIST SP 800-61r2 provides incident handling guidelines independent of hardware, operating systems, protocols, or applications. The first step is to establish a computer security incident response capability (CSIRC) through policies, plans, and procedures; procedures are typically standard operating procedures (SOPs). Stakeholders include management, information assurance, IT support, legal, public affairs, human resources, business continuity planners, and physical security. CMMC certifies the cybersecurity maturity of organizations that work for the U.S. Department of Defense.",
+      "terms": [["CSIRC", "возможность реагирования на инциденты"], ["CSIRT", "команда реагирования на инциденты"], ["SOP", "стандартная операционная процедура"], ["NIST SP 800-61r2", "руководство по обработке инцидентов"], ["CMMC", "сертификация зрелости кибербезопасности подрядчиков DoD"]]
+    },
+    {
+      "h_ru": "Жизненный цикл NIST: подготовка и обнаружение",
+      "h_en": "NIST Incident Response Life Cycle: Preparation, Detection and Analysis",
+      "ru": "Четыре фазы NIST: **Preparation → Detection and Analysis → Containment, Eradication, and Recovery → Post-Incident Activities** (фаза 3 может возвращаться к 2; цикл самосовершенствуется).\n**Preparation**: создать и обучить CSIRT, закупить инструменты (форензика, снифферы, запасные ПК), контакты, issue tracking, оценка рисков, обучение пользователей; ресурсы — список критичных активов, схемы сети, порты, **хэши критичных файлов**, baseline, чистые образы ОС. **Jump kit** — переносной набор (ноутбук с ПО, носители) — регулярно проверять.\n**Detection and Analysis**:\n- **Attack vectors**: Web, Email, Loss or Theft, Impersonation, **Attrition** (brute force), Media (съёмные носители);\n- обнаружение автоматическое (антивирус, IDS) и ручное (жалобы пользователей) — **самая сложная фаза**;\n- **Precursor** — признак, что инцидент **может произойти** (ответ на port scan в логах, новая уязвимость веб-сервера);\n- **Indicator** — инцидент **уже произошёл/идёт** (заражённый хост, много неудачных логинов, IDS-алерт);\n- анализ: не все индикаторы точны; помогает профилирование; **scoping** — какие системы затронуты, кто источник, как идёт;\n- **incident notification**: CIO, глава ИБ, владелец системы, HR, PR, юристы, US-CERT (для федеральных), полиция.",
+      "en": "The NIST incident response life cycle has four phases: preparation; detection and analysis; containment, eradication, and recovery; and post-incident activities. Preparation creates and trains the CSIRT and acquires tools, often including a jump kit. A precursor is a sign that an incident might occur in the future, while an indicator is a sign that an incident may have occurred or is occurring. Common attack vectors include web, email, loss or theft, impersonation, attrition, and media.",
+      "terms": [["Jump kit", "переносной набор для реагирования"], ["Precursor", "предвестник — инцидент может произойти"], ["Indicator", "индикатор — инцидент уже произошёл/происходит"], ["Attrition", "атака перебором (brute force)"], ["Scoping", "определение масштаба инцидента"]]
+    },
+    {
+      "h_ru": "Сдерживание, устранение, восстановление и пост-инцидентные действия",
+      "h_en": "Containment, Eradication, and Recovery; Post-Incident Activities",
+      "ru": "**Containment strategy** готовят заранее для каждого типа инцидента; критерии: время и ресурсы, сохранение доказательств, можно ли перенаправить атакующего в **sandbox**, влияние на доступность, эффективность. Осторожно: отключение хоста от сети может заставить малварь стереть/зашифровать данные.\n**Evidence**: для суда — по правилам, с chain of custody.\n**Attacker identification** — **вторично** по отношению к сдерживанию и восстановлению. Способы: базы инцидентов (например, **VERIS community database**), проверка IP атакующего, поиск в интернете, мониторинг каналов вроде IRC (это лишь «зацепки», не факты).\n**Eradication/recovery**: сначала найти все хосты для исправления, удалить малварь и скомпрометированные учётки, закрыть уязвимости; восстановить из чистых бэкапов или переустановить, обновить, сменить пароли.\n**Post-Incident**: **lessons learned** встреча — что произошло, следовали ли процедурам, что делать иначе, какие precursors/indicators отслеживать. Данные должны быть **actionable**; объективная и субъективная оценка. **Хранение доказательств** зависит от: prosecution (до конца судов), типа данных (email ~90 дней, данные инцидента ~3 года+), стоимости. **Обмен информацией**: планировать заранее, консультироваться с юристами, автоматизировать, делиться через **VERIS**.",
+      "en": "Containment strategies should be defined before an incident and consider time, resources, evidence preservation, sandbox redirection, and service availability. Identifying the attacker is secondary to containing, eradicating, and recovering, and incident databases such as the VERIS community database can help. After the incident, a lessons-learned meeting reviews effectiveness and identifies hardening, and evidence retention depends on prosecution, data type, and cost.",
+      "terms": [["Containment", "сдерживание (изоляция)"], ["Eradication", "устранение угрозы"], ["VERIS", "Vocabulary for Event Recording and Incident Sharing — база/словарь инцидентов"], ["Lessons learned", "разбор полётов после инцидента"], ["Evidence retention", "срок хранения доказательств"]]
+    },
+    {
+      "h_ru": "Disaster recovery и business continuity",
+      "h_en": "Disaster Recovery",
+      "ru": "**Disaster** — природное или антропогенное событие, повреждающее активы и мешающее работе.\n- Natural: geological (землетрясения, цунами), meteorological (ураганы, снег), health (пандемии), miscellaneous (пожары, наводнения, солнечные бури).\n- Human-caused: labor (забастовки), sociopolitical (вандализм, терроризм, война), materials (разливы опасных веществ), utility disruptions (отключения электроэнергии и связи).\n**DRP** применяется **во время** катастрофы: оценить, спасти, починить, восстановить. Отвечает на вопросы: кто, что нужно, где, какой процесс, почему критичен.\n**DR controls**: **preventive** (предотвратить), **detective** (обнаружить), **corrective** (восстановить).\n**BCP** шире DRP: перевод критичных систем на другую площадку, работа «в обход». Начинается с **BIA (business impact analysis)**: **RTO** — максимально допустимое время простоя; **RPO** — в слайдах «average lifespan of an asset before it fails» (обычно — допустимая потеря данных во времени); **MTTR** — среднее время ремонта; **MTBF** — среднее время между отказами.\nNIST шаги BCP: policy statement → BIA → calculate risk → preventative controls → recovery strategies → contingency plan → test → maintain.\nУчения: **tabletop** (обсуждение за столом, ничего не запускается) → **functional test** (проверка отдельных частей) → **operational exercise** (полная симуляция с прерыванием сервисов).",
+      "en": "A disaster recovery plan covers activities to assess, salvage, repair, and restore damaged facilities or assets, and DR controls are preventive, detective, or corrective. A business continuity plan is broader than a DRP and begins with a business impact analysis that considers RTO, RPO, MTTR, and MTBF. Plans are exercised with tabletop exercises (discussion only), functional tests (specific aspects), and full operational exercises that interrupt services.",
+      "terms": [["DRP", "план аварийного восстановления"], ["BCP", "план непрерывности бизнеса"], ["BIA", "анализ влияния на бизнес"], ["RTO", "максимально допустимое время простоя"], ["MTTR", "среднее время ремонта"], ["MTBF", "среднее время между отказами"], ["Tabletop exercise", "штабное учение (обсуждение)"]]
+    }
+  ],
+  "tables": [
+    {"title": "Cyber Kill Chain", "head": ["Step", "Attacker does", "SOC defense"], "rows": [["1 Reconnaissance", "собирает email, соцсети, сканирует IP/порты", "веб-логи, playbooks на разведку"], ["2 Weaponization", "готовит эксплойт + бэкдор (weaponizer)", "IDS-сигнатуры, анализ малвари"], ["3 Delivery", "email-вложение, USB, сайт", "блок доставки, email/web-логи"], ["4 Exploitation", "эксплуатирует уязвимость", "обучение, secure code, hardening"], ["5 Installation", "webshell, AutoRun, сервисы — persistence", "HIPS, аудит эндпоинтов"], ["6 Command and Control", "канал C2 через web/DNS/email/IRC", "последний шанс: блок C2, Dynamic DNS"], ["7 Actions on Objectives", "кража данных, DDoS, lateral movement", "playbook IR, форензика, pcap"]]},
+    {"title": "Order of volatility (RFC 3227)", "head": ["#", "Evidence", "Volatility"], "rows": [["1", "Memory registers, caches", "самое волатильное"], ["2", "Routing table, ARP cache, process table, kernel statistics, RAM", ""], ["3", "Temporary file systems", ""], ["4", "Non-volatile media (fixed and removable)", ""], ["5", "Remote logging and monitoring data", ""], ["6", "Physical interconnections and topologies", ""], ["7", "Archival media, tape, backups", "наименее волатильное"]]},
+    {"title": "NIST SP 800-61r2 incident response life cycle", "head": ["Phase", "Key activities", "Keywords"], "rows": [["Preparation", "создать и обучить CSIRT, инструменты, jump kit", "policy, plan, SOP"], ["Detection and Analysis", "precursors/indicators, валидация, scoping, уведомления", "attack vectors, IDS alert"], ["Containment, Eradication, and Recovery", "изолировать, сохранить evidence, удалить, восстановить", "chain of custody, VERIS"], ["Post-Incident Activities", "lessons learned, метрики, хранение доказательств", "lessons-based hardening"]]}
+  ],
+  "labs": [
+    {
+      "name": "27.1.12 Lab — Gather System Information After an Incident",
+      "ru": "В лабе мы собирали волатильную информацию с Linux-системы сразу после инцидента (по порядку волатильности RFC 3227) и записывали её в один файл отчёта через >>: время, сведения о системе, интерфейсы, сетевые соединения, процессы, таблицу маршрутизации. Затем смотрели логи: /var/log/auth.log (входы, sudo, SSH), /var/log/btmp (неудачные входы, читается только root) и /var/log/wtmp (входы и перезагрузки) через last. Для целостности посчитали SHA-256 хэши отчёта и копий логов.",
+      "cmds": ["echo Incident Investigator Report > report.txt", "date >> report.txt", "uname -a >> report.txt", "ifconfig -a / ip addr", "netstat -ano / ss -tunap", "ps axu", "route -n / ip route", "cat /var/log/auth.log | less", "last -f /var/log/btmp", "last -f /var/log/wtmp", "sha256sum report.txt"]
+    },
+    {
+      "name": "27.3.5 Lab — Attack Analysis",
+      "ru": "В лабе мы проверяли MD5-хэши (IOC) из алертов IPS в онлайн-песочнице ANY.RUN и классифицировали файлы как malicious, suspicious или benign. Для вредоносных файлов изучали дерево процессов, текстовый отчёт (SHA-256), граф процессов и матрицу MITRE ATT&CK. Нашли AsyncRAT (тактики Execution, Persistence — Registry Run Keys/Startup Folder) и RedLine Stealer (Credential Access, Discovery, Collection — кража паролей из браузеров).",
+      "cmds": ["ANY.RUN sandbox (поиск по MD5)", "MITRE ATT&CK matrix"]
+    },
+    {
+      "name": "27.4.12 Lab — Incident Handling",
+      "ru": "В лабе мы формулировали вопросы для каждой фазы NIST SP 800-61 (preparation; detection and analysis; containment, eradication and recovery; post-incident activity) для двух сценариев: червь с DDoS-агентом, распространяющийся через USB и общие папки, и несанкционированный доступ к зарплатным данным в больнице с распределёнными CSIRT и MSSP. Использовали Diamond Model, Cyber Kill Chain и запись инцидента в VERIS; обсуждали изоляцию хостов, сохранение памяти, chain of custody и lessons learned.",
+      "cmds": []
+    },
+    {
+      "name": "27.5.14 Lab — Recommend Disaster Recovery Measures",
+      "ru": "В лабе мы анализировали три катастрофы для онлайн-сервиса репетиторства с облачным ЦОД: природную (ураган), DDoS-атаку и потерю данных. Рекомендовали меры: резервный регион/площадка с DNS failover, заданные RTO и RPO; DDoS-защита, CDN, rate limiting и WAF; бэкапы по правилу 3-2-1 и point-in-time recovery. Вывод: нужны BIA, тестирование плана (tabletop и функциональные учения) и регулярное обновление.",
+      "cmds": []
+    }
+  ],
+  "traps": [
+    "Порядок Kill Chain: Recon → Weaponization → Delivery → Exploitation → Installation → C2 → Actions on Objectives. Бэкдор/persistence = Installation, а не Exploitation.",
+    "Diamond Model: infrastructure — это сетевой путь/C2 (email, IP, домены), capability — инструмент (малварь). Timestamp, phase, result, direction, methodology, resources — meta-features, не core.",
+    "Precursor = инцидент МОЖЕТ произойти (port scan, новая уязвимость); indicator = УЖЕ произошёл/идёт (IDS-алерт, заражённый хост, много неудачных логинов).",
+    "Собирать доказательства от самого волатильного (регистры, кэш, RAM) к наименее (бэкапы, ленты). Анализировать только копии.",
+    "Identifying attackers — вторично по отношению к containment/eradication/recovery. Lessons learned — фаза Post-Incident.",
+    "BCP шире DRP. RTO — допустимое время простоя; MTTR — время ремонта; MTBF — время между отказами. Tabletop — только обсуждение."
+  ],
+  "questions": [
+    {
+      "type": "mc",
+      "q": "A cybersecurity analyst arrives at a compromised server that is still running. According to IETF RFC 3227, which evidence should be collected first?",
+      "options": ["temporary file systems", "CPU registers and cache", "remote logging and monitoring data", "fixed non-volatile media"],
+      "answer": 1,
+      "explain_ru": "RFC 3227 — от самого волатильного к наименее: registers и cache первыми, затем routing/ARP/process table/RAM, temporary file systems, non-volatile media, remote logs, топология, архивы.",
+      "keywords": [["order of volatility", "порядок волатильности"], ["RFC 3227", "руководство по сбору доказательств"]]
+    },
+    {
+      "type": "mc",
+      "q": "Which step of the NIST SP 800-86 digital forensics process involves drawing conclusions from the data and correlating data from multiple sources?",
+      "options": ["collection", "examination", "reporting", "analysis"],
+      "answer": 3,
+      "explain_ru": "Analysis — выводы, документирование людей/мест/времени/событий, корреляция источников. Collection — сбор, examination — извлечение значимого (расшифровка, отсев), reporting — беспристрастный отчёт.",
+      "keywords": [["analysis", "анализ — выводы и корреляция"], ["examination", "извлечение данных"]]
+    },
+    {
+      "type": "mc",
+      "q": "Investigators seize the hard drive used by a suspect and can prove that its contents have not been altered. What type of evidence is this?",
+      "options": ["corroborating evidence", "best evidence", "indirect evidence", "volatile evidence"],
+      "answer": 1,
+      "explain_ru": "Best evidence — доказательство в оригинальном состоянии (носители обвиняемого, доказуемо неизменённые архивы). Corroborating подтверждает выводы по best evidence, indirect (circumstantial) работает только вместе с другими фактами.",
+      "keywords": [["best evidence", "оригинальное доказательство"], ["corroborating evidence", "подтверждающее"]]
+    },
+    {
+      "type": "mc",
+      "q": "During an investigation, an analyst finds that the attacker added a webshell to the web server and created new AutoRun registry keys to maintain access after reboots. Which step of the Cyber Kill Chain does this represent?",
+      "options": ["exploitation", "command and control", "installation", "delivery"],
+      "answer": 2,
+      "explain_ru": "Installation — установка бэкдора и точек закрепления (webshell, сервисы, AutoRun), переживающих перезагрузку. Exploitation — сам взлом уязвимости, C2 — канал управления, delivery — доставка оружия.",
+      "keywords": [["installation", "закрепление, бэкдор"], ["persistence", "постоянный доступ"]]
+    },
+    {
+      "type": "mc",
+      "q": "An analyst notices that an internal host repeatedly sends HTTP POST messages to an external IP address associated with a dynamic DNS domain and receives instructions in the responses. Which Cyber Kill Chain step is occurring?",
+      "options": ["actions on objectives", "command and control", "weaponization", "reconnaissance"],
+      "answer": 1,
+      "explain_ru": "Command and Control — заражённый хост «бикает» к контроллеру в интернете и получает команды (web, DNS, email, IRC). Это последний шанс защитника заблокировать операцию до actions on objectives.",
+      "keywords": [["command and control (C2)", "канал управления"], ["beacon", "периодический сигнал к контроллеру"]]
+    },
+    {
+      "type": "mc",
+      "q": "In the Diamond Model of Intrusion Analysis, which core feature describes the network path used by adversaries to establish and maintain command and control over their capabilities?",
+      "options": ["capability", "victim", "adversary", "infrastructure"],
+      "answer": 3,
+      "explain_ru": "Infrastructure — сетевые пути для C2 (email, IP-адреса, домены). Capability — инструмент или техника (малварь), adversary — атакующий, victim — цель.",
+      "keywords": [["infrastructure", "инфраструктура (сетевой путь)"], ["capability", "инструмент атаки"]]
+    },
+    {
+      "type": "mc",
+      "q": "After a ransomware incident has been eradicated, the CSIRT meets with all involved parties to discuss what happened, whether procedures were adequate, and what should be done differently next time. Which NIST incident response phase is this?",
+      "options": ["post-incident activities", "detection and analysis", "preparation", "containment, eradication, and recovery"],
+      "answer": 0,
+      "explain_ru": "Lessons learned встреча — часть Post-Incident Activities: документирование, рекомендации и lessons-based hardening. Preparation — обучение CSIRT и инструменты до инцидента.",
+      "keywords": [["lessons learned", "разбор после инцидента"], ["post-incident activities", "пост-инцидентная фаза"]]
+    },
+    {
+      "type": "mc",
+      "q": "A log entry shows that the organization's web server responded to a port scan from an unknown external host. No compromise has been confirmed. How should this sign be classified according to NIST?",
+      "options": ["indicator", "attrition", "precursor", "false positive"],
+      "answer": 2,
+      "explain_ru": "Precursor — признак, что инцидент может произойти в будущем (ответ на port scan, новая уязвимость). Indicator — инцидент уже произошёл или идёт. Attrition — вектор атаки перебором.",
+      "keywords": [["precursor", "предвестник инцидента"], ["indicator", "признак уже произошедшего инцидента"]]
+    },
+    {
+      "type": "multi",
+      "q": "Which two pieces of information should be documented to maintain the chain of custody for collected evidence? (Choose two.)",
+      "options": ["who discovered and collected the evidence", "the CVSS score of the exploited vulnerability", "the time and date the evidence was collected and each time it was handled", "the suspected motive of the threat actor", "the MITRE ATT&CK tactic used by the attacker"],
+      "answer": [0, 2],
+      "explain_ru": "Chain of custody фиксирует, кто собрал доказательство, кто отвечал и имел доступ, где оно хранилось и когда с ним обращались. CVSS, мотив и тактика ATT&CK к цепочке хранения не относятся.",
+      "keywords": [["chain of custody", "цепочка хранения доказательств"], ["handling", "обращение с доказательством"]]
+    },
+    {
+      "type": "multi",
+      "q": "Which three are meta-features of the Diamond Model of Intrusion Analysis? (Choose three.)",
+      "options": ["timestamp", "capability", "phase", "victim", "result", "adversary"],
+      "answer": [0, 2, 4],
+      "explain_ru": "Meta-features: timestamp, phase, result, direction, methodology, resources. Adversary, capability, infrastructure, victim — core features (вершины ромба).",
+      "keywords": [["meta-features", "метапризнаки"], ["core features", "основные вершины ромба"]]
+    },
+    {
+      "type": "match",
+      "q": "Match the Cyber Kill Chain step to the attacker activity.",
+      "pairs": [["reconnaissance", "harvests email addresses and identifies employees on social media"], ["weaponization", "couples an exploit with a backdoor using an automated tool"], ["delivery", "sends a malicious email attachment or USB drive to the target"], ["exploitation", "triggers a vulnerability when the victim opens the attachment"], ["actions on objectives", "moves laterally and exfiltrates data"]],
+      "explain_ru": "Recon — сбор сведений; weaponization — создание оружия (weaponizer, бэкдор); delivery — доставка; exploitation — срабатывание уязвимости; actions on objectives — достижение цели (кража данных, lateral movement).",
+      "keywords": [["weaponization", "создание оружия"], ["actions on objectives", "действия по достижению цели"]]
+    },
+    {
+      "type": "match",
+      "q": "Match the business continuity or disaster recovery term to its description.",
+      "pairs": [["RTO", "maximum tolerable time a system can be unavailable after a disaster"], ["MTTR", "average time required to repair a failed component"], ["MTBF", "average time that elapses between one failure and the next"], ["BIA", "identifies critical business processes and the consequences of their interruption"], ["tabletop exercise", "participants discuss a scenario without invoking actual procedures"]],
+      "explain_ru": "RTO — допустимое время простоя; MTTR — среднее время ремонта; MTBF — среднее время между отказами; BIA — первый шаг BCP; tabletop — учение-обсуждение, в отличие от functional test и operational exercise.",
+      "keywords": [["RTO", "Recovery Time Objective"], ["BIA", "Business Impact Analysis"]]
+    }
+  ]
+}

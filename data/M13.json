@@ -1,0 +1,175 @@
+{
+  "id": "M13",
+  "att": 1,
+  "title_en": "Access Control",
+  "title_ru": "Управление доступом",
+  "summary_ru": "Модуль о контроле доступа: физические, логические и административные меры, AAA (аутентификация, авторизация, учёт), факторы аутентификации и MFA, модели доступа (DAC, MAC, RBAC, ABAC, rule-based, TAC), Zero Trust и NAC, управление учётными записями и правами на файлы, протоколы аутентификации и сравнение TACACS+ и RADIUS. Очень «экзаменационный» модуль: таблицы моделей доступа и TACACS+/RADIUS спрашивают почти всегда.",
+  "theory": [
+    {
+      "h_ru": "Физические, логические и административные меры",
+      "h_en": "Physical, Logical and Administrative Access Controls",
+      "ru": "- **Physical** — реальные барьеры от физического контакта с системами: охрана, заборы, датчики движения, замки для ноутбуков, запертые двери, **swipe cards**, собаки, видеокамеры, **mantrap** (шлюз, пропускающий по одному и задерживающий непрошенных), сигнализация.\n- **Logical (technical)** — аппаратные и программные решения: шифрование, смарт-карты, пароли, биометрия, **ACL**, протоколы, firewalls, роутеры, IDS, **clipping levels** (допустимый порог ошибок до тревоги).\n- **Administrative** — политики и процедуры, сфокусированы на людях и бизнес-практиках: policies (заявления о намерениях), procedures (подробные шаги), hiring practices, **background checks**, data classification, security training, reviews (оценка работы).",
+      "en": "Physical access controls are real barriers such as guards, fences, locks, swipe cards, cameras and mantraps. Logical access controls are hardware and software solutions such as encryption, smart cards, passwords, biometrics, ACLs, firewalls, IDS and clipping levels. Administrative access controls are policies and procedures focused on personnel and business practices, such as background checks, data classification and security training.",
+      "terms": [["Mantrap", "шлюз-ловушка на входе"], ["Clipping level", "порог допустимых ошибок до тревоги"], ["Background check", "проверка биографии сотрудника"]]
+    },
+    {
+      "h_ru": "AAA, идентификация и федеративная идентичность",
+      "h_en": "AAA; Identification; Federated Identity Management",
+      "ru": "**AAA**:\n- **Authentication** — проверяет, кто ты;\n- **Authorization** — определяет, к каким ресурсам и с какими операциями есть доступ (часто через **ACL**, может ограничивать и по времени);\n- **Accounting** — учитывает, что пользователь делал: к чему обращался, сколько времени, какие изменения.\nАналогия — кредитная карта: кто может пользоваться, сколько можно тратить, что куплено.\n**Identification** — уникальный идентификатор связывает субъекта с его действиями; чаще всего — **username** (также PIN, смарт-карта, биометрия).\n**Federated identity management** — несколько организаций позволяют использовать одни учётные данные (вход через соцсети → **single sign-on** в вебе). Минус — каскадный эффект при взломе; защищают привязкой входа к **авторизованному устройству**.",
+      "en": "AAA consists of authentication (who you are), authorization (what you can access and do) and accounting (what you did), like a credit card. Identification uses a unique identifier, most commonly a username. Federated identity management lets multiple enterprises share credentials, enabling web single sign-on, but increases the risk of cascading compromise; tying login to an authorized device protects it.",
+      "terms": [["Authentication", "проверка личности"], ["Authorization", "предоставление прав"], ["Accounting", "учёт действий"], ["Federated identity", "единая идентичность у нескольких организаций"]]
+    },
+    {
+      "h_ru": "Методы аутентификации и MFA",
+      "h_en": "Authentication Methods and Multi-Factor Authentication",
+      "ru": "Три фактора:\n- **Something you know** — пароль, парольная фраза, PIN. Пароль ≥ 8 символов, разные регистры, цифры, спецсимволы; разные пароли для разных систем.\n- **Something you have** — **smart card** (чип, хранит и обрабатывает данные), **security key fob** (брелок, обычно для 2FA).\n- **Something you are** — биометрия: **физиологическая** (отпечаток, ДНК, лицо, руки, сетчатка, ухо) и **поведенческая** (жесты, голос, походка, ритм печати). Нужны сканер, ПО для оцифровки и база для сравнения.\n**MFA** — минимум два **разных** фактора (например, пароль + брелок, + отпечаток). **2FA** — частный случай MFA с двумя факторами. MFA снижает кражу идентичности: знания одного пароля мало.",
+      "en": "Authentication factors are something you know (passwords, PINs), something you have (smart cards, key fobs) and something you are (physiological or behavioral biometrics). Multi-factor authentication uses at least two different factors; 2FA is MFA with exactly two factors. MFA reduces online identity theft because a stolen password alone is not enough.",
+      "terms": [["Something you have", "то, чем владеешь (карта, брелок)"], ["Behavioral biometrics", "поведенческая биометрия (голос, походка)"], ["MFA", "многофакторная аутентификация"]]
+    },
+    {
+      "h_ru": "Авторизация и подотчётность",
+      "h_en": "Authorization and Implementing Accountability",
+      "ru": "**Authorization** срабатывает **автоматически** сразу после аутентификации: система сравнивает атрибуты пользователя с базой и определяет права read, copy, edit, create, delete.\nПравила задаёт **authorization policy**:\n- **group membership policy** — права по членству в группе (у всех есть пропуск в здание, но не в серверную);\n- **authority-level policy** — права по должности.\n**Accountability** прослеживает действие до конкретного человека или процесса, собирает и отчитывается по данным (аудит, биллинг). Реализуется через технологии, политики, процедуры и обучение; **логи** дают детальную информацию. Подотчётность также обеспечивают **data retention**, утилизация носителей и требования законов (compliance).",
+      "en": "Authorization automatically determines a user's read, copy, edit, create and delete privileges after authentication. An authorization policy can be based on group membership or on authority level (job position). Accountability traces actions back to a person or process and is implemented with technologies, policies, procedures, education and log files; data retention, media disposal and compliance also provide accountability.",
+      "terms": [["Group membership policy", "права по группе"], ["Authority-level policy", "права по должности"], ["Accountability", "подотчётность, прослеживание действий"]]
+    },
+    {
+      "h_ru": "Zero Trust и NAC",
+      "h_en": "Zero Trust Security; Network Access Control",
+      "ru": "**Zero trust** — никому не доверять по умолчанию: **любая точка принятия решения о доступе — это периметр**; пройденная ранее проверка не даёт доступа к другим ресурсам без новой аутентификации. Помогает предотвратить несанкционированный доступ, сдержать взлом и уменьшить **lateral movement**.\nТри столпа:\n- **Workforce** — люди (сотрудники, подрядчики, партнёры) на личных или корпоративных устройствах;\n- **Workloads** — приложения в облаке/ЦОД: **API, микросервисы, контейнеры**, обращающиеся к БД;\n- **Workplace** — все устройства, подключающиеся к сети, включая **IoT** (принтеры, камеры, HVAC, инфузионные насосы, ICS).\n**NAC** — применяет политики к людям и устройствам: быстро внедряет политики, профилирует подключённых пользователей/устройства, гостевой доступ через порталы регистрации, проверяет соответствие (тип пользователя, устройства, ОС) **до** допуска, блокирует/изолирует/исправляет несоответствующие устройства. NAC — важная часть zero trust, особенно при BYOD и IoT.",
+      "en": "Zero trust treats every access-control decision point as a perimeter and requires authentication for each resource, limiting lateral movement. Its three pillars are workforce (people and their devices), workloads (APIs, microservices, containers) and workplace (all devices, including IoT). NAC enforces policies by profiling users and devices, checking compliance before access, providing guest portals, and blocking, isolating or repairing non-compliant devices.",
+      "terms": [["Zero trust", "нулевое доверие"], ["Lateral movement", "перемещение атакующего внутри сети"], ["Workloads", "приложения, API, микросервисы, контейнеры"], ["NAC", "контроль допуска в сеть"]]
+    },
+    {
+      "h_ru": "Модели контроля доступа",
+      "h_en": "Access Control Models",
+      "ru": "**Principle of least privilege** — минимально необходимые права. Нарушение — **privilege escalation**: эксплуатация уязвимости для получения более высоких прав.\n- **DAC** — **наименее строгая**: владелец данных сам решает, кому дать доступ (ACL, права rwx).\n- **MAC** — **самая строгая**, военные и критичные системы: у объектов **метки (labels)** уровня секретности, у пользователей — **допуск (clearance)**; пользователь не может менять правила.\n- **RBAC (role-based)** — по **роли/должности**; non-discretionary; удобна для больших организаций.\n- **ABAC** — по **атрибутам** объекта, субъекта и среды (например, время суток).\n- **Rule-based access control** — администратор задаёт правила (разрешённые/запрещённые IP, протоколы), обычно в ACL; пользователи правила менять не могут.\n- **TAC (time-based)** — доступ по времени и дню.",
+      "en": "Least privilege grants only the access needed; privilege escalation exploits vulnerabilities to gain higher privileges. DAC is the least restrictive (owners control access). MAC is the strictest, using security labels and clearances. RBAC bases access on roles. ABAC uses attributes of the subject, the object and the environment. Rule-based access control uses administrator-defined rules such as permitted IP addresses. TAC grants access based on time and day.",
+      "terms": [["Least privilege", "минимально необходимые права"], ["Privilege escalation", "повышение привилегий"], ["MAC", "мандатный доступ по меткам и допускам"], ["ABAC", "доступ по атрибутам"]]
+    },
+    {
+      "h_ru": "Управление учётными записями",
+      "h_en": "Account Management; Privileged Accounts",
+      "ru": "Не делить аккаунты привилегированных пользователей, админов и приложений. Админ-учётку использовать **только для администрирования** (зашёл с неё на заражённый сайт — подставил всю организацию). Дефолтные guest/administrator — риск: заменить и требовать пароль везде.\nЖизненный цикл: при найме — профиль, регистрация устройств, доступ (организация — **Identity Provider, IdP**); ненужные учётки отключать; least privilege; регулярный пересмотр доступа; ограничения по **времени** и **месту**. **Geofencing** — действие при входе/выходе из географической зоны, **geolocation** — определение местоположения устройства, **geotagging** — метка с координатами (фото).\n**Привилегированные аккаунты** — главная цель атак. Практики: сократить их число, least privilege, отзывать права при увольнении/переводе, убрать общие учётки и пароли без срока, безопасно хранить пароли, менять пароли каждые 30–60 дней, **записывать привилегированные сессии**, логировать всё, алерты на необычное поведение, отключать неактивные, **MFA для всего админ-доступа**, шлюз между пользователем и чувствительными активами.",
+      "en": "Do not share privileged accounts; use administrator accounts only for administration and replace default accounts. Disable unneeded accounts, apply least privilege, review access, and use time-of-day and location restrictions (geofencing, geolocation, geotagging). Secure privileged accounts by reducing their number, revoking rights promptly, eliminating shared credentials, rotating passwords every 30-60 days, recording privileged sessions, logging activity, alerting on unusual behavior and using MFA for all administrative access.",
+      "terms": [["Privileged account", "учётка с повышенными правами"], ["Identity Provider (IdP)", "поставщик удостоверений"], ["Geofencing", "действие при пересечении географической границы"]]
+    },
+    {
+      "h_ru": "Права на файлы и политики Windows",
+      "h_en": "File Access Control; Account Policies in Windows",
+      "ru": "Права (permissions) ограничивают доступ к файлам и папкам — принцип **least privilege / need to know**.\nУровни:\n- **Full Control** — всё: видеть, менять, удалять, создавать, запускать;\n- **Modify** — менять и удалять существующие, но **не создавать** новые;\n- **Read and execute** — видеть и запускать программы;\n- **Write** — создавать новые и менять существующие;\n- **Read** — только просмотр.\n**Deny** перекрывает все остальные права — даже для администратора. Файлы наследуют права родительской папки. **Перемещение в пределах того же тома сохраняет исходные права**; копирование (куда угодно) и перемещение на другой том — новые (унаследованные) права.\nWindows: в домене — Active Directory и domain security policy; вне домена — **Local Security Policy (secpol.msc)**. **Password policy** (пример: 8 символов, 3 из 4 категорий, повтор после 24 паролей), **account lockout policy** (5 неверных попыток → блокировка на 30 минут), **audit policy** (logon events, account management, object access, policy changes, privilege use, process tracking, system events).",
+      "en": "Permission levels are Full Control, Modify, Read and execute, Write and Read. A Deny permission overrides all others, even for administrators. Files inherit parent folder permissions; data moved within the same volume keeps its permissions, while copied data or data moved to another volume inherits new permissions. Windows Local Security Policy (secpol.msc) configures password, account lockout and audit policies.",
+      "terms": [["Deny permission", "запрет, перекрывающий всё"], ["secpol.msc", "локальная политика безопасности Windows"], ["Account lockout policy", "блокировка после неверных попыток"], ["Audit policy", "политика аудита событий"]]
+    },
+    {
+      "h_ru": "Управление аутентификацией, HMAC и протоколы",
+      "h_en": "Authentication Management; HMAC; Authentication Protocols",
+      "ru": "- **SSO** — один набор учётных данных для многих приложений;\n- **OAuth** — стандарт, позволяющий использовать данные аккаунта (Google, Facebook) сторонними сервисами;\n- **Password vault** — хранилище паролей под одним сильным паролем;\n- **KBA** — сброс пароля по личной информации / секретным вопросам.\n**HMAC** — хеш-функция + секретный ключ для аутентификации: сервер по ключу пользователя вычисляет свой HMAC и сравнивает. Используется в **IPsec** (подлинность источника каждого пакета и целостность), в обновлениях протоколов маршрутизации Cisco; на Cisco.com есть **MD5**-контрольные суммы образов.\nПротоколы:\n- **PAP** — логин и пароль **открытым текстом**;\n- **CHAP** — односторонний хеш, сервер сравнивает ожидаемое значение;\n- **EAP** — пароль хешем, сертификат только у сервера;\n- **802.1X** — аутентификация в сети, проверка через **RADIUS**;\n- **RADIUS** — шифрует только пароль;\n- **TACACS+** — шифрует все данные;\n- **Kerberos** — сильное шифрование, клиент и сервер доказывают личность друг другу.\nХеш: выбирать **SHA-256 и выше**, избегать MD5 и SHA-1.",
+      "en": "SSO uses one set of credentials for many applications; OAuth lets third-party services use account information; a password vault stores credentials behind one strong password; KBA resets passwords with personal questions. HMAC combines a secret key with a hash function and is used by IPsec for packet authenticity and integrity. PAP sends credentials in plaintext, CHAP uses a one-way hash, 802.1X uses RADIUS, TACACS+ encrypts all data and Kerberos provides mutual authentication. Use SHA-256 or higher; avoid MD5 and SHA-1.",
+      "terms": [["SSO", "единый вход"], ["HMAC", "хеш с секретным ключом"], ["PAP", "пароль открытым текстом"], ["CHAP", "аутентификация по challenge и хешу"], ["Kerberos", "взаимная аутентификация с сильным шифрованием"]]
+    },
+    {
+      "h_ru": "AAA на практике: локальная и серверная, TACACS+ и RADIUS, accounting",
+      "h_en": "AAA Usage and Operation",
+      "ru": "Пример: authorization — «user student может зайти на сервер XYZ только по SSH»; accounting — «user student был на XYZ по SSH 15 минут».\n- **Local AAA** (self-contained) — по локальной базе логинов на устройстве, для **малых** сетей;\n- **Server-based AAA** — центральный AAA-сервер, для средних и больших сетей; **более масштабируемый, предпочтительный**. Может использовать **Active Directory или LDAP** для аутентификации, а авторизацию и учёт хранить у себя. Устройства общаются с ним по **RADIUS или TACACS+**.\nTACACS+ vs RADIUS — см. таблицу.\n**AAA accounting**: при входе — сообщение **start**, по завершении — **stop**. Типы: **network** (PPP-сессии, пакеты и байты), **connection** (исходящие соединения, например SSH), **EXEC** (терминальные сессии: пользователь, дата, время, IP), **system** (системные события, перезагрузка), **command** (команды EXEC на уровне привилегий), **resource** (start/stop для прошедших и не прошедших аутентификацию соединений). Accounting даёт больше безопасности, чем одна аутентификация, и служит доказательством.",
+      "en": "Local AAA authenticates against usernames stored on the device and suits small networks; server-based AAA uses a central server, is more scalable and is preferred, and can leverage Active Directory or LDAP. Devices talk to the AAA server with RADIUS or TACACS+. AAA accounting generates start and stop records; types include network, connection, EXEC, system, command and resource accounting.",
+      "terms": [["Server-based AAA", "централизованный AAA-сервер"], ["Local AAA", "локальная база на устройстве"], ["Command accounting", "учёт введённых команд"], ["EXEC accounting", "учёт терминальных сессий"]]
+    }
+  ],
+  "tables": [
+    {"title": "Access control models", "head": ["Model", "Access based on", "Note"], "rows": [
+      ["DAC", "owner decides (ACLs, rwx)", "least restrictive"],
+      ["MAC", "security labels + user clearance", "strictest, military"],
+      ["RBAC (role-based)", "role / job function", "non-discretionary, large orgs"],
+      ["ABAC", "attributes of subject, object, environment", "e.g. time of day"],
+      ["Rule-based", "admin-defined rules (IPs, protocols)", "users cannot change rules"],
+      ["TAC", "time and day", "time-based"]
+    ]},
+    {"title": "TACACS+ vs RADIUS", "head": ["Feature", "TACACS+", "RADIUS"], "rows": [
+      ["AAA functions", "separates authentication, authorization, accounting", "combines authentication + authorization, separate accounting"],
+      ["Standard", "mostly Cisco", "open / RFC"],
+      ["Transport", "TCP 49", "UDP 1812/1813 or 1645/1646"],
+      ["Challenge/response", "bidirectional", "unidirectional"],
+      ["Confidentiality", "encrypts entire packet body", "encrypts only the password"],
+      ["Per-user router command authorization", "yes", "no"],
+      ["Accounting", "limited", "extensive"]
+    ]},
+    {"title": "File permission levels", "head": ["Level", "Can do"], "rows": [
+      ["Full Control", "view, change, delete, create, run"],
+      ["Modify", "change and delete existing, cannot create new"],
+      ["Read and execute", "view contents, run programs"],
+      ["Write", "create new, change existing"],
+      ["Read", "view folder contents, open files"]
+    ]}
+  ],
+  "labs": [
+    {"name": "13.1.14 Packet Tracer — Configure Access Control",
+     "ru": "В активности создавали учётные записи пользователей на сервере (AAA-учётные данные), настраивали беспроводное подключение ноутбуков и проверяли доступ к почтовым и FTP-сервисам с этими учётками. Смысл — каждый пользователь проходит аутентификацию и получает доступ только к нужным сервисам.",
+     "cmds": ["AAA user accounts", "Email service", "FTP service"]},
+    {"name": "13.1.17 Lab — Configure Authentication and Authorization in Linux",
+     "ru": "Лаба на управление доступом в Linux: создание группы, добавление в неё пользователей, переключение между пользователями и изменение прав на файлы, в том числе в абсолютном (числовом) режиме. Закрепляет принцип least privilege на уровне файловой системы.",
+     "cmds": ["sudo groupadd <group>", "sudo usermod -aG <group> <user>", "su <user>", "chmod 750 <file>", "ls -l"]},
+    {"name": "13.4.5 Packet Tracer — Configure Server-Based Authentication with TACACS+ and RADIUS",
+     "ru": "Настраивали на маршрутизаторах серверную AAA-аутентификацию: один роутер — через TACACS+ сервер, другой — через RADIUS, с локальной базой как запасным методом, и проверяли вход с клиентских ПК. Вывод: централизованный AAA масштабируемее локального.",
+     "cmds": ["aaa new-model", "tacacs-server host <ip> key <key>", "radius-server host <ip> key <key>", "aaa authentication login default group tacacs+ local", "aaa authentication login default group radius local"]}
+  ],
+  "traps": [
+    "DAC — наименее строгая (решает владелец), MAC — самая строгая (метки и допуски).",
+    "TACACS+: TCP 49, шифрует весь пакет, разделяет все три A, авторизация команд по пользователям. RADIUS: UDP 1812/1813, шифрует только пароль, открытый стандарт, сильнее в accounting.",
+    "Перемещение в пределах того же тома сохраняет права; копирование и перемещение на другой том — наследуются новые.",
+    "Deny перекрывает любые разрешения, даже у администратора.",
+    "Modify не позволяет создавать новые файлы, Write — позволяет.",
+    "MFA — это РАЗНЫЕ факторы: пароль + PIN — это один фактор (know), а не MFA.",
+    "PAP — открытый текст; CHAP — хеш; Kerberos — взаимная аутентификация."
+  ],
+  "questions": [
+    {"type": "mc", "q": "A military organization labels every file with a classification level and grants users access only if their security clearance matches. Users cannot change these rules. Which access control model is used?",
+     "options": ["discretionary access control (DAC)", "mandatory access control (MAC)", "role-based access control (RBAC)", "attribute-based access control (ABAC)"], "answer": 1,
+     "explain_ru": "MAC — самая строгая модель: у объектов метки (labels), у пользователей допуск (clearance), пользователи правила не меняют. DAC — решает владелец, RBAC — по роли, ABAC — по атрибутам.",
+     "keywords": [["MAC", "мандатный контроль доступа"], ["clearance", "допуск по уровню секретности"]]},
+    {"type": "mc", "q": "A company grants access to a database based on the user's department, the sensitivity of the requested record, and whether the request is made during business hours. Which access control model is this?",
+     "options": ["role-based access control", "rule-based access control", "attribute-based access control", "discretionary access control"], "answer": 2,
+     "explain_ru": "ABAC учитывает атрибуты субъекта (отдел), объекта (чувствительность) и среды (время суток). RBAC — только роль, rule-based — правила админа (IP, протоколы), DAC — решение владельца.",
+     "keywords": [["ABAC", "доступ по атрибутам"], ["environmental factors", "факторы среды, например время"]]},
+    {"type": "mc", "q": "A network engineer needs a AAA protocol that encrypts the entire body of each packet, uses TCP port 49, and can authorize router commands on a per-user basis. Which protocol meets these requirements?",
+     "options": ["RADIUS", "PAP", "Kerberos", "TACACS+"], "answer": 3,
+     "explain_ru": "TACACS+ работает по TCP 49, шифрует всё тело пакета и позволяет авторизовать команды по пользователям/группам. RADIUS использует UDP 1812/1813 и шифрует только пароль.",
+     "keywords": [["TACACS+", "AAA-протокол Cisco, TCP 49"], ["RADIUS", "открытый AAA-протокол, UDP"]]},
+    {"type": "mc", "q": "Which authentication protocol sends the username and password to a remote access server in plaintext?",
+     "options": ["CHAP", "PAP", "Kerberos", "802.1X"], "answer": 1,
+     "explain_ru": "PAP передаёт учётные данные открытым текстом. CHAP использует односторонний хеш, Kerberos — сильное шифрование и взаимную аутентификацию, 802.1X — проверку через RADIUS.",
+     "keywords": [["PAP", "пароль открытым текстом"], ["CHAP", "хеш и challenge"]]},
+    {"type": "mc", "q": "A user moves a file to another folder on the same NTFS volume. What happens to the file permissions?",
+     "options": ["The file keeps its original permissions.", "The file inherits the permissions of the new parent folder.", "All permissions are removed from the file.", "The file automatically receives Full Control for everyone."], "answer": 0,
+     "explain_ru": "Перемещение (move) в пределах того же тома сохраняет исходные права. Копирование или перемещение на другой том приводит к наследованию новых прав.",
+     "keywords": [["moved to the same volume", "перемещён в пределах тома — права сохраняются"], ["inherit", "наследовать права"]]},
+    {"type": "mc", "q": "After a user enters an incorrect password five times, the account is locked for 30 minutes and then the counter resets. Which Windows security setting is configured?",
+     "options": ["password policy", "audit policy", "account lockout policy", "knowledge-based authentication"], "answer": 2,
+     "explain_ru": "Account lockout policy блокирует учётку на заданное время после слишком многих неверных попыток. Password policy — требования к паролю, audit policy — журналирование событий, KBA — сброс пароля по вопросам.",
+     "keywords": [["account lockout policy", "политика блокировки учётной записи"], ["secpol.msc", "локальная политика безопасности"]]},
+    {"type": "mc", "q": "A AAA server log shows the entry: User student accessed host server XYZ using SSH for 15 minutes. Which AAA component produced this record?",
+     "options": ["accounting", "authentication", "authorization", "identification"], "answer": 0,
+     "explain_ru": "Accounting записывает, что пользователь делал, к чему обращался и сколько времени. Authorization определяет, что ему разрешено (например, только SSH), authentication — проверяет личность.",
+     "keywords": [["accounting", "учёт действий пользователя"], ["authorization", "что пользователю разрешено"]]},
+    {"type": "mc", "q": "Which zero trust pillar focuses on secure access when APIs, microservices, or containers access a database within an application?",
+     "options": ["workforce", "workplace", "workloads", "perimeter"], "answer": 2,
+     "explain_ru": "Workloads — приложения в облаке и ЦОД, API, микросервисы, контейнеры. Workforce — люди и их устройства, workplace — все устройства, включая IoT.",
+     "keywords": [["workloads", "приложения и сервисы"], ["zero trust", "нулевое доверие"]]},
+    {"type": "multi", "q": "Which two are examples of the something you have authentication factor? (Choose two.)",
+     "options": ["password", "smart card", "fingerprint", "security key fob", "typing rhythm"], "answer": [1, 3],
+     "explain_ru": "Something you have — смарт-карта и брелок-ключ. Пароль — something you know, отпечаток и ритм печати — something you are (физиологическая и поведенческая биометрия).",
+     "keywords": [["something you have", "то, чем владеешь"], ["key fob", "брелок-токен"]]},
+    {"type": "multi", "q": "Which three practices help secure privileged accounts? (Choose three.)",
+     "options": ["Use shared credentials for multiple administrators.", "Enforce the principle of least privilege.", "Keep inactive privileged accounts enabled.", "Record privileged sessions.", "Use multi-factor authentication for all administrative access.", "Configure privileged passwords that never expire."], "answer": [1, 3, 4],
+     "explain_ru": "Для привилегированных учёток: least privilege, запись привилегированных сессий, MFA для админ-доступа. Общие учётки, неактивные аккаунты и пароли без срока действия курс прямо велит устранять.",
+     "keywords": [["privileged account", "привилегированная учётка"], ["least privilege", "минимальные права"]]},
+    {"type": "match", "q": "Match the authentication management solution to its description.",
+     "pairs": [["Single Sign-On (SSO)", "one set of credentials authenticates across multiple applications"], ["OAuth", "lets third-party services use account information from providers such as Google"], ["Password vault", "stores credentials protected by one strong password"], ["Knowledge-Based Authentication (KBA)", "resets a forgotten password using personal questions"], ["HMAC", "combines a secret key with a hash function to authenticate"]],
+     "explain_ru": "SSO — один логин для многих приложений; OAuth — использование аккаунта сторонними сервисами; password vault — хранилище паролей; KBA — сброс пароля по вопросам; HMAC — хеш с секретным ключом.",
+     "keywords": [["SSO", "единый вход"], ["OAuth", "делегирование доступа к аккаунту"]]},
+    {"type": "match", "q": "Match the type of AAA accounting information to what it captures.",
+     "pairs": [["Network accounting", "PPP sessions including packet and byte counts"], ["Connection accounting", "outbound connections made from the AAA client, such as SSH"], ["EXEC accounting", "user terminal sessions with username, date, start and stop times"], ["System accounting", "system-level events such as reboots"], ["Command accounting", "shell commands executed at a privilege level and who ran them"]],
+     "explain_ru": "Network — PPP-сессии; connection — исходящие соединения; EXEC — терминальные сессии; system — системные события; command — выполненные команды и кто их ввёл.",
+     "keywords": [["AAA accounting", "учёт в AAA"], ["EXEC session", "терминальная сессия"]]}
+  ]
+}

@@ -1,0 +1,805 @@
+{
+  "id": "M08",
+  "att": 1,
+  "title_en": "Linux Overview",
+  "title_ru": "Обзор Linux",
+  "summary_ru": "Почему Linux важен для SOC, базовые команды shell, серверы/клиенты и well-known порты, конфигурационные файлы и логи (/var/log), файловые системы, права доступа (rwx, восьмеричная запись), ссылки, пакетные менеджеры, процессы (fork), rootkit и piping. Экзамен любит вопросы про chmod/octal, лог-файлы и hard vs symbolic link.",
+  "theory": [
+    {
+      "h_ru": "Что такое Linux и почему он нужен в SOC; Инструменты SOC, Security Onion и Kali Linux",
+      "h_en": "Linux Basics: What is Linux?, The Value of Linux; Linux in the SOC; Linux Tools",
+      "ru": "**Linux** — ОС 1991 года: **open source**, быстрая, надёжная, нетребовательная к ресурсам, легко настраиваемая. Её поддерживает **сообщество программистов**; любой может получить исходный код ядра, изменить, перекомпилировать и распространять.\n**Distro (дистрибутив)** — ядро Linux + набор инструментов и пакетов от конкретной организации: **Debian, Red Hat, Ubuntu, CentOS, SUSE**.\nПочему Linux в SOC:\n- **open source** — бесплатно и можно подогнать под задачи;\n- **мощный CLI** — работа прямо в терминале и удалённо;\n- **больше контроля** — **root (superuser)** имеет абсолютную власть;\n- **лучший контроль сетевой коммуникации** — удобно писать сетевые приложения.\n\nLinux можно превратить в идеальную платформу анализа безопасности, установив только нужные пакеты. **Security Onion** — open-source набор инструментов анализа сетевой безопасности, консоль аналитика в нём — **Sguil**.\nИнструменты SOC:\n- **Packet capture** (например, **Wireshark**) — детальный разбор сетевых транзакций.\n- **Malware analysis tools** — безопасный запуск и наблюдение за вредоносами (песочница).\n- **IDS** — мониторинг трафика в реальном времени по правилам.\n- **Firewalls** — разрешение/запрет трафика по правилам.\n- **Log managers** — упрощают мониторинг огромного числа логов.\n- **SIEM** — анализ алертов и логов от IDS, firewall и т.п. в реальном времени.\n- **Ticketing systems** — назначение и учёт задач.\n**Penetration testing** — поиск уязвимостей путём атаки; инструменты: генераторы пакетов, сканеры портов, proof-of-concept эксплойты. **Kali Linux** — дистрибутив с множеством pentest-инструментов.",
+      "en": "Linux is an open-source operating system created in 1991 and maintained by a community of programmers. A Linux distribution (distro) packages the Linux kernel with customized tools and software. Linux is popular in the SOC because it is open source, has a powerful CLI, gives the user more control over the OS, and allows better network communication control. Security Onion is an open-source suite of tools for network security analysis, and Sguil is its analyst console. SOC tools include packet capture software, malware analysis tools, IDSs, firewalls, log managers, SIEMs and ticketing systems. Penetration testing looks for vulnerabilities by attacking a network; Kali Linux groups many penetration tools into one distribution.",
+      "terms": [
+        [
+          "Open source",
+          "открытый исходный код"
+        ],
+        [
+          "Distro",
+          "дистрибутив Linux"
+        ],
+        [
+          "root / superuser",
+          "администратор Linux с полными правами"
+        ],
+        [
+          "SIEM",
+          "система управления информацией и событиями безопасности"
+        ],
+        [
+          "Security Onion",
+          "дистрибутив с инструментами сетевого мониторинга"
+        ],
+        [
+          "Kali Linux",
+          "дистрибутив для пентеста"
+        ],
+        [
+          "PenTesting",
+          "тестирование на проникновение"
+        ]
+      ]
+    },
+    {
+      "h_ru": "Shell и базовые команды; Текстовые файлы и конфигурация",
+      "h_en": "The Linux Shell; Basic Commands; File and Directory Commands; Working with Text Files; The Importance of Text Files in Linux",
+      "ru": "Пользователь общается с ОС через **CLI** или **GUI** (по умолчанию). Доступ к CLI из GUI — через **terminal emulator**: Terminator, eterm, xterm, konsole, **gnome-terminal**. Термины shell, console, terminal используются как синонимы.\nКоманды — это программы на диске, которые shell находит и запускает.\n- **mv** — переместить/переименовать; **cp** — копировать; **rm** — удалить; **mkdir** — создать папку; **cd**, **ls**, **pwd** (текущая папка).\n- **chmod** — права; **chown** — владелец; **dd** — копирование данных со входа на выход.\n- **ps** — процессы; **su** — войти как другой пользователь/суперпользователь; **sudo** — выполнить команду от имени суперпользователя.\n- **grep** — поиск строк; **cat** — вывод содержимого файла; **man** — документация.\n- **ifconfig** — сетевая карта; **iwconfig** — беспроводная карта; **apt-get** — пакеты в Debian; **passwd** — смена пароля; **shutdown**.\n\nВ Linux много текстовых редакторов — графических и консольных. Главный плюс **консольных** редакторов (например, **nano**, vi) — **редактирование файлов на удалённом компьютере** через **SSH**.\nВ Linux **всё является файлом** (память, диски, монитор, каталоги). Почти всё работает на **конфигурационных файлах**; у некоторых сервисов их несколько.\nПример: `sudo nano /etc/hosts` — файл hosts может менять только суперпользователь или пользователь с его правами.",
+      "en": "In Linux the user communicates with the OS through the CLI or the GUI; terminal emulators such as gnome-terminal provide CLI access. Common commands include mv, chmod, chown, dd, pwd, ps, su, sudo, grep, ifconfig, iwconfig, apt-get, passwd, cat and man. sudo runs a command as the superuser by default, while su simulates a login as another user. The main benefit of command-line text editors is that they allow text file editing on a remote computer, for example over SSH. In Linux, everything is treated as a file, and practically everything relies on configuration files. Users with proper permissions use text editors to change configuration files.",
+      "terms": [
+        [
+          "Terminal emulator",
+          "эмулятор терминала"
+        ],
+        [
+          "sudo",
+          "выполнить команду с правами суперпользователя"
+        ],
+        [
+          "grep",
+          "поиск строки в тексте"
+        ],
+        [
+          "man",
+          "справочное руководство по команде"
+        ],
+        [
+          "nano",
+          "консольный текстовый редактор"
+        ],
+        [
+          "Configuration file",
+          "конфигурационный файл"
+        ],
+        [
+          "/etc/hosts",
+          "локальный файл соответствия имён и IP"
+        ]
+      ]
+    },
+    {
+      "h_ru": "Серверы, клиенты и порты",
+      "h_en": "Linux Servers and Clients",
+      "ru": "**Server** — компьютер с ПО, предоставляющим **сервисы** клиентам (файлы, почта, веб) или выполняющим обслуживание (логи, память, проверка дисков). Каждому сервису нужно своё серверное ПО.\nЧтобы один сервер обслуживал много сервисов, используются **порты**. Сервис **listening** на порту, когда связан с ним. Обычно сервис оставляют на порту по умолчанию (**well-known ports**).\n**Client** — программа, общающаяся с конкретным типом сервиса по определённому протоколу: веб-браузер — клиент HTTP (порт 80), FTP-клиент — для FTP-сервера.\n**Nmap** — сканер портов и инструмент картирования сети: показывает открытые порты и сервисы.",
+      "en": "Servers are computers with software installed that provides services to clients across the network. A port is a reserved network resource used by a service; a service is listening on a port when it is associated with that port. Clients are applications that use a well-defined protocol to communicate with a specific type of service.",
+      "terms": [
+        [
+          "Listening",
+          "сервис ожидает подключений на порту"
+        ],
+        [
+          "Well-known ports",
+          "стандартные порты сервисов"
+        ],
+        [
+          "Nmap",
+          "сканер портов"
+        ]
+      ]
+    },
+    {
+      "h_ru": "Администрирование: конфиги сервисов, hardening, логи",
+      "h_en": "Basic Server Administration",
+      "ru": "Сервисы управляются **конфигурационными файлами** (порт, расположение ресурсов, авторизация клиентов). При старте сервис читает конфиг в память; после изменения конфига обычно нужен **перезапуск сервиса**. Редактирование часто требует **superuser**. Пример — конфиг веб-сервера **Nginx**.\n**Device hardening** — проверенные методы защиты устройства и админ-доступа:\n- физическая безопасность; **минимум пакетов**; **отключить неиспользуемые сервисы**;\n- **SSH** и **запрет входа root по SSH**;\n- обновления; отключить **USB auto-detection**;\n- сильные пароли, периодическая смена, запрет повторного использования старых.\n**Логи** — записи важных событий ядра, сервисов, приложений. Категории: **application, event, service, system logs**. **Daemon** — фоновый процесс без взаимодействия с пользователем.",
+      "en": "Linux services are managed with configuration files, and changes often require restarting the service. Device hardening best practices include physical security, minimizing installed packages, disabling unused services, using SSH and disabling root login over SSH, keeping the system updated, disabling USB auto-detection and enforcing strong passwords. Linux log files are categorized as application, event, service and system logs.",
+      "terms": [
+        [
+          "Device hardening",
+          "усиление защиты устройства"
+        ],
+        [
+          "Daemon",
+          "фоновый процесс (служба) Linux"
+        ],
+        [
+          "Nginx",
+          "лёгкий веб-сервер"
+        ]
+      ]
+    },
+    {
+      "h_ru": "Основные лог-файлы /var/log",
+      "h_en": "Monitoring Service Logs",
+      "ru": "- **/var/log/messages** — общие, информационные и некритичные системные сообщения.\n- **/var/log/auth.log** — события аутентификации в **Debian/Ubuntu**.\n- **/var/log/secure** — то же в **RedHat/CentOS** (sudo, SSH-входы, ошибки SSSD).\n- **/var/log/boot.log** — сообщения при загрузке.\n- **/var/log/dmesg** — **kernel ring buffer**: железо и драйверы.\n- **/var/log/kern.log** — сообщения ядра.\n- **/var/log/cron** — события планировщика **cron**.\n- **/var/log/mysqld.log** или **mysql.log** — MySQL.\nНа системах с systemd логи смотрят через **journalctl**; в реальном времени — **tail -f**.",
+      "en": "/var/log/messages stores generic, non-critical system messages. /var/log/auth.log stores authentication events on Debian and Ubuntu, while /var/log/secure is used on RedHat and CentOS. /var/log/dmesg contains kernel ring buffer messages about hardware and drivers, and /var/log/cron stores events of the cron task scheduler.",
+      "terms": [
+        [
+          "auth.log / secure",
+          "логи аутентификации (Debian / RedHat)"
+        ],
+        [
+          "dmesg",
+          "кольцевой буфер ядра: железо и драйверы"
+        ],
+        [
+          "cron",
+          "планировщик задач"
+        ]
+      ]
+    },
+    {
+      "h_ru": "Файловые системы и монтирование",
+      "h_en": "The File System Types in Linux",
+      "ru": "- **ext2** — бывшая ФС по умолчанию; **ext3** — **журналируемая** версия ext2; **ext4** — преемник ext3.\n- **NFS** — сетевая ФС (доступ к файлам по сети).\n- **CDFS** — для оптических дисков.\n- **Swap** — используется, когда **кончается RAM**.\n- **HFS+** — Apple (Linux монтирует его на чтение/запись); **APFS** — новая ФС Apple.\n- **MBR** — первый сектор диска с информацией об организации файловой системы.\n**Mounting** — назначение **каталога** разделу; после монтирования ФС раздела доступна через этот каталог. Команда **mount** без параметров показывает смонтированные ФС. Корень **/** — например, ext4 на **/dev/sda1**.",
+      "en": "ext3 is a journaled file system that improved ext2, and ext4 is the successor of ext3. NFS allows file access over the network, CDFS is for optical media, and the swap file system is used when the system runs out of RAM. Mounting is the process of assigning a directory to a partition; the mount command with no options lists mounted file systems.",
+      "terms": [
+        [
+          "Journaled file system",
+          "журналируемая ФС"
+        ],
+        [
+          "Swap",
+          "раздел подкачки"
+        ],
+        [
+          "Mounting",
+          "монтирование раздела в каталог"
+        ],
+        [
+          "/dev/sda1",
+          "первый раздел первого диска"
+        ]
+      ]
+    },
+    {
+      "h_ru": "Права доступа, восьмеричная запись и ссылки",
+      "h_en": "Linux Roles and File Permissions; Hard Links and Symbolic Links",
+      "ru": "Вывод `ls -l`: `-rwxrw-r-- 1 analyst staff 253 May 20 12:49 space.txt`\n- первый символ: **-** файл, **d** каталог;\n- три тройки: **user (owner)**, **group**, **other**; r=read, w=write, x=execute;\n- далее: число **hard links**, владелец, группа, размер в байтах, дата изменения, имя.\nВосьмеричные значения: r=4, w=2, x=1 → 0 ---, 1 --x, 2 -w-, 3 -wx, 4 r--, 5 r-x, 6 rw-, 7 rwx. Например, **chmod 754** = rwxr-xr--. Права обойти может только **root**.\n**Hard link** (`ln file new`) — ещё одно имя того же места на диске (inode); счётчик ссылок растёт; изменение одного меняет другое; удаление одного не удаляет данные.\n**Symbolic link** (`ln -s`) — ярлык на оригинал; single point of failure (оригинал), но: видно, куда указывает (ls -l), **может указывать на другую ФС** и **на каталоги**.",
+      "en": "The ls -l output shows file type, then permissions for the owner (user), group and other, followed by the number of hard links, owner, group, size, modification date and name. Permissions can be expressed in octal, where read=4, write=2 and execute=1. Only the root user can override file permissions. A hard link (ln) points to the same location as the original file; a symbolic link (ln -s) can link to directories and to files in another file system.",
+      "terms": [
+        [
+          "chmod",
+          "изменить права доступа"
+        ],
+        [
+          "Octal permissions",
+          "восьмеричная запись прав (755, 644...)"
+        ],
+        [
+          "Hard link",
+          "жёсткая ссылка на тот же inode"
+        ],
+        [
+          "Symbolic link",
+          "символическая ссылка (ярлык)"
+        ]
+      ]
+    },
+    {
+      "h_ru": "Linux GUI: X Window и GNOME",
+      "h_en": "Working with the Linux GUI",
+      "ru": "Графика в Linux основана на **X Window System (X/X11)** — базовом каркасе: рисование и перемещение окон, мышь и клавиатура. X работает как **сервер**: удалённый пользователь может запустить графическое приложение по сети, а окно отобразится у него (приложение выполняется на сервере). X **не определяет** сам интерфейс — это делают **window managers**.\nUbuntu по умолчанию использует **GNOME 3**. Компоненты: **Apps Menu**, **Ubuntu Dock** (слева, запуск и переключение приложений), **Top Bar**, **Calendar and System Message Tray**, **Activities**, **Status Menu** (настройка сети и устройств).",
+      "en": "Most Linux GUIs are based on the X Window System, which provides the basic framework for drawing and moving windows and handling mouse and keyboard input. X works as a server so remote users can run graphical applications over the network. X does not specify the user interface; window managers define the graphical components. Ubuntu uses GNOME 3 by default.",
+      "terms": [
+        [
+          "X Window System (X11)",
+          "базовая графическая система Linux"
+        ],
+        [
+          "Window manager",
+          "менеджер окон"
+        ],
+        [
+          "Ubuntu Dock",
+          "панель запуска приложений"
+        ]
+      ]
+    },
+    {
+      "h_ru": "Пакеты и обновления, процессы и fork",
+      "h_en": "Installing and Running Applications; Keeping the System Up to Date; Processes and Forks",
+      "ru": "**Package** — программа со всеми вспомогательными файлами; **package manager** раскладывает их по нужным местам. Arch — **pacman**; Debian/Ubuntu — **dpkg** и **apt**.\n- `apt-get update` — получить список пакетов из репозитория и **обновить локальную базу** (pacman -Syy).\n- `apt-get upgrade` — **обновить все установленные пакеты** (pacman -Syu).\n- `apt install` / `apt remove` (pacman -S / pacman -Rs).\nОбновления ОС = **патчи**, закрывают уязвимости; критические могут выходить вне графика. В Ubuntu есть GUI **Software Updater**.\n**Fork** — единственный способ создать новый процесс в Linux: вызывающий становится **parent**, новый — **child**; разные PID, но тот же код.\n- **ps** — снимок процессов; **top** — динамический список (выход q); **kill** — удалить/перезапустить/приостановить процесс.",
+      "en": "A package is a program and all its supporting files, installed by a package manager such as pacman, dpkg or apt. apt-get update refreshes the local package database from the repository, and apt-get upgrade updates all installed packages to their latest versions. Fork is the only way to create a new process in Linux; the caller becomes the parent and the new process the child. ps lists processes at one moment, top displays them dynamically, and kill modifies a process.",
+      "terms": [
+        [
+          "Package manager",
+          "менеджер пакетов"
+        ],
+        [
+          "apt-get update / upgrade",
+          "обновить список пакетов / обновить сами пакеты"
+        ],
+        [
+          "Fork",
+          "создание дочернего процесса"
+        ],
+        [
+          "Parent / child process",
+          "родительский / дочерний процесс"
+        ]
+      ]
+    },
+    {
+      "h_ru": "Вредоносы в Linux, rootkit и piping",
+      "h_en": "Malware on a Linux Host; Rootkit Check; Piping Commands",
+      "ru": "Linux **не иммунен**: есть вирусы, трояны, черви. Он считается лучше защищённым благодаря структуре ФС, правам и ограничениям учётных записей; патчи выходят быстро (open source). Частый вектор атаки — **сервисы и процессы** → обновляться и закрывать неиспользуемые сервисы и порты.\n**Rootkit** — вредонос, повышающий привилегии или дающий доступ к запрещённым частям ПО; **меняет код ядра и его модули**; обычно требует root. Обнаружение сложно: behavioral-based, signature scanning, difference scanning, memory dump analysis. Удаление часто невозможно — **переустановка ОС**; firmware-rootkit — **замена железа**. Проверка: **chkrootkit** (не 100% надёжен).\n**Piping** — передача вывода одной команды на вход другой через **|**: `ls -l | grep host`, `sudo chkrootkit | grep -i worm`.",
+      "en": "Linux is not immune to malware, and a common attack vector is its services and processes. A rootkit modifies kernel code and modules to increase unauthorized privileges; removal is often impossible and reinstalling the OS is usually the only real solution, while firmware rootkits usually require hardware replacement. chkrootkit checks for known rootkits. Piping chains commands by feeding the output of one into the input of another with the | character.",
+      "terms": [
+        [
+          "Rootkit",
+          "руткит — скрытый вредонос уровня ядра"
+        ],
+        [
+          "chkrootkit",
+          "программа проверки на известные руткиты"
+        ],
+        [
+          "Piping (|)",
+          "конвейер команд"
+        ]
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "title": "Well-known ports",
+      "head": [
+        "Port",
+        "Service"
+      ],
+      "rows": [
+        [
+          "20/21",
+          "FTP"
+        ],
+        [
+          "22",
+          "SSH"
+        ],
+        [
+          "23",
+          "Telnet"
+        ],
+        [
+          "25",
+          "SMTP"
+        ],
+        [
+          "53",
+          "DNS"
+        ],
+        [
+          "67/68",
+          "DHCP"
+        ],
+        [
+          "69",
+          "TFTP"
+        ],
+        [
+          "80",
+          "HTTP"
+        ],
+        [
+          "110",
+          "POP3"
+        ],
+        [
+          "123",
+          "NTP"
+        ],
+        [
+          "143",
+          "IMAP"
+        ],
+        [
+          "161/162",
+          "SNMP"
+        ],
+        [
+          "443",
+          "HTTPS"
+        ]
+      ]
+    },
+    {
+      "title": "Octal permissions",
+      "head": [
+        "Octal",
+        "Binary",
+        "Permission"
+      ],
+      "rows": [
+        [
+          "0",
+          "---",
+          "no access"
+        ],
+        [
+          "1",
+          "--x",
+          "execute only"
+        ],
+        [
+          "2",
+          "-w-",
+          "write only"
+        ],
+        [
+          "3",
+          "-wx",
+          "write and execute"
+        ],
+        [
+          "4",
+          "r--",
+          "read only"
+        ],
+        [
+          "5",
+          "r-x",
+          "read and execute"
+        ],
+        [
+          "6",
+          "rw-",
+          "read and write"
+        ],
+        [
+          "7",
+          "rwx",
+          "read, write and execute"
+        ]
+      ]
+    },
+    {
+      "title": "Linux log files",
+      "head": [
+        "File",
+        "Contents"
+      ],
+      "rows": [
+        [
+          "/var/log/messages",
+          "generic, non-critical system messages"
+        ],
+        [
+          "/var/log/auth.log",
+          "authentication events (Debian/Ubuntu)"
+        ],
+        [
+          "/var/log/secure",
+          "authentication, sudo, SSH logins (RedHat/CentOS)"
+        ],
+        [
+          "/var/log/boot.log",
+          "startup messages"
+        ],
+        [
+          "/var/log/dmesg",
+          "kernel ring buffer: hardware and drivers"
+        ],
+        [
+          "/var/log/kern.log",
+          "kernel messages"
+        ],
+        [
+          "/var/log/cron",
+          "cron scheduler events"
+        ],
+        [
+          "/var/log/mysqld.log",
+          "MySQL"
+        ]
+      ]
+    }
+  ],
+  "labs": [
+    {
+      "name": "8.2.6 Lab – Working with Text Files in the CLI",
+      "ru": "Познакомились с графическим редактором SciTE и консольным nano, затем редактировали конфигурационные файлы. Конфиг веб-сервера nginx можно изменить только с правами root, поэтому редактор запускали через sudo. Вывод: в Linux всё настраивается текстовыми конфигами, а консольный редактор позволяет править их удалённо по SSH.",
+      "cmds": [
+        "nano",
+        "sudo scite /etc/nginx/custom_configuration.conf",
+        "sudo nano /etc/hosts"
+      ]
+    },
+    {
+      "name": "8.2.7 Lab – Getting Familiar with the Linux Shell",
+      "ru": "Изучили man-страницы (разделы Name, Synopsis, Description, Options и др.), pwd, cd (cd ~ — домашний каталог, cd .. — родительский, выше / подняться нельзя), создали папки mkdir. С помощью echo и перенаправления: > перезаписывает файл, >> дописывает в конец. ls -la показывает скрытые файлы, начинающиеся с точки (.bash_history, .config). Копировали cp, перемещали mv, удаляли каталоги rm -r.",
+      "cmds": [
+        "man",
+        "pwd",
+        "cd ~",
+        "cd ..",
+        "mkdir",
+        "echo text > file",
+        "echo text >> file",
+        "ls -la",
+        "cp",
+        "mv",
+        "rm -r"
+      ]
+    },
+    {
+      "name": "8.3.5 Lab - Use a Port Scanner to Detect Open Ports",
+      "ru": "В CSE-LABVM запускали Nmap: обычное TCP-сканирование показало открытые порты (в том числе 22 SSH и 23 Telnet — Telnet небезопасен, передаёт данные открытым текстом). С sudo сканировали UDP-порты (например, 68 DHCP), ключ -sV определил версии сервисов, а скрипт ssh-hostkey показал SSH-ключи хоста. Вывод: открытые порты — поверхность атаки, лишние сервисы надо отключать, предпочитать SSH вместо Telnet.",
+      "cmds": [
+        "nmap localhost",
+        "sudo nmap -sU localhost",
+        "nmap -sV",
+        "nmap --script ssh-hostkey"
+      ]
+    },
+    {
+      "name": "8.4.4 Lab – Locating Log Files (Linux servers and nginx)",
+      "ru": "На системе с systemd файла /var/log/messages не было, поэтому системные события смотрели через journalctl. Нашли конфигурацию nginx в /etc/nginx (nginx.conf) и логи в /var/log/nginx (access.log, error.log). Через ps ax | grep nginx проверяли, запущен ли сервис (в выводе был только сам grep — значит, nginx не работал).",
+      "cmds": [
+        "journalctl",
+        "ls /etc/nginx",
+        "ls /var/log/nginx",
+        "ps ax | grep nginx",
+        "tail -f"
+      ]
+    },
+    {
+      "name": "8.5.4 Lab - Navigating the Linux Filesystem and Permission Settings",
+      "ru": "Командой lsblk посмотрели блочные устройства, mount | grep sda1 показал, что / — это ext4 на /dev/sda1. Вручную смонтировали /dev/sdb1 в каталог ~/second_drive и размонтировали umount. Разбирали права (-rw-r--r--), увидели, что touch в /mnt не работает, потому что каталог принадлежит root (drwxr-xr-x) — нужен sudo. Меняли права chmod (chmod 777 — полный доступ всем) и владельца chown. Создали символическую (ln -s) и жёсткую (ln) ссылки: жёсткая указывает на тот же inode, поэтому изменения видны в обоих файлах.",
+      "cmds": [
+        "lsblk",
+        "mount | grep sda1",
+        "sudo mount /dev/sdb1 ~/second_drive/",
+        "umount",
+        "ls -l",
+        "sudo chmod 777 myFile.txt",
+        "sudo chown analyst myFile.txt",
+        "ln -s file1.txt file1symbolic",
+        "ln file2.txt file2hard"
+      ]
+    },
+    {
+      "name": "8.7.8 Lab - Configure Security Features in Windows and Linux",
+      "ru": "Обновили Windows (Windows Update, active hours) и Linux (apt-get update / upgrade). В Windows Local Security Policy настроили парольную политику (история паролей, мин/макс срок, длина 8, сложность, без обратимого шифрования) и Account Lockout (блокировка после 5 попыток на 10 минут). Разобрали Windows Defender Firewall: каждое исключение — «дыра» в firewall. В Linux установили chkrootkit и запустили sudo chkrootkit | grep -i worm, а также установили инструмент аудита Lynis из репозитория.",
+      "cmds": [
+        "sudo apt-get update",
+        "sudo apt-get upgrade",
+        "secpol.msc",
+        "sudo apt install chkrootkit",
+        "sudo chkrootkit | grep -i worm",
+        "sudo apt-cache policy lynis"
+      ]
+    }
+  ],
+  "traps": [
+    "/var/log/auth.log — Debian/Ubuntu, /var/log/secure — RedHat/CentOS. dmesg — kernel ring buffer (железо/драйверы).",
+    "apt-get update обновляет СПИСОК пакетов (локальную базу), apt-get upgrade — обновляет САМИ установленные пакеты.",
+    "Octal: r=4, w=2, x=1. 755 = rwxr-xr-x, 644 = rw-r--r--. Права может обойти только root.",
+    "Symbolic link может указывать на каталог и на другую ФС; hard link — нет. Удаление hard link не удаляет данные оригинала.",
+    "ps — снимок процессов, top — динамический список, kill — управление процессом. Fork — единственный способ создать процесс.",
+    "Rootkit в ядре обычно лечится только переустановкой ОС; firmware rootkit — заменой железа."
+  ],
+  "questions": [
+    {
+      "type": "mc",
+      "q": "Why is Linux often the operating system of choice in a Security Operations Center (SOC)?",
+      "options": [
+        "It requires no updates because it is immune to malware.",
+        "It is open source and can be tailored to become a dedicated security analysis platform.",
+        "Its GUI cannot be disabled, which simplifies analysis.",
+        "Only certified vendors can modify the kernel."
+      ],
+      "answer": 1,
+      "explain_ru": "Linux open source: его можно бесплатно получить и подогнать под SOC, установив только нужные пакеты; плюс мощный CLI и полный контроль root. Linux не иммунен к вредоносам, GUI не обязателен, а ядро может менять любой.",
+      "keywords": [
+        [
+          "open source",
+          "открытый исходный код"
+        ],
+        [
+          "SOC",
+          "центр мониторинга безопасности"
+        ]
+      ]
+    },
+    {
+      "type": "mc",
+      "q": "A SOC analyst needs a tool that provides real-time analysis of alerts and log entries generated by network appliances such as IDSs and firewalls. Which tool should be used?",
+      "options": [
+        "ticketing system",
+        "packet capture software",
+        "SIEM",
+        "Kali Linux"
+      ],
+      "answer": 2,
+      "explain_ru": "SIEM (security information and event management) в реальном времени анализирует алерты и логи от IDS, firewall и других устройств. Ticketing system — учёт задач, packet capture (Wireshark) — разбор отдельных пакетов, Kali Linux — дистрибутив для пентеста.",
+      "keywords": [
+        [
+          "SIEM",
+          "анализ событий безопасности в реальном времени"
+        ],
+        [
+          "log entries",
+          "записи журналов"
+        ]
+      ]
+    },
+    {
+      "type": "mc",
+      "q": "An administrator on an Ubuntu server wants to review all authentication-related events, such as failed logins. Which log file should be examined?",
+      "options": [
+        "/var/log/auth.log",
+        "/var/log/dmesg",
+        "/var/log/boot.log",
+        "/var/log/cron"
+      ],
+      "answer": 0,
+      "explain_ru": "На Debian/Ubuntu события аутентификации пишутся в /var/log/auth.log (на RedHat/CentOS — /var/log/secure). dmesg — кольцевой буфер ядра (железо и драйверы), boot.log — загрузка, cron — планировщик задач.",
+      "keywords": [
+        [
+          "/var/log/auth.log",
+          "лог аутентификации Debian/Ubuntu"
+        ],
+        [
+          "/var/log/secure",
+          "аналог на RedHat/CentOS"
+        ]
+      ]
+    },
+    {
+      "type": "mc",
+      "q": "Refer to the output: -rwxr-x--- 1 analyst staff 253 May 20 12:49 report.sh. Which permissions do members of the staff group have on the file?",
+      "options": [
+        "read, write and execute",
+        "read and write",
+        "read and execute",
+        "no access"
+      ],
+      "answer": 2,
+      "explain_ru": "После символа типа файла (-) идут три тройки: owner (rwx), group (r-x), other (---). Группа staff имеет r-x — чтение и выполнение. В восьмеричной записи права файла — 750.",
+      "keywords": [
+        [
+          "group permissions",
+          "права группы — вторая тройка"
+        ],
+        [
+          "r-x",
+          "чтение и выполнение (5)"
+        ]
+      ]
+    },
+    {
+      "type": "mc",
+      "q": "An administrator wants the owner to have full access to a script, the group to read and execute it, and others to have only read access. Which command should be used?",
+      "options": [
+        "chmod 754 script.sh",
+        "chmod 745 script.sh",
+        "chmod 644 script.sh",
+        "chmod 775 script.sh"
+      ],
+      "answer": 0,
+      "explain_ru": "r=4, w=2, x=1: владелец rwx = 7, группа r-x = 5, остальные r-- = 4 → chmod 754. 745 дал бы группе только чтение, 644 — никому выполнение, 775 — группе запись, а остальным выполнение.",
+      "keywords": [
+        [
+          "chmod",
+          "изменение прав"
+        ],
+        [
+          "octal",
+          "восьмеричная запись прав"
+        ]
+      ]
+    },
+    {
+      "type": "mc",
+      "q": "A Linux administrator needs to create a link to a directory located on a different file system. Which command should be used?",
+      "options": [
+        "ln",
+        "ln -s",
+        "mount",
+        "cp -r"
+      ],
+      "answer": 1,
+      "explain_ru": "ln -s создаёт symbolic link, которая может указывать на каталоги и на файлы в другой файловой системе. Обычный ln создаёт hard link — она не умеет ни того, ни другого. mount назначает каталог разделу, cp -r копирует, а не связывает.",
+      "keywords": [
+        [
+          "symbolic link",
+          "символическая ссылка"
+        ],
+        [
+          "hard link",
+          "жёсткая ссылка"
+        ]
+      ]
+    },
+    {
+      "type": "mc",
+      "q": "What is the purpose of the apt-get update command on an Ubuntu host?",
+      "options": [
+        "It upgrades all installed packages to their latest versions.",
+        "It installs a package by name.",
+        "It retrieves the package list from the repository and updates the local package database.",
+        "It removes unused packages."
+      ],
+      "answer": 2,
+      "explain_ru": "apt-get update только скачивает список пакетов и обновляет локальную базу (аналог pacman -Syy). Обновление самих установленных пакетов делает apt-get upgrade (pacman -Syu); установка — apt install, удаление — apt remove.",
+      "keywords": [
+        [
+          "apt-get update",
+          "обновить список пакетов"
+        ],
+        [
+          "apt-get upgrade",
+          "обновить установленные пакеты"
+        ]
+      ]
+    },
+    {
+      "type": "mc",
+      "q": "A server administrator discovers a rootkit that has modified the kernel of a Linux server. What is usually the only real solution?",
+      "options": [
+        "Run chkrootkit to remove the rootkit.",
+        "Kill the parent process with the kill command.",
+        "Reinstall the operating system.",
+        "Run apt-get upgrade."
+      ],
+      "answer": 2,
+      "explain_ru": "Rootkit меняет код ядра и его модули, поэтому удалить его часто невозможно — обычно единственное решение — переустановка ОС (для firmware-rootkit — замена железа). chkrootkit только обнаруживает известные руткиты и не на 100% надёжен; kill и обновления не помогут.",
+      "keywords": [
+        [
+          "rootkit",
+          "руткит"
+        ],
+        [
+          "reinstallation",
+          "переустановка ОС"
+        ]
+      ]
+    },
+    {
+      "type": "multi",
+      "q": "Which three actions are recommended best practices for hardening a Linux device? (Choose three.)",
+      "options": [
+        "Disable unused services.",
+        "Enable root login over SSH.",
+        "Minimize installed packages.",
+        "Enable USB auto-detection.",
+        "Use SSH and disable root account login over SSH.",
+        "Allow users to reuse old passwords."
+      ],
+      "answer": [
+        0,
+        2,
+        4
+      ],
+      "explain_ru": "Hardening: физическая безопасность, минимум пакетов, отключение неиспользуемых сервисов, SSH с запретом входа root, обновления, отключение USB auto-detection, сильные пароли и запрет повторного использования старых. Остальные варианты прямо противоречат этим практикам.",
+      "keywords": [
+        [
+          "device hardening",
+          "усиление защиты устройства"
+        ],
+        [
+          "disable unused services",
+          "отключить лишние службы"
+        ]
+      ]
+    },
+    {
+      "type": "multi",
+      "q": "Which two statements describe processes created with the fork operation in Linux? (Choose two.)",
+      "options": [
+        "The caller becomes the parent process and the new process is the child.",
+        "The parent and child processes share the same process ID.",
+        "Fork is the only way to create new processes in Linux.",
+        "The child process must run a different program than the parent.",
+        "Fork is used to chain the output of one command to another."
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explain_ru": "Fork — единственный способ создать процесс в Linux; вызывающий становится parent, новый — child. У них разные PID, но они выполняют тот же код. Передача вывода одной команды другой — это piping (|), а не fork.",
+      "keywords": [
+        [
+          "fork",
+          "порождение процесса"
+        ],
+        [
+          "parent / child",
+          "родительский / дочерний процесс"
+        ]
+      ]
+    },
+    {
+      "type": "match",
+      "q": "Match the well-known port to its service.",
+      "pairs": [
+        [
+          "22",
+          "SSH"
+        ],
+        [
+          "23",
+          "Telnet"
+        ],
+        [
+          "53",
+          "DNS"
+        ],
+        [
+          "110",
+          "POP3"
+        ],
+        [
+          "123",
+          "NTP"
+        ],
+        [
+          "443",
+          "HTTPS"
+        ]
+      ],
+      "explain_ru": "Стандартные well-known порты: 22 — SSH, 23 — Telnet, 53 — DNS, 110 — POP3, 123 — NTP, 443 — HTTPS. Также стоит помнить 20/21 FTP, 25 SMTP, 67/68 DHCP, 69 TFTP, 80 HTTP, 143 IMAP, 161/162 SNMP.",
+      "keywords": [
+        [
+          "well-known ports",
+          "стандартные порты"
+        ],
+        [
+          "listening",
+          "сервис слушает порт"
+        ]
+      ]
+    },
+    {
+      "type": "match",
+      "q": "Match the Linux command to its function.",
+      "pairs": [
+        [
+          "top",
+          "dynamically displays running processes"
+        ],
+        [
+          "sudo",
+          "runs a command as the superuser"
+        ],
+        [
+          "grep",
+          "searches for a string within a file or command output"
+        ],
+        [
+          "chown",
+          "changes the ownership of a file"
+        ],
+        [
+          "mount",
+          "assigns a directory to a partition"
+        ]
+      ],
+      "explain_ru": "top — динамический список процессов (в отличие от снимка ps); sudo — выполнить команду с правами суперпользователя; grep — поиск строки; chown — смена владельца (chmod — смена прав); mount — монтирование раздела в каталог.",
+      "keywords": [
+        [
+          "top",
+          "процессы в реальном времени"
+        ],
+        [
+          "chown",
+          "смена владельца"
+        ],
+        [
+          "mount",
+          "монтирование"
+        ]
+      ]
+    }
+  ]
+}

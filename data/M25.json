@@ -1,0 +1,195 @@
+{
+  "id": "M25",
+  "att": 2,
+  "title_en": "Endpoint Vulnerability Assessment",
+  "title_ru": "Оценка уязвимостей конечных устройств",
+  "summary_ru": "Модуль о том, как понять «норму» сети и серверов (профилирование, baseline), как искать и оценивать уязвимости (vulnerability assessment, pentest, CVSS, CVE, NVD) и как управлять ими (риски, жизненный цикл, asset/configuration/patch management). На экзамене часто спрашивают метрики CVSS, диапазоны баллов, 4 ответа на риск и шаги vulnerability management.",
+  "theory": [
+    {
+      "h_ru": "Профилирование сети и baseline",
+      "h_en": "Network Profiling",
+      "ru": "Чтобы заметить атаку, надо сначала знать, как сеть выглядит **в норме**. Для этого строят **baseline** — статистический «эталон» нормальной работы; необъяснимые отклонения от него могут означать компрометацию.\n- Baseline должен включать все нормальные операции и быть **актуальным** (без устаревших данных).\n- **Sliding window anomaly detection** — «скользящее окно»: берётся самый репрезентативный период, старые данные выкидываются, измерения повторяются.\n- Снимать baseline нужно **долго**, т.к. нагрузка зависит от времени суток и дня года.\n- Инструменты: **NetFlow**, **Wireshark**.\nЭлементы профиля сети: **session duration** (время от начала до конца потока), **total throughput** (объём данных от источника к получателю за период), **ports used** (какие TCP/UDP-процессы принимают данные), **critical asset address space** (IP/логическое расположение важных систем).\nТревожные признаки: необычные порты, рост трафика **client-to-client** (малварь распространяется латерально), нагрузка на WAN в необычное время (эксфильтрация), изменение поведения пользователей (видно по AAA, логам, Cisco ISE).",
+      "en": "Network profiling creates a statistical baseline of normal operation so that unexplained deviations can be flagged as possible compromise. A sliding window approach keeps the baseline current by discarding outdated data. Key profile elements are session duration, total throughput, ports used, and critical asset address space. A rise in host-to-host (client-to-client) traffic may indicate lateral spread of malware.",
+      "terms": [["Baseline", "эталон нормальной работы сети/устройства"], ["Session duration", "длительность сеанса (потока данных)"], ["Total throughput", "общий объём переданных данных за период"], ["Critical asset address space", "адреса/расположение критичных систем"], ["Lateral movement", "горизонтальное перемещение по сети"]]
+    },
+    {
+      "h_ru": "Профилирование серверов и обнаружение аномалий",
+      "h_en": "Server Profiling and Network Anomaly Detection",
+      "ru": "**Server profile** — security baseline конкретного сервера: какие сетевые, пользовательские и прикладные параметры для него допустимы. Сначала понимаем функцию сервера, потом документируем параметры.\nЭлементы профиля сервера:\n- **Listening ports** — какие TCP/UDP демоны и порты могут быть открыты;\n- **Logged in users and accounts** — параметры доступа и поведения пользователей;\n- **Service accounts** — какие сервисы приложению разрешено запускать;\n- **Software environment** — какие задачи, процессы и приложения разрешены.\n**Network behavior analysis (NBA)** — анализ большого объёма разнородных данных (Big Data, статистика, machine learning) и сравнение текущей работы сети с baseline. Так ловят, например, червей со сканирующим поведением.\n**Rule-based detection** — анализ декодированных пакетов по заранее заданным шаблонам. Пример алгоритма: каждые X минут берём 1/Y потоков на секунде Z; если потоков > N — тревога.",
+      "en": "A server profile is the security baseline for a specific server, defining accepted network, user, and application parameters. Its elements are listening ports, logged in users and accounts, service accounts, and software environment. Network behavior analysis (NBA) applies statistical and machine learning techniques to big data to compare current behavior with baselines. Rule-based detection inspects decoded packets for predefined attack patterns.",
+      "terms": [["Server profile", "профиль (эталон безопасности) сервера"], ["Listening ports", "прослушиваемые порты"], ["Service accounts", "служебные учётные записи"], ["Network behavior analysis (NBA)", "поведенческий анализ сети"], ["Rule-based detection", "обнаружение по правилам/шаблонам"]]
+    },
+    {
+      "h_ru": "Тестирование уязвимостей сети",
+      "h_en": "Network Vulnerability Testing",
+      "ru": "Уязвимостей много и появляются новые, поэтому нужно **периодическое** тестирование.\n- **Risk analysis** — оценка риска, который уязвимости несут конкретной организации: вероятность атак, типы злоумышленников, ущерб. Делают консультанты, используют risk management frameworks.\n- **Vulnerability assessment** — ПО **сканирует** серверы и внутреннюю сеть: неизвестные заражения, слабые места веб-БД, отсутствующие патчи, лишние открытые порты. Инструменты: **OpenVAS, Microsoft Baseline Analyzer, Nessus, Qualys, Nmap**.\n- **Penetration testing** — **авторизованные имитации атак**: не только находит уязвимость, но и **эксплуатирует** её, чтобы понять реальный ущерб. Инструменты: **Metasploit, CORE Impact**, этичные хакеры.\nАналогия: vulnerability assessment — проверить, какие окна не закрыты; pentest — реально залезть в окно и посмотреть, что можно унести.",
+      "en": "Risk analysis evaluates the risk that vulnerabilities pose to a particular organization, including likelihood, likely threat actors, and impact. Vulnerability assessment uses scanning software to find weaknesses such as missing patches and unnecessary open ports. Penetration testing uses authorized simulated attacks and actually exploits vulnerabilities to determine potential impact.",
+      "terms": [["Vulnerability assessment", "сканирование на уязвимости"], ["Penetration testing", "тест на проникновение (имитация атаки)"], ["Risk analysis", "анализ рисков"], ["Nessus / OpenVAS / Nmap", "сканеры уязвимостей и портов"], ["Metasploit", "фреймворк для пентеста/эксплойтов"]]
+    },
+    {
+      "h_ru": "CVSS: что это и группы метрик",
+      "h_en": "CVSS Overview and Metric Groups",
+      "ru": "**Common Vulnerability Scoring System (CVSS)** — открытый, вендор-нейтральный отраслевой стандарт оценки серьёзности уязвимостей числом от 0 до 10. Хранитель — **FIRST** (Forum of Incident Response and Security Teams). Версия 3.1 — июнь 2019, в разработке v3 участвовала Cisco.\nПлюсы: стандартизированные баллы, открытые метрики, помогает приоритизировать риск.\n**Authority** — сущность (БД, ОС, песочница), которая выдаёт и контролирует права доступа.\nТри группы метрик:\n- **Base** — постоянные свойства уязвимости (не зависят от времени и среды). Подгруппы: **Exploitability** (attack vector, attack complexity, privileges required, user interaction, scope) и **Impact** (C, I, A).\n- **Temporal** — меняется **со временем**, но не от среды (появились патчи/сигнатуры — серьёзность падает).\n- **Environmental** — зависит от **конкретной организации**.",
+      "en": "CVSS is a vendor-neutral, open, industry-standard framework that weights vulnerability risk using multiple metrics; FIRST is its custodian. The Base group describes characteristics that are constant over time and across environments and contains exploitability and impact metrics. The Temporal group reflects characteristics that change over time but not across user environments. The Environmental group adjusts the score for a specific organization.",
+      "terms": [["FIRST", "Forum of Incident Response and Security Teams — хранитель CVSS"], ["Base Metric Group", "базовые метрики (неизменные)"], ["Temporal Metric Group", "временные метрики"], ["Environmental Metric Group", "метрики среды конкретной организации"], ["Authority", "сущность, выдающая права (ОС, БД, sandbox)"]]
+    },
+    {
+      "h_ru": "Base-метрики CVSS и вектор-строка",
+      "h_en": "CVSS Base Metric Group and the CVSS Process",
+      "ru": "Exploitability-метрики:\n- **Attack vector (AV)** — насколько удалён атакующий: N (Network), A (Adjacent), L (Local), P (Physical). Чем дальше — тем **выше** серьёзность.\n- **Attack complexity (AC)** — сколько условий вне контроля атакующего нужно: L/H.\n- **Privileges required (PR)** — уровень доступа для эксплойта: N/L/H.\n- **User interaction (UI)** — нужно ли участие пользователя: N/R.\n- **Scope (S)** — меняется ли authority во время эксплойта: U (Unchanged)/C (Changed).\nImpact-метрики: **C, I, A** — H/L/N.\nКалькулятор CVSS (сайт FIRST) — анкета: на каждую метрику один выбор. Результат — балл + **vector string**: пары «метрика:значение» через двоеточие, разделённые слешами, например `CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:L/I:L/A:N`. Temporal и Environmental считаются **только после** заполнения Base и модифицируют его.",
+      "en": "Attack vector reflects how remote the attacker is; the more remote, the higher the severity. Attack complexity counts conditions beyond the attacker's control; privileges required captures the access level needed; user interaction states whether a user must participate; scope shows whether the exploit moves from one authority to another. The calculator produces a score and a vector string of metric:value pairs separated by slashes. Base metrics must be completed before Temporal and Environmental scores can be calculated.",
+      "terms": [["Attack vector (AV)", "вектор атаки — удалённость атакующего"], ["Attack complexity (AC)", "сложность атаки"], ["Privileges required (PR)", "требуемые привилегии"], ["User interaction (UI)", "нужно ли действие пользователя"], ["Scope (S)", "область — меняется ли authority"], ["Vector string", "строка-вектор с выбранными значениями"]]
+    },
+    {
+      "h_ru": "Отчёты CVSS, CVE и NVD",
+      "h_en": "CVSS Reports and Other Vulnerability Information Sources",
+      "ru": "Шкала: **None 0; Low 0.1–3.9; Medium 4.0–6.9; High 7.0–8.9; Critical 9.0–10.0**. Обычно всё, что **выше 3.9**, нужно устранять.\nBase и Temporal баллы обычно даёт **вендор**, а Environmental заполняет **сама организация** под свой контекст. Качественные метки (High, Critical) удобны для общения с руководством.\n- **CVE (Common Vulnerabilities and Exposures)** — словарь стандартных **идентификаторов** известных уязвимостей (CVE-ID). По ним ищут исправления, их используют threat intelligence и логи. Сайт CVE Details связывает CVE и баллы CVSS.\n- **NVD (National Vulnerability Database)** — база от **NIST**: берёт CVE-ID и добавляет CVSS-баллы, технические детали, затронутые продукты, ссылки.",
+      "en": "CVSS qualitative ratings are None (0), Low (0.1-3.9), Medium (4.0-6.9), High (7.0-8.9) and Critical (9.0-10.0); generally anything above 3.9 should be addressed. Vendors typically supply Base and Temporal scores while the affected organization completes the Environmental group. CVE is a dictionary of common identifiers for known vulnerabilities. The NVD, maintained by NIST, uses CVE identifiers and adds CVSS scores and technical details.",
+      "terms": [["CVE", "словарь идентификаторов известных уязвимостей"], ["NVD", "национальная база уязвимостей NIST"], ["Critical (9.0–10.0)", "критическая серьёзность"], ["Qualitative rating", "качественная метка серьёзности"]]
+    },
+    {
+      "h_ru": "Управление рисками и 4 ответа на риск",
+      "h_en": "Risk Management",
+      "ru": "**Risk management** — выбор и задание мер защиты; это непрерывный циклический процесс. Риск = связь между угрозой, уязвимостью и особенностями организации.\nВопросы оценки: кто нас атакует? какие уязвимости можно использовать? как атака на нас повлияет? какова вероятность?\n**Threat-vulnerability (T-V) pairing** — сопоставление угроз и уязвимостей; T-V пары дают baseline риска **до** внедрения контролей — это **inherent risk profile**. Уязвимости, связанные с несколькими угрозами, или с наибольшим ущербом, получают больший вес.\nЧетыре ответа на риск:\n- **Risk avoidance** — прекратить деятельность, создающую риск;\n- **Risk reduction** — снизить риск мерами, уменьшающими уязвимость;\n- **Risk sharing** — переложить часть риска на других (аутсорс, **SECaaS CSIRT**, страховка);\n- **Risk retention** — принять риск (малый ущерб и дорогое снижение, или риск, который невозможно избежать).",
+      "en": "Risk management is an ongoing, cyclical process of selecting and specifying security controls. Threat-vulnerability (T-V) pairing matches threats with vulnerabilities to establish the inherent risk profile before controls are applied. The four responses are risk avoidance (stop the activity), risk reduction (decrease vulnerability), risk sharing (shift part of the risk to others), and risk retention (accept the risk and its consequences).",
+      "terms": [["T-V pairing", "сопоставление угроза–уязвимость"], ["Inherent risk", "изначальный риск без контролей"], ["Risk avoidance", "избегание риска"], ["Risk sharing", "разделение/передача риска"], ["Risk retention", "принятие риска"]]
+    },
+    {
+      "h_ru": "Vulnerability management и его жизненный цикл",
+      "h_en": "Vulnerability Management Life Cycle",
+      "ru": "По NIST, **vulnerability management** — практика, которая **проактивно** предотвращает эксплуатацию уязвимостей. Цель — тратить меньше времени и денег, чем на реагирование после взлома. Источники: бюллетени вендоров, CVE.\nШесть шагов цикла:\n1. **Discover** — инвентаризация активов, ОС и открытых сервисов, baseline, регулярное автоматическое сканирование;\n2. **Prioritize Assets** — группировка активов и присвоение бизнес-ценности;\n3. **Assess** — baseline-профиль риска с учётом критичности, уязвимостей, угроз;\n4. **Report** — измерить бизнес-риск, задокументировать план, описать уязвимости;\n5. **Remediate** — устранять в порядке бизнес-риска;\n6. **Verify** — follow-up аудит, что угрозы устранены.",
+      "en": "Vulnerability management is a proactive security practice designed to prevent exploitation of IT vulnerabilities. Its life cycle has six steps: discover, prioritize assets, assess, report, remediate, and verify. Verification uses follow-up audits to confirm that threats have been eliminated.",
+      "terms": [["Discover", "обнаружение/инвентаризация"], ["Prioritize assets", "приоритизация активов"], ["Remediate", "устранение уязвимостей"], ["Verify", "проверка устранения (аудит)"]]
+    },
+    {
+      "h_ru": "Asset, MDM и configuration management",
+      "h_en": "Asset Management, Mobile Device Management, Configuration Management",
+      "ru": "**Asset management** — системы, отслеживающие расположение и конфигурацию устройств и ПО; помогает найти и **неавторизованные** устройства. Процесс по NIST: автообнаружение и инвентаризация → описание желаемого состояния (политики) → поиск несоответствующих → исправление/принятие → повтор регулярно.\n**Mobile device management (MDM)** — особенно важно при **BYOD**: устройства можно потерять/украсть. Меры: удалённо отключить устройство, шифровать данные, усилить аутентификацию. Все мобильные устройства считать **недоверенными**, пока их не защитили. Пример — **Cisco Meraki Systems Manager** (облачное управление).\n**Configuration management** — инвентаризация и контроль конфигураций железа и ПО: базовые образы, разрешённые интерфейсы и внешние носители. NIST SP **800-128**. Для облачных серверов: **Puppet, Chef, Ansible, SaltStack**.",
+      "en": "Asset management tracks the location and configuration of networked devices and software and can reveal unauthorized devices. MDM systems such as Cisco Meraki Systems Manager let security staff configure, monitor, and update diverse mobile clients from the cloud; mobile devices should be treated as untrusted until secured. Configuration management maintains the integrity of systems by controlling how configurations are initialized, changed, and monitored (NIST SP 800-128).",
+      "terms": [["Asset management", "учёт и контроль активов"], ["MDM", "управление мобильными устройствами"], ["BYOD", "свои устройства сотрудников в сети компании"], ["Configuration management", "управление конфигурациями"], ["Puppet / Chef / Ansible / SaltStack", "инструменты автоматизации конфигурации серверов"]]
+    },
+    {
+      "h_ru": "Patch management и его техники",
+      "h_en": "Enterprise Patch Management",
+      "ru": "**Patch management** связан с vulnerability management: найти нужные патчи, получить, распространить, установить и **проверить** установку. Установка патчей — часто самый эффективный способ закрыть уязвимость ПО. Требуется регуляторами (**SOX, HIPAA**). Зависит от данных **asset management**. Инструменты: SolarWinds, LANDesk, **Microsoft SCCM**.\nТри техники:\n- **Agent-based** — агент на каждом хосте сам общается с сервером патчей и ставит обновления; **предпочтителен для мобильных устройств**.\n- **Agentless scanning** — сервер сканирует сеть и ставит патчи; работает только для устройств в сканируемых сегментах (проблема для мобильных).\n- **Passive network monitoring** — устройства находят по трафику; работает только если ПО передаёт **версию** в трафике.",
+      "en": "Patch management covers identifying, acquiring, distributing, installing, and verifying patches and depends on asset management data. Agent-based patching runs an agent on each host and is preferred for mobile devices. Agentless scanning lets a server scan network segments and install patches, so only devices on scanned segments are covered. Passive network monitoring identifies devices needing patches from traffic and only works when software reveals its version in network traffic.",
+      "terms": [["Agent-based", "с агентом на хосте"], ["Agentless scanning", "безагентное сканирование"], ["Passive network monitoring", "пассивный мониторинг трафика"], ["SCCM", "Microsoft System Center Configuration Manager — раздача патчей"]]
+    }
+  ],
+  "tables": [
+    {"title": "CVSS severity ratings", "head": ["Rating", "CVSS score", "Note"], "rows": [["None", "0", ""], ["Low", "0.1 – 3.9", ""], ["Medium", "4.0 – 6.9", "всё > 3.9 обычно исправляют"], ["High", "7.0 – 8.9", ""], ["Critical", "9.0 – 10.0", "исправлять немедленно"]]},
+    {"title": "CVSS Base metric key", "head": ["Metric", "Initials", "Values"], "rows": [["Attack Vector", "AV", "N Network, A Adjacent, L Local, P Physical"], ["Attack Complexity", "AC", "L Low, H High"], ["Privileges Required", "PR", "N None, L Low, H High"], ["User Interaction", "UI", "N None, R Required"], ["Scope", "S", "U Unchanged, C Changed"], ["Confidentiality / Integrity / Availability", "C / I / A", "H High, L Low, N None"]]},
+    {"title": "Vulnerability testing activities", "head": ["Activity", "What it does", "Tools"], "rows": [["Risk analysis", "оценивает влияние атак на ключевые активы", "консультанты, risk management frameworks"], ["Vulnerability assessment", "сканирует хосты/порты, ищет отсутствующие патчи", "OpenVAS, Nessus, Qualys, Nmap, MS Baseline Analyzer"], ["Penetration testing", "эксплуатирует уязвимости, чтобы оценить глубину проникновения", "Metasploit, CORE Impact, ethical hackers"]]}
+  ],
+  "labs": [
+    {
+      "name": "25.2.7 Lab — Evaluate Vulnerabilities",
+      "ru": "В лабе мы изучали образец отчёта CISA Cyber Hygiene (бесплатное сканирование публичных IP-адресов, раньше — команда NCATS): report card, executive summary, методологию, детальные находки и меры. Сканы делаются с помощью Nmap (карта хостов) и Nessus (поиск уязвимостей); хостом считается IP хотя бы с одним открытым сервисом. Самая частая проблема — SSL/TLS (слабые шифры, плохие сертификаты). Разобрали CVE-2018-7445 (переполнение буфера в SMB MikroTik RouterOS) в NVD: вектор AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H, балл 9.8 — Critical. Меры: обновить прошивку, отключить ненужный SMB, вести инвентаризацию и патч-менеджмент.",
+      "cmds": ["NVD (nvd.nist.gov)", "Nmap", "Nessus (Tenable)", "CVSS v3.1 calculator"]
+    }
+  ],
+  "traps": [
+    "Vulnerability assessment только находит уязвимости, а penetration testing их реально эксплуатирует, чтобы оценить ущерб.",
+    "Temporal = меняется со временем, но НЕ от среды; Environmental = под конкретную организацию. Base — постоянный.",
+    "Attack vector: чем удалённее атакующий (Network), тем ВЫШЕ балл — не наоборот.",
+    "Диапазоны: Medium 4.0–6.9, High 7.0–8.9, Critical 9.0–10.0; исправлять всё, что > 3.9.",
+    "CVE — это идентификаторы (словарь), NVD (NIST) — база, добавляющая к CVE баллы CVSS и детали; хранитель CVSS — FIRST.",
+    "Для мобильных устройств предпочтителен agent-based patching; passive monitoring работает только если ПО светит версию в трафике."
+  ],
+  "questions": [
+    {
+      "type": "mc",
+      "q": "A security analyst compares current NetFlow data with the network baseline and notices a sharp increase in traffic flowing directly between client workstations. What is the most likely concern?",
+      "options": ["The critical asset address space has changed", "The baseline was captured over too long a period", "Malware may be spreading laterally through the network", "Clients are downloading patches from the update server"],
+      "answer": 2,
+      "explain_ru": "Обычно клиенты общаются с серверами, а не друг с другом. Рост host-to-host (client-to-client) трафика — признак lateral spread малвари. Загрузка патчей шла бы к серверу, а долгий период снятия baseline — это как раз рекомендация.",
+      "keywords": [["host-to-host traffic", "трафик между клиентами"], ["lateral movement", "горизонтальное распространение"]]
+    },
+    {
+      "type": "mc",
+      "q": "Which approach uses big data analytics with statistical and machine learning techniques to compare current network performance against normal baselines?",
+      "options": ["rule-based detection", "network behavior analysis (NBA)", "passive network monitoring", "penetration testing"],
+      "answer": 1,
+      "explain_ru": "Network behavior analysis (NBA) — статистика и machine learning над большими данными для сравнения с baseline. Rule-based detection ищет заранее заданные шаблоны в пакетах; passive monitoring — техника патч-менеджмента; pentest — имитация атаки.",
+      "keywords": [["network behavior analysis", "поведенческий анализ сети"], ["baseline", "эталон нормы"]]
+    },
+    {
+      "type": "mc",
+      "q": "A company hires ethical hackers who use Metasploit and CORE Impact to exploit weaknesses in internet-facing servers and determine how deeply an attacker could penetrate. Which activity is being performed?",
+      "options": ["vulnerability assessment", "risk analysis", "network profiling", "penetration testing"],
+      "answer": 3,
+      "explain_ru": "Penetration testing — авторизованные имитации атак, при которых уязвимости реально эксплуатируются (Metasploit, CORE Impact). Vulnerability assessment только сканирует (Nessus, OpenVAS), risk analysis оценивает влияние на бизнес.",
+      "keywords": [["penetration testing", "тест на проникновение"], ["exploit", "эксплуатировать уязвимость"]]
+    },
+    {
+      "type": "mc",
+      "q": "Which CVSS metric group measures characteristics of a vulnerability that change over time but not across user environments?",
+      "options": ["Base", "Temporal", "Environmental", "Exploitability"],
+      "answer": 1,
+      "explain_ru": "Temporal — меняется со временем (появляются патчи и сигнатуры), но одинаково для всех сред. Base постоянен, Environmental зависит от конкретной организации, Exploitability — подгруппа Base.",
+      "keywords": [["Temporal metric group", "временные метрики"], ["over time", "со временем"]]
+    },
+    {
+      "type": "mc",
+      "q": "Refer to the CVSS vector string: CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:L/I:L/A:N. What does the value PR:H indicate?",
+      "options": ["High privileges are required to exploit the vulnerability.", "The impact on confidentiality is high.", "The attack complexity is high.", "The attacker requires physical access."],
+      "answer": 0,
+      "explain_ru": "PR = Privileges Required, H = High: для эксплойта нужны высокие привилегии. Конфиденциальность здесь C:L (Low), сложность AC:L, а физический доступ обозначался бы AV:P.",
+      "keywords": [["Privileges Required (PR)", "требуемые привилегии"], ["vector string", "строка-вектор CVSS"]]
+    },
+    {
+      "type": "mc",
+      "q": "A vulnerability report shows a CVSS base score of 7.5. Which qualitative severity rating corresponds to this score?",
+      "options": ["Low", "Medium", "Critical", "High"],
+      "answer": 3,
+      "explain_ru": "High — это 7.0–8.9. Medium 4.0–6.9, Critical 9.0–10.0, Low 0.1–3.9.",
+      "keywords": [["High", "7.0–8.9"], ["Critical", "9.0–10.0"]]
+    },
+    {
+      "type": "mc",
+      "q": "After a risk assessment, a small company decides to contract a security-as-a-service (SECaaS) CSIRT to perform its security monitoring. Which risk response is the company using?",
+      "options": ["risk retention", "risk sharing", "risk avoidance", "risk reduction"],
+      "answer": 1,
+      "explain_ru": "Risk sharing — часть риска перекладывается на третью сторону (аутсорс мониторинга SECaaS CSIRT). Avoidance — прекратить деятельность, reduction — уменьшить уязвимость своими мерами, retention — просто принять риск.",
+      "keywords": [["risk sharing", "разделение риска с третьей стороной"], ["SECaaS", "безопасность как услуга"]]
+    },
+    {
+      "type": "mc",
+      "q": "An administrator must keep company laptops and smartphones patched even though these devices frequently leave the corporate network. Which patch management technique is preferred?",
+      "options": ["agentless scanning", "passive network monitoring", "agent-based", "manual baseline imaging"],
+      "answer": 2,
+      "explain_ru": "Agent-based — агент на устройстве сам связывается с сервером патчей, поэтому это предпочтительный способ для мобильных устройств. Agentless scanning видит только сканируемые сегменты, passive monitoring зависит от версии ПО в трафике.",
+      "keywords": [["agent-based", "патчинг через агента на хосте"], ["agentless scanning", "сканирование без агента"]]
+    },
+    {
+      "type": "multi",
+      "q": "Which two metrics belong to the exploitability metrics of the CVSS Base Metric Group? (Choose two.)",
+      "options": ["attack vector", "confidentiality impact", "privileges required", "availability impact", "integrity impact"],
+      "answer": [0, 2],
+      "explain_ru": "Exploitability: attack vector, attack complexity, privileges required, user interaction, scope. Confidentiality/integrity/availability impact относятся к Impact-метрикам (CIA).",
+      "keywords": [["exploitability metrics", "метрики эксплуатируемости"], ["impact metrics", "метрики воздействия (CIA)"]]
+    },
+    {
+      "type": "multi",
+      "q": "Which three are steps in the vulnerability management life cycle? (Choose three.)",
+      "options": ["discover", "contain", "prioritize assets", "eradicate", "remediate", "frame"],
+      "answer": [0, 2, 4],
+      "explain_ru": "Цикл: discover → prioritize assets → assess → report → remediate → verify. Contain/eradicate — из жизненного цикла реагирования на инциденты (NIST 800-61), frame — из процесса risk management.",
+      "keywords": [["vulnerability management life cycle", "жизненный цикл управления уязвимостями"], ["remediate", "устранить"]]
+    },
+    {
+      "type": "match",
+      "q": "Match the vulnerability information source or organization to its description.",
+      "pairs": [["CVE", "dictionary of standard identifiers for known vulnerabilities"], ["NVD", "NIST database that adds CVSS scores and technical details to CVE entries"], ["CVSS", "open framework that rates vulnerability severity from 0 to 10"], ["FIRST", "organization designated as custodian of the scoring system"]],
+      "explain_ru": "CVE — идентификаторы уязвимостей; NVD — база NIST поверх CVE; CVSS — система оценки 0–10; FIRST — хранитель CVSS.",
+      "keywords": [["CVE", "Common Vulnerabilities and Exposures"], ["NVD", "National Vulnerability Database"]]
+    },
+    {
+      "type": "match",
+      "q": "Match the secure device management practice to its description.",
+      "pairs": [["asset management", "tracks location and configuration of devices and software, revealing unauthorized devices"], ["mobile device management", "configures, monitors and updates diverse mobile clients, e.g. from the cloud"], ["configuration management", "controls baseline images and hardware/software configurations of systems"], ["patch management", "identifies, distributes, installs and verifies software updates"]],
+      "explain_ru": "Asset management — учёт устройств и поиск неавторизованных; MDM (например, Cisco Meraki Systems Manager) — мобильные клиенты; configuration management — базовые образы и конфигурации (Puppet, Ansible); patch management — жизненный цикл патчей (SCCM).",
+      "keywords": [["MDM", "управление мобильными устройствами"], ["configuration management", "управление конфигурациями"]]
+    }
+  ]
+}

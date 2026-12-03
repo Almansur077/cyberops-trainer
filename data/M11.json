@@ -1,0 +1,158 @@
+{
+  "id": "M11",
+  "att": 1,
+  "title_en": "Understanding Defense",
+  "title_ru": "Понимание защиты",
+  "summary_ru": "Модуль о том, как организация строит оборону: активы, уязвимости и угрозы, классификация и жизненный цикл активов, defense-in-depth (security onion/artichoke, layering, limiting, diversity, obscurity, simplicity), управление конфигурациями, логи, анализаторы пакетов и политики (security, BYOD, compliance). На экзамене часто дают сценарий и спрашивают, какая стратегия или политика описана.",
+  "theory": [
+    {
+      "h_ru": "Активы, уязвимости, угрозы",
+      "h_en": "Assets, Vulnerabilities, Threats",
+      "ru": "Прежде чем защищать, аналитик должен определить три вещи:\n- **Assets (активы)** — всё ценное, что нужно защищать: серверы, сетевые устройства, конечные устройства и **самый ценный актив — данные**;\n- **Vulnerabilities (уязвимости)** — слабость системы или её дизайна, которую может использовать злоумышленник;\n- **Threats (угрозы)** — любая потенциальная опасность для актива (от людей или природы).\nВсе активы вместе образуют **attack surface**. **Asset management** = инвентаризация всех активов + политики и процедуры их защиты; важно знать, где хранится критичная информация и как к ней получают доступ.",
+      "en": "Analysts first identify assets (anything of value, with data being the greatest asset), vulnerabilities (weaknesses that a threat actor could exploit) and threats (any potential danger to an asset). Asset management means inventorying all assets and implementing policies to protect them.",
+      "terms": [["Asset", "актив — всё ценное для организации"], ["Vulnerability", "уязвимость, слабое место"], ["Threat", "угроза, потенциальная опасность"], ["Asset management", "учёт и защита активов"]]
+    },
+    {
+      "h_ru": "Классификация активов (4 шага)",
+      "h_en": "Asset Classification",
+      "ru": "Классификация делит ресурсы на группы по общим признакам; самая критичная информация получает высший уровень защиты (иногда особое обращение). Используется система меток (labeling).\nЧетыре шага:\n1. **Определить категорию актива**: information, software, physical assets, services.\n2. **Установить ответственность (accountability)**: назначить владельца каждого информационного актива и каждой программы.\n3. **Определить критерии классификации**: confidentiality, value, time, access rights, destruction.\n4. **Внедрить схему классификации** — единый способ маркировки для равномерной защиты и мониторинга.",
+      "en": "Asset classification groups resources by common characteristics so the most critical information gets the highest protection. Steps: determine the asset identification category (information, software, physical, services); establish accountability by identifying owners; determine classification criteria (confidentiality, value, time, access rights, destruction); implement a classification schema.",
+      "terms": [["Asset classification", "классификация активов"], ["Asset owner", "владелец актива"], ["Classification schema", "схема маркировки"]]
+    },
+    {
+      "h_ru": "Стандартизация и жизненный цикл активов",
+      "h_en": "Asset Standardization and Asset Lifecycle Stages",
+      "ru": "**Asset standards** фиксируют конкретные модели железа и софта. Если нет стандартизации — при поломке персонал мечется в поисках замены; нестандартная среда требует больше экспертизы и дороже в обслуживании.\nЖизненный цикл актива:\n- **Procurement** — закупка по обоснованной потребности, добавление в инвентарь;\n- **Deployment** — сборка, проверка, тесты, наклейка тегов/штрихкодов, из склада в работу;\n- **Utilization** — **самая долгая** стадия: мониторинг производительности, апгрейды, патчи, лицензии, аудит соответствия;\n- **Maintenance** — продление жизни, модификации и апгрейды;\n- **Disposal** — списание: **все данные стираются**, опасные детали утилизируются по местным правилам.",
+      "en": "Asset standards define the specific hardware and software products used, which speeds up replacement and lowers cost. The asset lifecycle is procurement, deployment, utilization (the longest stage), maintenance and disposal, where all data must be wiped.",
+      "terms": [["Procurement", "закупка"], ["Utilization", "эксплуатация — самая долгая стадия"], ["Disposal", "списание с обязательным стиранием данных"]]
+    },
+    {
+      "h_ru": "Идентификация угроз (пример e-banking)",
+      "h_en": "Identify Vulnerabilities / Threat identification",
+      "ru": "Threat identification даёт список вероятных угроз для конкретной среды. Ключевые вопросы: какие уязвимости есть у системы? Кто захочет их использовать? Каковы последствия?\nПример угроз для интернет-банка:\n- **Internal system compromise** — через открытые e-banking серверы проникают во внутреннюю систему;\n- **Stolen customer data** — кража данных клиентов из БД;\n- **Phony transactions from an external server** — изменение кода приложения и транзакции от имени клиента;\n- **Phony transactions using a stolen PIN or smart card** — кража личности клиента;\n- **Insider attack** — сотрудник банка находит дыру и атакует;\n- **Data input errors** — неверный ввод данных пользователем;\n- **Data center destruction** — катастрофа уничтожает дата-центр.",
+      "en": "Threat identification asks what the vulnerabilities are, who may exploit them and what the consequences would be. E-banking examples: internal system compromise, stolen customer data, phony transactions from an external server or with a stolen PIN/smart card, insider attack, data input errors and data center destruction.",
+      "terms": [["Insider attack", "атака изнутри (сотрудник)"], ["Internal system compromise", "взлом внутренней системы через внешние серверы"], ["Data input errors", "ошибки ввода данных"]]
+    },
+    {
+      "h_ru": "Defense-in-depth: уровни, onion и artichoke",
+      "h_en": "Defense-in-Depth; Security Onion and Security Artichoke",
+      "ru": "**Defense-in-depth** — несколько слоёв защиты на границе, внутри сети и на endpoints. Классическая схема:\n1. **Edge router (R1)** — **первая линия**: правила permit/deny, пропускает трафик для LAN к firewall;\n2. **Firewall** — **вторая линия**: дополнительная фильтрация и отслеживание состояния соединений;\n3. **Internal router (R2)** — финальная фильтрация перед доставкой.\nДругие слои: IPS, AMP, контент-фильтры веб и почты, identity services, NAC. Слои работают вместе: отказ одного не ломает остальные.\n**Security onion** — злоумышленник снимает слои по одному, как с луковицы, пока не доберётся до данных.\n**Security artichoke** — из-за **borderless networks** атакующему достаточно оторвать отдельные «листья», каждый из которых может раскрыть плохо защищённые данные — это выгодно атакующему.",
+      "en": "Defense-in-depth uses multiple security layers at the network edge, inside the network and on endpoints: edge router (first line), firewall (second line, stateful filtering), internal router (final filtering), plus IPS, AMP, content security and NAC. The security onion analogy means peeling layers one by one; the security artichoke, caused by borderless networks, means attackers only need to remove certain leaves.",
+      "terms": [["Defense-in-depth", "эшелонированная защита"], ["Edge router", "пограничный маршрутизатор — первая линия"], ["Security artichoke", "модель для borderless сетей: снимают отдельные листья"]]
+    },
+    {
+      "h_ru": "Стратегии defense-in-depth",
+      "h_en": "Defense in Depth Strategies",
+      "ru": "- **Layering** — несколько разных слоёв защиты, создающих общий барьер.\n- **Limiting** — ограничение доступа: каждому пользователю ровно тот уровень доступа, который нужен для работы.\n- **Diversity** — слои должны быть **разными**, чтобы техника, пробившая один слой, не сработала на остальных (например, firewall двух разных вендоров).\n- **Obscurity** — не раскрывать информацию, по которой можно узнать ОС сервера, тип оборудования или ПО (например, скрыть баннеры версий).\n- **Simplicity** — сложность ≠ безопасность; слишком сложные процедуры приводят к ошибкам настройки.",
+      "en": "Defense-in-depth strategies: layering (multiple defenses working together), limiting (users get only the access they need), diversity (different layers so one technique does not defeat all), obscurity (do not reveal OS, equipment or software details) and simplicity (complexity does not guarantee security).",
+      "terms": [["Layering", "многослойность"], ["Limiting", "ограничение доступа"], ["Diversity", "разнообразие защитных средств"], ["Obscurity", "скрытие информации о системе"], ["Simplicity", "простота"]]
+    },
+    {
+      "h_ru": "Управление конфигурациями",
+      "h_en": "Configuration Management",
+      "ru": "**Configuration management** — идентификация, контроль и аудит внедрения и любых изменений относительно **baseline** системы. **Baseline configuration** — все настройки, служащие шаблоном для однотипных систем.\nДокументируют: схемы сети, кабельные диаграммы, спецификации конфигурации приложений, **соглашения об именовании** компьютеров, **IP-схему**.\nДля безопасной ОС: харденинг, настройка логов и аудита, **смена дефолтных имён учёток и паролей**, политики учётных записей, контроль доступа на уровне файлов.",
+      "en": "Configuration management identifies, controls and audits the implementation of, and changes to, a system's established baseline. Documentation includes network maps, cabling diagrams, application configuration specifications, naming conventions and an IP schema. A secure OS uses logging and auditing, changed default account names and passwords, account policies and file-level access control.",
+      "terms": [["Configuration management", "управление конфигурациями"], ["Baseline configuration", "эталонная конфигурация-шаблон"], ["IP schema", "схема учёта IP-адресов"]]
+    },
+    {
+      "h_ru": "Логи и анализаторы протоколов",
+      "h_en": "Log Files, OS and Application Security Logs, Protocol Analyzers",
+      "ru": "**Log** записывает события по мере их возникновения; запись (log entry) содержит всю информацию о конкретном событии. Процесс **log management** определяет процедуры: **generating, transmitting, storing, analyzing, disposing** логов.\n- **OS logs** — события ОС: запросы клиентов и ответы серверов (например, успешные аутентификации), статистика использования (число и объём транзакций).\n- **Application security logs** — от сетевого/системного security-ПО; полезны для аудита, выявления трендов и долгосрочных проблем, а также как **доказательство соответствия законам**.\n**Protocol (packet) analyzers / sniffers** перехватывают и логируют трафик (проводной и беспроводной). Функции: traffic logging, анализ сетевых проблем, обнаружение злоупотреблений сетью, обнаружение попыток вторжения, **изоляция скомпрометированных систем**.",
+      "en": "A log records events as they occur. Log management defines procedures for generating, transmitting, storing, analyzing and disposing of log data. OS logs capture system events; application security logs support auditing, trend analysis and proof of regulatory compliance. Packet analyzers capture and log traffic for traffic logging, problem analysis, misuse and intrusion detection, and isolation of exploited systems.",
+      "terms": [["Log management", "управление журналами"], ["Packet sniffer", "перехватчик пакетов"], ["Compliance", "соответствие требованиям законов"]]
+    },
+    {
+      "h_ru": "Бизнес-политики и политика безопасности",
+      "h_en": "Business Policies and Security Policy",
+      "ru": "**Business policies** задают нормы поведения бизнеса и сотрудников; нарушение этой «базовой линии» в сети может означать инцидент.\n- **Company policies** — правила поведения и обязанности работников и работодателя;\n- **Employee policies** — создаёт **HR**: зарплата, график выплат, льготы, рабочее время, отпуска; дают подписать новым сотрудникам;\n- **Security policies** — цели безопасности, правила для пользователей и админов, системные требования.\nSecurity policy: показывает приверженность безопасности, задаёт ожидаемое поведение, обеспечивает единообразие, определяет юридические последствия, даёт поддержку руководства, служит **baseline для аудита соответствия**.\nСостав: identification and authentication, password, **AUP**, remote access, network maintenance, incident handling.",
+      "en": "Business policies set standards of correct behavior. Company policies cover conduct and responsibilities; employee policies are maintained by HR (salary, benefits, schedules); security policies define security objectives, rules of behavior and system requirements. A security policy includes identification and authentication, password, acceptable use, remote access, network maintenance and incident handling components.",
+      "terms": [["Company policy", "корпоративные правила поведения"], ["Employee policy", "кадровая политика (HR)"], ["Remote access policy", "политика удалённого доступа"]]
+    },
+    {
+      "h_ru": "BYOD-политики и соответствие требованиям",
+      "h_en": "BYOD Policies; Regulatory and Standards Compliance",
+      "ru": "**BYOD** — сотрудники используют свои устройства для доступа к ресурсам компании: плюсы — продуктивность, экономия, мобильность, привлекательность для найма.\nBYOD-политика определяет: цели программы, кто может приносить устройства, какие устройства поддерживаются, уровень доступа, права службы безопасности на устройстве, применимые регуляции, меры при компрометации устройства.\nЛучшие практики: уникальные пароли, ручное управление Wi-Fi/Bluetooth (выключать, когда не нужны), обновления, бэкап, **Find my Device** с удалённым стиранием, антивирус, **MDM** (централизованные настройки безопасности на всех устройствах).\n**Compliance**: внешние законы и нормы определяют, за что отвечает организация и какая ответственность при нарушении; набор требований зависит от типа организации и данных.",
+      "en": "A BYOD policy specifies program goals, eligible employees and devices, access levels, security staff rights on the device, applicable regulations and safeguards if a device is compromised. Best practices: unique passwords, manual control of wireless connectivity, updates, backups, Find my Device with remote wipe, antivirus and Mobile Device Management (MDM). Compliance regulations depend on the organization type and the data it handles.",
+      "terms": [["BYOD", "использование личных устройств на работе"], ["MDM", "централизованное управление мобильными устройствами"], ["Compliance regulations", "нормативные требования"]]
+    }
+  ],
+  "tables": [
+    {"title": "Defense-in-depth strategies", "head": ["Strategy", "Idea"], "rows": [
+      ["Layering", "multiple defenses work together as one barrier"],
+      ["Limiting", "users get only the access needed for their job"],
+      ["Diversity", "layers differ so one technique cannot defeat all"],
+      ["Obscurity", "hide OS, equipment and software details"],
+      ["Simplicity", "complexity does not guarantee security"]
+    ]},
+    {"title": "Asset lifecycle", "head": ["Stage", "Key action"], "rows": [
+      ["Procurement", "purchase based on justified need, add to inventory"],
+      ["Deployment", "inspect, test, tag/barcode, move to in-use"],
+      ["Utilization", "longest stage: monitoring, patches, licenses, audits"],
+      ["Maintenance", "extend productive life, modify or upgrade"],
+      ["Disposal", "wipe all data, dispose hazardous parts properly"]
+    ]}
+  ],
+  "labs": [
+    {"name": "11.3.5 Lab — Document Enterprise Cybersecurity Issues",
+     "ru": "В лабе по сценарию учебной компании мы инвентаризировали её активы по четырём типам (информационные, программные, физические, сетевые), для каждого актива перечислили угрозы и предложили меры снижения риска. Разобрали разницу: уязвимость — слабость актива, угроза — действие или событие, которое эту слабость эксплуатирует. Вывод: классификация активов упорядочивает анализ, многие угрозы закрываются одними и теми же мерами (обновления, VPN), а единственного универсального решения нет.",
+     "cmds": []}
+  ],
+  "traps": [
+    "Edge router — первая линия обороны, firewall — вторая, internal router — финальная фильтрация.",
+    "Security onion — снимают слои по очереди; security artichoke — borderless сети, достаточно оторвать отдельные листья.",
+    "Diversity (разные средства защиты) не путать с layering (просто много слоёв).",
+    "Utilization — самая долгая стадия жизненного цикла; при disposal обязательно стирать данные.",
+    "Employee policies — создаёт HR (зарплата, отпуска); security policies — правила безопасности.",
+    "Критерии классификации: confidentiality, value, time, access rights, destruction."
+  ],
+  "questions": [
+    {"type": "mc", "q": "A company deploys firewalls from two different vendors so that a technique used to penetrate one layer will not work on the next. Which defense-in-depth strategy is this?",
+     "options": ["layering", "limiting", "diversity", "obscurity"], "answer": 2,
+     "explain_ru": "Diversity — слои должны быть разными, чтобы одна и та же техника не пробила все. Layering — просто несколько слоёв, limiting — ограничение доступа, obscurity — скрытие информации.",
+     "keywords": [["diversity", "разнообразие средств защиты"], ["layering", "многослойность"]]},
+    {"type": "mc", "q": "An administrator configures web servers so that their banners no longer reveal the operating system and software version. Which defense-in-depth strategy is being applied?",
+     "options": ["obscurity", "simplicity", "limiting", "layering"], "answer": 0,
+     "explain_ru": "Obscurity — не раскрывать злоумышленникам данные об ОС, оборудовании и ПО. Simplicity — избегать излишней сложности, limiting — минимальный доступ.",
+     "keywords": [["obscurity", "скрытие информации о системе"], ["banner", "строка с версией сервиса"]]},
+    {"type": "mc", "q": "Which analogy describes defense-in-depth in borderless networks, where threat actors only need to remove certain parts of the defenses to reach sensitive data?",
+     "options": ["security onion", "security artichoke", "layering", "configuration baseline"], "answer": 1,
+     "explain_ru": "Security artichoke — в borderless сетях атакующему не нужно снимать все слои, достаточно оторвать отдельные «листья». Security onion — снимаются все слои по очереди.",
+     "keywords": [["security artichoke", "модель «артишока»"], ["borderless network", "сеть без чёткой границы"]]},
+    {"type": "mc", "q": "A bank employee discovers a flaw in the e-banking system and uses it to mount an attack. Which threat from the e-banking threat identification list does this describe?",
+     "options": ["internal system compromise", "insider attack on the system", "data input errors", "stolen customer data"], "answer": 1,
+     "explain_ru": "Сотрудник банка, нашедший дыру, — insider attack. Internal system compromise — проникновение во внутреннюю систему через открытые e-banking серверы извне, data input errors — ошибки ввода.",
+     "keywords": [["insider attack", "атака изнутри"], ["threat identification", "выявление угроз"]]},
+    {"type": "mc", "q": "In a defense-in-depth topology, which device is the first line of defense and passes all connections intended for the internal LAN to the firewall?",
+     "options": ["firewall", "internal router", "edge router", "IPS"], "answer": 2,
+     "explain_ru": "Edge router — первая линия обороны с правилами permit/deny, передаёт трафик для LAN на firewall. Firewall — вторая линия, internal router — финальная фильтрация.",
+     "keywords": [["edge router", "пограничный маршрутизатор"], ["first line of defense", "первая линия обороны"]]},
+    {"type": "mc", "q": "An IT team maintains network maps, standard naming conventions and an IP schema, and audits every change made to the established baseline of its systems. Which process is this?",
+     "options": ["asset classification", "configuration management", "log management", "incident handling"], "answer": 1,
+     "explain_ru": "Configuration management — идентификация, контроль и аудит изменений относительно baseline; документируются схемы сети, именование, IP-схема. Log management — работа с журналами.",
+     "keywords": [["configuration management", "управление конфигурациями"], ["baseline", "эталонная конфигурация"]]},
+    {"type": "mc", "q": "Which type of business policy is created by human resources staff and identifies salary, pay schedule, benefits and vacations?",
+     "options": ["company policies", "security policies", "employee policies", "acceptable use policy"], "answer": 2,
+     "explain_ru": "Employee policies создаёт HR: зарплата, выплаты, льготы, график, отпуска. Company policies — правила поведения и обязанности, security policies — цели и правила безопасности.",
+     "keywords": [["employee policies", "кадровые политики"], ["human resources", "отдел кадров"]]},
+    {"type": "mc", "q": "A company allows BYOD and wants IT to enforce security settings and software configurations on every device that connects to the corporate network. What should be used?",
+     "options": ["Find my Device", "an acceptable use policy", "antivirus software", "Mobile Device Management (MDM)"], "answer": 3,
+     "explain_ru": "MDM позволяет IT централизованно применять настройки безопасности и конфигурации ПО на всех подключаемых устройствах. Find my Device — поиск и стирание, AUP — документ, антивирус — защита от малвари.",
+     "keywords": [["MDM", "управление мобильными устройствами"], ["BYOD", "личные устройства сотрудников"]]},
+    {"type": "multi", "q": "Which three functions are performed by packet analyzers? (Choose three.)",
+     "options": ["traffic logging", "detection of network intrusion attempts", "encrypting traffic between sites", "isolation of exploited systems", "assigning IP addresses to hosts", "classifying assets by value"], "answer": [0, 1, 3],
+     "explain_ru": "Packet analyzers: traffic logging, анализ сетевых проблем, обнаружение злоупотреблений и попыток вторжения, изоляция скомпрометированных систем. Шифрованием и раздачей IP они не занимаются.",
+     "keywords": [["packet analyzer", "анализатор пакетов"], ["isolation of exploited systems", "изоляция скомпрометированных систем"]]},
+    {"type": "multi", "q": "Which two are criteria used to classify assets? (Choose two.)",
+     "options": ["procurement", "value", "layering", "time", "obscurity"], "answer": [1, 3],
+     "explain_ru": "Критерии классификации (шаг 3): confidentiality, value, time, access rights, destruction. Procurement — стадия жизненного цикла, layering и obscurity — стратегии defense-in-depth.",
+     "keywords": [["classification criteria", "критерии классификации"], ["value", "ценность"]]},
+    {"type": "match", "q": "Match the asset lifecycle stage to its description.",
+     "pairs": [["Procurement", "the asset is purchased and added to inventory"], ["Deployment", "the asset is inspected, tested and tagged before use"], ["Utilization", "the longest stage with patches, upgrades and compliance audits"], ["Maintenance", "the asset is modified or upgraded to extend its life"], ["Disposal", "all data is wiped and parts are discarded safely"]],
+     "explain_ru": "Procurement — покупка; deployment — проверка и маркировка; utilization — эксплуатация (самая долгая); maintenance — продление жизни; disposal — стирание данных и утилизация.",
+     "keywords": [["asset lifecycle", "жизненный цикл актива"], ["disposal", "списание"]]},
+    {"type": "match", "q": "Match the security policy component to its purpose.",
+     "pairs": [["Identification and authentication policy", "specifies who can access network resources and how identity is verified"], ["Password policy", "ensures passwords meet minimum requirements and are changed regularly"], ["Acceptable use policy", "identifies network applications and uses acceptable to the organization"], ["Remote access policy", "identifies how remote users can access the network"], ["Incident handling procedures", "describe how security incidents are handled"]],
+     "explain_ru": "Identification and authentication — кто и как подтверждает личность; password — требования к паролям; AUP — допустимое использование; remote access — удалённый доступ; incident handling — обработка инцидентов.",
+     "keywords": [["AUP", "политика допустимого использования"], ["incident handling", "обработка инцидентов"]]}
+  ]
+}

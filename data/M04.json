@@ -1,0 +1,707 @@
+{
+ "id": "M04",
+ "att": 1,
+ "title_en": "Attacking What We Do",
+ "title_ru": "Атаки на сервисы, которыми мы пользуемся",
+ "summary_ru": "Уязвимости IP-сервисов (ARP, DNS, DHCP) и корпоративных сервисов (HTTP, email, базы данных, XSS), а также меры защиты: лучшие практики, борьба с malware, 4 фазы реагирования на червя, защита от разведки, атак доступа и DoS. Часто спрашивают про gratuitous ARP, DNS tunneling, DHCP spoofing и фазы worm mitigation.",
+ "theory": [
+  {
+   "h_ru": "Уязвимости ARP и ARP cache poisoning",
+   "h_en": "ARP Vulnerabilities and ARP Cache Poisoning",
+   "ru": "ARP: хост шлёт **широковещательный ARP Request** «у кого IP X?», владелец отвечает **ARP Reply** со своим MAC.\nПроблема: любой может отправить **gratuitous ARP** — **непрошеный ARP Reply**, и остальные хосты запишут его в свои ARP-таблицы. То есть **кто угодно может заявить, что владеет любым IP/MAC**.\n**ARP cache poisoning**: атакующий связывает **свой MAC с IP default gateway** в ARP-кэше хостов → весь трафик наружу идёт через него → **MitM**.\n- **Passive ARP poisoning** — атакующий только **крадёт** информацию.\n- **Active ARP poisoning** — **меняет** данные в пути или внедряет вредоносные.",
+   "en": "A gratuitous ARP is an unsolicited ARP Reply that any host can send; other hosts store its IP-to-MAC mapping. Threat actors poison ARP caches to associate their MAC address with the default gateway's IP, creating a MitM position. Passive ARP poisoning steals information; active ARP poisoning modifies data in transit or injects malicious data.",
+   "terms": [
+    [
+     "Gratuitous ARP",
+     "непрошеный ARP-ответ"
+    ],
+    [
+     "ARP cache poisoning",
+     "отравление ARP-кэша"
+    ],
+    [
+     "Passive poisoning",
+     "пассивное — только кража данных"
+    ],
+    [
+     "Active poisoning",
+     "активное — изменение данных"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Атаки на DNS и скрытные DNS-техники",
+   "h_en": "DNS Attacks and DNS Stealth Techniques",
+   "ru": "**DNS open resolver** отвечает на запросы клиентов **вне своего домена** — и поэтому уязвим:\n- **DNS cache poisoning** — резолверу подсовывают ложные записи (RR), пользователей ведут на вредоносные сайты.\n- **DNS amplification and reflection** — запросы на open resolver с IP жертвы в source → ответы заваливают жертву и скрывают настоящий источник.\n- **DNS resource utilization** — DoS, съедающий ресурсы резолвера (может потребоваться перезагрузка).\nStealth-техники:\n- **Fast Flux** — IP-адреса DNS вредоносного сайта меняются каждые несколько минут через сеть заражённых хостов (любимо ботнетами).\n- **Double IP Flux** — меняются и записи IP, **и authoritative name server**.\n- **DGA (Domain Generation Algorithms)** — malware генерирует случайные домены для связи с **C&C** серверами.\n- **Domain shadowing** — по украденным учёткам владельца домена тихо создают много **поддоменов**, ведущих на вредоносные серверы.",
+   "en": "A DNS open resolver answers queries from clients outside its administrative domain. DNS cache poisoning sends falsified resource records to redirect users. DNS amplification and reflection uses open resolvers to increase attack volume and hide the source. Fast Flux rapidly changes IP addresses; Double IP Flux also changes the authoritative name server. DGAs randomly generate domain names to reach C&C servers.",
+   "terms": [
+    [
+     "Open resolver",
+     "открытый DNS-резолвер"
+    ],
+    [
+     "Fast Flux",
+     "быстрая смена IP-адресов"
+    ],
+    [
+     "DGA",
+     "алгоритм генерации доменов"
+    ],
+    [
+     "Domain shadowing",
+     "теневые поддомены"
+    ],
+    [
+     "C&C",
+     "сервер управления ботнетом"
+    ]
+   ]
+  },
+  {
+   "h_ru": "DNS tunneling",
+   "h_en": "DNS Tunneling",
+   "ru": "Ботнеты используют DNS, чтобы прятать команды и **выносить данные** (exfiltration) — DNS-трафик обычно не блокируется.\nКак работает (через TXT-записи):\n1. Данные режутся на закодированные куски.\n2. Каждый кусок кладётся в **метку поддомена** DNS-запроса.\n3. Локальный DNS не знает ответа → запрос уходит к рекурсивным DNS провайдера → к **authoritative name server атакующего**.\n4. Сервер атакующего отвечает закодированными командами, malware собирает куски и выполняет.\nЗащита: **фильтр, инспектирующий DNS-трафик**; смотреть на **необычно длинные запросы** и подозрительные домены; решения типа **Cisco Umbrella**; домены **Dynamic DNS** считать крайне подозрительными.",
+   "en": "DNS tunneling hides data or commands inside DNS queries, splitting data into encoded chunks placed in subdomain labels sent to the attacker's authoritative name server. To stop it, use a filter that inspects DNS traffic and watch for queries that are longer than average or have suspicious domain names. Cisco Umbrella blocks much DNS tunneling traffic.",
+   "terms": [
+    [
+     "DNS tunneling",
+     "туннелирование данных внутри DNS"
+    ],
+    [
+     "Exfiltration",
+     "вывод данных наружу"
+    ],
+    [
+     "Cisco Umbrella",
+     "облачная DNS-защита Cisco"
+    ],
+    [
+     "Dynamic DNS",
+     "динамический DNS — подозрителен"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Атаки на DHCP (DHCP spoofing)",
+   "h_en": "DHCP Attacks",
+   "ru": "**DHCP spoofing**: в сеть подключают **rogue DHCP server**, который раздаёт ложные параметры:\n- **Wrong default gateway** — шлюз = хост атакующего → **MitM** (может остаться незамеченным).\n- **Wrong DNS server** — DNS атакующего → пользователь попадает на вредоносный сайт.\n- **Wrong IP address** — неверный IP/шлюз → **DoS** клиента.\nШаги (DORA): 1) клиент шлёт broadcast **DHCP Discover**; 2) оба сервера шлют **Offer**, клиент берёт **первый** пришедший; 3) клиент шлёт broadcast **Request**, принимая параметры rogue-сервера; 4) rogue-сервер шлёт **ACK**, легитимный замолкает.",
+   "en": "A DHCP spoofing attack occurs when a rogue DHCP server provides false IP configuration to legitimate clients. A wrong default gateway enables MitM, a wrong DNS server points users to malicious sites, and a wrong IP address causes DoS. The client accepts the first offer it receives.",
+   "terms": [
+    [
+     "Rogue DHCP server",
+     "поддельный DHCP-сервер"
+    ],
+    [
+     "DHCP spoofing",
+     "подмена DHCP"
+    ],
+    [
+     "DHCP Discover/Offer/Request/ACK",
+     "этапы получения адреса (DORA)"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Веб-атаки: HTTP, коды ответов, iFrame, 302 cushioning",
+   "h_en": "HTTP and HTTPS, Common HTTP Exploits",
+   "ru": "Типичный ход веб-атаки: жертва заходит на **скомпрометированный сайт** → её перенаправляют (часто через цепочку серверов) → **exploit kit** сканирует ПО жертвы (ОС, Java, Flash) → скачивает код под найденную уязвимость → компьютер скачивает **payload** → malware запускается.\nКоды HTTP в логах сервера: **1xx** informational, **2xx** success, **3xx** redirection, **4xx** client error, **5xx** server error.\n- **Malicious iFrame** — HTML-элемент, загружающий страницу из другого источника; атакующий вставляет его на взломанный сайт, чтобы доставить exploit kit, спам, malware.\n- **HTTP 302 cushioning** — цепочка редиректов кодом **302 Found**, пока браузер не дойдёт до страницы с эксплойтом; трудно обнаружить, т.к. легитимных редиректов много.\n- **Domain shadowing** — по украденным логинам регистратора создают поддомены. Типичная последовательность: взлом сайта → 302 cushioning → domain shadowing → **landing page exploit kit** → загрузка malware.",
+   "en": "In a typical web attack, a compromised page redirects the victim to a site where an exploit kit scans the victim's software for vulnerabilities and then downloads a malware payload. HTTP status codes: 1xx informational, 2xx success, 3xx redirection, 4xx client error, 5xx server error. Malicious iFrames load content from another source. HTTP 302 cushioning uses repeated 302 Found redirects to lead the browser to the exploit.",
+   "terms": [
+    [
+     "Exploit kit",
+     "набор эксплойтов, сканирующий ПО жертвы"
+    ],
+    [
+     "iFrame",
+     "встроенный фрейм HTML"
+    ],
+    [
+     "302 cushioning",
+     "цепочка редиректов 302"
+    ],
+    [
+     "Payload",
+     "полезная (вредоносная) нагрузка"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Угрозы электронной почты",
+   "h_en": "Email Threats",
+   "ru": "HTML-письма открывают с множества устройств вне корпоративного firewall — поверхность атаки растёт.\n- **Attachment-based attacks** — вредоносное содержимое в «рабочих» файлах (например, «письмо от IT-отдела»).\n- **Email spoofing** — подделанный адрес отправителя, чтобы выманить деньги/данные.\n- **Spam email** — нежелательная реклама или вредоносные файлы.\n- **Open mail relay server** — неправильно настроенный SMTP-сервер, который пересылает почту от кого угодно → массовая рассылка спама/malware.\n- **Homoglyphs** — похожие символы (латинская «а» и кириллическая «а», rn вместо m) в адресах и ссылках.\nЗащита: обновлять SMTP-ПО, специальное устройство **Cisco Email Security Appliance** (спам, фишинг, malware), обучать пользователей.",
+   "en": "Email threats include attachment-based attacks, email spoofing with a forged sender address, spam, open mail relay servers misconfigured to send large volumes of spam, and homoglyphs that look identical to legitimate characters. Keep SMTP software patched and use an email security appliance such as the Cisco Email Security Appliance.",
+   "terms": [
+    [
+     "Email spoofing",
+     "подделка адреса отправителя"
+    ],
+    [
+     "Open mail relay",
+     "открытый почтовый ретранслятор"
+    ],
+    [
+     "Homoglyph",
+     "визуально похожий символ"
+    ],
+    [
+     "ESA",
+     "Cisco Email Security Appliance"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Базы данных и клиентские скрипты: SQL injection, XSS",
+   "h_en": "Web-Exposed Databases and Client-Side Scripting",
+   "ru": "Веб-приложения обычно работают с реляционной БД.\n- **Code injection** — выполнение команд в ОС веб-сервера через уязвимое приложение.\n- **SQL injection** — одна из самых частых атак на БД: вредные SQL-запросы для кражи данных. Аналитик должен распознавать подозрительные запросы, понять, под каким **user ID** вошёл атакующий и к чему ещё получил доступ.\n**XSS** — в страницы, выполняемые **на стороне клиента** (в браузере), внедряют вредный скрипт.\n- **Stored (persistent)** — хранится на сервере, заражает **всех посетителей** страницы.\n- **Reflected (non-persistent)** — скрипт в **ссылке**, нужно по ней кликнуть.\nЗащита от XSS: обучение разработчиков, **IPS**, **web proxy**, **Cisco Umbrella**, обучение пользователей распознавать фишинг.",
+   "en": "SQL injection is one of the most common database attacks; threat actors craft malicious queries to obtain sensitive data. XSS injects malicious scripts into web pages executed client-side in the browser. Stored (persistent) XSS is saved on the server and affects every visitor; reflected (non-persistent) XSS requires the victim to click a malicious link.",
+   "terms": [
+    [
+     "Stored XSS",
+     "хранимый XSS — для всех посетителей"
+    ],
+    [
+     "Reflected XSS",
+     "отражённый XSS — через ссылку"
+    ],
+    [
+     "Code injection",
+     "внедрение команд ОС"
+    ],
+    [
+     "SQL injection",
+     "SQL-инъекция"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Лучшие практики защиты сети и борьба с malware",
+   "h_en": "Defending the Network and Mitigating Malware",
+   "ru": "Best practices:\n- письменная **security policy**;\n- обучение сотрудников против социальной инженерии, проверка личности по телефону/почте/лично;\n- контроль физического доступа;\n- сильные пароли, частая смена;\n- шифрование и защита паролем чувствительных данных;\n- firewall, IPS, VPN, антивирус, контент-фильтрация;\n- **бэкапы и их регулярная проверка**;\n- **отключение ненужных сервисов и портов**;\n- патчи (еженедельно или ежедневно) — против **buffer overflow** и **privilege escalation**;\n- регулярные **security audits**.\nMalware: **антивирус** — основное средство против вирусов и троянов, но он **не мешает вирусу попасть в сеть**. Поэтому ещё нужны устройства на периметре, удаляющие известные malware по IOC.",
+   "en": "Best practices include a written security policy, employee education, physical access control, strong passwords, encryption, security devices (firewall, IPS, VPN, antivirus), tested backups, shutting down unnecessary services and ports, timely patching, and security audits. Antivirus software is the primary means of mitigating virus and Trojan horse attacks but does not prevent viruses from entering the network.",
+   "terms": [
+    [
+     "Security policy",
+     "политика безопасности"
+    ],
+    [
+     "Security audit",
+     "аудит безопасности"
+    ],
+    [
+     "Patch",
+     "обновление-исправление"
+    ],
+    [
+     "Antivirus",
+     "антивирус — основная защита от вирусов и троянов"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Четыре фазы реагирования на червя",
+   "h_en": "Mitigating Worms",
+   "ru": "Черви больше «сетевые», чем вирусы. Реагирование — 4 фазы (запомни порядок **C-I-Q-T**):\n1. **Containment (сдерживание)** — ограничить распространение уже поражёнными участками: **сегментация** сети, входящие и исходящие **ACL** на роутерах и firewall.\n2. **Inoculation (прививка)** — параллельно или после: **патчить все незаражённые** системы, лишая червя целей.\n3. **Quarantine (карантин)** — найти заражённые машины внутри сдержанных зон и отключить/заблокировать/убрать их.\n4. **Treatment (лечение)** — дезинфекция: убить процесс червя, удалить изменённые файлы и настройки, закрыть уязвимость; в тяжёлых случаях — переустановить систему.",
+   "en": "Worm response has four phases. Containment limits the spread using segmentation and ACLs. Inoculation patches all uninfected systems. Quarantine identifies and isolates infected machines. Treatment actively disinfects infected systems, which may include reinstalling the system.",
+   "terms": [
+    [
+     "Containment",
+     "сдерживание — ACL, сегментация"
+    ],
+    [
+     "Inoculation",
+     "прививка — патчи незаражённым"
+    ],
+    [
+     "Quarantine",
+     "карантин — изоляция заражённых"
+    ],
+    [
+     "Treatment",
+     "лечение — очистка заражённых"
+    ]
+   ]
+  },
+  {
+   "h_ru": "Защита от разведки, атак доступа и DoS",
+   "h_en": "Mitigating Reconnaissance, Access and DoS Attacks",
+   "ru": "**Reconnaissance** — обычно предшествует другим атакам. Защита: аутентификация, **шифрование** (делает sniffer бесполезным), **anti-sniffer tools** (замечают изменение времени ответа хостов), **коммутируемая инфраструктура**, firewall и IPS (Cisco ASA, ISR). **Port scanning предотвратить невозможно**, можно только ограничить. **Ping sweeps** можно остановить, отключив ICMP echo/echo-reply на edge-роутерах (но теряется диагностика).\n**Access attacks** (подбор пароля, brute-force, словарь): сильные пароли (≥8 символов, разные регистры, цифры, спецсимволы), **блокировка учётки после N неудачных попыток**, **principle of minimum trust**, криптография, хешированная аутентификация, **MFA**, патчи. Обнаружение — по логам, загрузке канала и процессов.\n**DoS**: постоянно работающий софт мониторинга утилизации сети; anti-spoofing технологии Cisco: **port security, DHCP snooping, IP Source Guard, Dynamic ARP Inspection (DAI), ACL**.",
+   "en": "Reconnaissance can be mitigated with authentication, encryption, anti-sniffer tools, a switched infrastructure, and firewalls/IPS. Port scanning cannot be prevented, only limited. Ping sweeps can be stopped by disabling ICMP echo and echo-reply on edge routers. Access attacks are mitigated with strong passwords, account lockout, the principle of minimum trust, cryptography, and MFA. Anti-spoofing features include port security, DHCP snooping, IP Source Guard, DAI, and ACLs.",
+   "terms": [
+    [
+     "Anti-sniffer",
+     "средство обнаружения снифферов"
+    ],
+    [
+     "Principle of minimum trust",
+     "принцип минимального доверия"
+    ],
+    [
+     "MFA",
+     "многофакторная аутентификация"
+    ],
+    [
+     "DHCP snooping",
+     "защита от rogue DHCP"
+    ],
+    [
+     "DAI",
+     "Dynamic ARP Inspection — защита от ARP-спуфинга"
+    ]
+   ]
+  }
+ ],
+ "tables": [
+  {
+   "title": "DNS threats and stealth techniques",
+   "head": [
+    "Technique",
+    "Key idea"
+   ],
+   "rows": [
+    [
+     "DNS cache poisoning",
+     "spoofed resource records redirect users"
+    ],
+    [
+     "DNS amplification and reflection",
+     "open resolver replies flood the victim, hide source"
+    ],
+    [
+     "DNS resource utilization",
+     "DoS that exhausts resolver resources"
+    ],
+    [
+     "Fast Flux",
+     "IP addresses change every few minutes"
+    ],
+    [
+     "Double IP Flux",
+     "IPs AND authoritative name server change"
+    ],
+    [
+     "DGA",
+     "random domain names to reach C&C"
+    ],
+    [
+     "Domain shadowing",
+     "many subdomains via stolen domain credentials"
+    ],
+    [
+     "DNS tunneling",
+     "data/commands hidden in DNS queries (TXT)"
+    ]
+   ]
+  },
+  {
+   "title": "Worm mitigation phases",
+   "head": [
+    "Phase",
+    "Action"
+   ],
+   "rows": [
+    [
+     "1. Containment",
+     "limit spread: segmentation, inbound/outbound ACLs"
+    ],
+    [
+     "2. Inoculation",
+     "patch uninfected systems"
+    ],
+    [
+     "3. Quarantine",
+     "find and isolate infected machines"
+    ],
+    [
+     "4. Treatment",
+     "disinfect, remove files, patch, or reinstall"
+    ]
+   ]
+  },
+  {
+   "title": "HTTP status code classes",
+   "head": [
+    "Code",
+    "Meaning"
+   ],
+   "rows": [
+    [
+     "1xx",
+     "Informational"
+    ],
+    [
+     "2xx",
+     "Successful"
+    ],
+    [
+     "3xx",
+     "Redirection (302 Found used in cushioning)"
+    ],
+    [
+     "4xx",
+     "Client error"
+    ],
+    [
+     "5xx",
+     "Server error"
+    ]
+   ]
+  }
+ ],
+ "labs": [
+  {
+   "name": "4.1.7 Lab — Exploring DNS Traffic",
+   "ru": "В лабе очищали локальный DNS-кэш, делали запрос через nslookup и ловили DNS-запрос и ответ в Wireshark с фильтром dns. Разбирали уровни Ethernet II (MAC ПК и шлюза), IPv4 и UDP: клиент шлёт с динамического (ephemeral) порта на порт **53**, в ответе источник и получатель меняются местами. По флагам ответа видно, что сервер поддерживает рекурсию (Recursion available = 1). Вывод: без фильтра Wireshark показывает весь трафик, поэтому атакующий может использовать сниффер для пассивной разведки и кражи незашифрованных данных.",
+   "cmds": [
+    "ipconfig /flushdns",
+    "nslookup",
+    "ipconfig /all",
+    "Wireshark filter: udp.port == 53 / dns"
+   ]
+  },
+  {
+   "name": "4.2.6/4.2.7 Lab — Install a Virtual Machine on a Personal Computer",
+   "ru": "Импортировали и запустили учебную виртуальную машину (CSE-LABVM) в VirtualBox, проверили сетевой адрес в терминале и доступ в интернет через Firefox, попробовали сохранение состояния машины. Плюсы VM: изолированная среда для тестов и анализа malware, можно откатиться к снимку. Минусы: VM забирает ресурсы хоста (RAM, CPU, диск).",
+   "cmds": [
+    "ip address",
+    "VirtualBox: Save the machine state"
+   ]
+  },
+  {
+   "name": "4.2.8 Lab — Attacking a MySQL Database",
+   "ru": "В Wireshark открывали готовый .pcap с атакой SQL injection на MySQL и через Follow HTTP Stream восстанавливали действия атакующего: проверка уязвимости условием 1=1, получение версии БД и пользователя (version(), user()), перечисление таблиц через INFORMATION_SCHEMA и UNION SELECT, выгрузка логинов и хешей паролей из таблицы users. Хеш затем взламывали онлайн-сервисом (CrackStation). Вывод: защита — параметризованные запросы (prepared statements) и валидация ввода.",
+   "cmds": [
+    "Wireshark: Follow > HTTP Stream",
+    "1' OR 1=1 UNION SELECT ...",
+    "INFORMATION_SCHEMA",
+    "CrackStation"
+   ]
+  },
+  {
+   "name": "4.2.9 Lab — Reading Server Logs",
+   "ru": "Учились читать логи в Linux. cat выводит файл целиком (начало большого файла теряется), more — постранично только вперёд, less — вперёд и назад, tail — последние 10 строк, tail -f — следить за логом в реальном времени. Смотрели syslog через sudo (доступ ограничен) и бинарный журнал systemd-journald через journalctl с опциями --utc, -b (текущая загрузка), -u nginx --since today.",
+   "cmds": [
+    "cat",
+    "more",
+    "less",
+    "tail",
+    "tail -f",
+    "sudo cat /var/log/syslog",
+    "journalctl",
+    "journalctl --utc",
+    "journalctl -b",
+    "journalctl -u nginx --since today"
+   ]
+  },
+  {
+   "name": "4.3.7 Lab — Recommend Threat Mitigation Measures",
+   "ru": "Разбирали два кейса реальных инцидентов (видеопродакшн-компания и магазин гитар): заражённые USB-флешки, раздаваемые на мероприятиях, непропатченное ПО, вывод данных через DNS tunneling, доступ через подрядчика (supply chain) и незашифрованная база. Предлагали меры: управление патчами, политика использования USB, инспекция DNS-трафика, сегментация сети, шифрование БД, контроль доступа подрядчиков и обучение сотрудников — то есть defense in depth.",
+   "cmds": []
+  }
+ ],
+ "traps": [
+  "Gratuitous ARP — это НЕПРОШЕНЫЙ ARP Reply (не Request).",
+  "Порядок фаз червя: Containment → Inoculation → Quarantine → Treatment. Inoculation = патчить НЕзаражённые; Treatment = лечить заражённые.",
+  "Fast Flux меняет только IP; Double IP Flux меняет ещё и authoritative name server.",
+  "Stored XSS живёт на сервере и бьёт всех посетителей; reflected XSS требует клика по ссылке.",
+  "Port scanning предотвратить нельзя, только ограничить firewall/IPS; ping sweep можно остановить, выключив ICMP echo на edge-роутерах.",
+  "Антивирус — основная защита от вирусов и троянов, но не мешает вирусу попасть в сеть; для червей нужны 4 фазы."
+ ],
+ "questions": [
+  {
+   "type": "mc",
+   "q": "A security analyst notices that hosts on a LAN segment now map the default gateway IP address to the MAC address of an unknown workstation. The workstation had been sending unsolicited ARP replies. Which attack is taking place?",
+   "options": [
+    "DHCP spoofing",
+    "DNS cache poisoning",
+    "ARP cache poisoning",
+    "MAC flooding"
+   ],
+   "answer": 2,
+   "explain_ru": "Непрошеные ARP Reply (gratuitous ARP), связывающие MAC атакующего с IP шлюза, — ARP cache poisoning, ведёт к MitM.",
+   "keywords": [
+    [
+     "gratuitous ARP",
+     "непрошеный ARP-ответ"
+    ],
+    [
+     "ARP cache poisoning",
+     "отравление ARP-кэша"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "Users report that they are redirected to malicious websites. The analyst finds that clients received an unknown DNS server address and a different default gateway from a device recently plugged into a switch port. What type of attack is this?",
+   "options": [
+    "DHCP spoofing",
+    "DNS tunneling",
+    "domain shadowing",
+    "TCP session hijacking"
+   ],
+   "answer": 0,
+   "explain_ru": "Rogue DHCP server раздаёт ложный шлюз и DNS — DHCP spoofing. Защита — DHCP snooping.",
+   "keywords": [
+    [
+     "rogue DHCP server",
+     "поддельный DHCP-сервер"
+    ],
+    [
+     "DHCP snooping",
+     "защита от rogue DHCP"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "An analyst detects many outbound DNS queries with unusually long, encoded subdomain labels going to an unknown authoritative name server. What is the most likely explanation?",
+   "options": [
+    "DNS amplification and reflection attack",
+    "Fast Flux",
+    "DNS resource utilization attack",
+    "DNS tunneling used for data exfiltration"
+   ],
+   "answer": 3,
+   "explain_ru": "Данные режутся на закодированные куски и прячутся в метках поддоменов DNS-запросов к серверу атакующего — DNS tunneling. Признак — необычно длинные запросы.",
+   "keywords": [
+    [
+     "DNS tunneling",
+     "туннелирование через DNS"
+    ],
+    [
+     "longer than average queries",
+     "подозрительно длинные запросы"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "Which DNS stealth technique rapidly changes both the hostname-to-IP mappings and the authoritative name server to make the source of an attack harder to identify?",
+   "options": [
+    "Fast Flux",
+    "Double IP Flux",
+    "Domain Generation Algorithms",
+    "DNS open resolver"
+   ],
+   "answer": 1,
+   "explain_ru": "Double IP Flux меняет и IP, и authoritative name server. Fast Flux меняет только IP-адреса, DGA генерирует случайные домены для C&C.",
+   "keywords": [
+    [
+     "Double IP Flux",
+     "двойной flux"
+    ],
+    [
+     "authoritative name server",
+     "авторитетный DNS-сервер"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "During a worm outbreak, network administrators apply vendor patches to all systems that have not yet been infected. Which phase of worm mitigation is this?",
+   "options": [
+    "containment",
+    "quarantine",
+    "inoculation",
+    "treatment"
+   ],
+   "answer": 2,
+   "explain_ru": "Патчинг незаражённых систем — inoculation (прививка). Containment — ограничение распространения ACL, quarantine — изоляция заражённых, treatment — лечение.",
+   "keywords": [
+    [
+     "inoculation",
+     "прививка — патчи незаражённым"
+    ],
+    [
+     "uninfected systems",
+     "незаражённые системы"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "A web server log shows a victim's browser being sent through a long chain of responses with status code 302 Found before landing on an exploit kit page. Which technique is being used?",
+   "options": [
+    "HTTP 302 cushioning",
+    "malicious iFrame",
+    "reflected XSS",
+    "open mail relay"
+   ],
+   "answer": 0,
+   "explain_ru": "Цепочка редиректов кодом 302 Found до страницы с эксплойтом — HTTP 302 cushioning. iFrame встраивает чужую страницу, XSS — скрипт в браузере.",
+   "keywords": [
+    [
+     "302 cushioning",
+     "цепочка редиректов 302"
+    ],
+    [
+     "exploit kit",
+     "набор эксплойтов"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "An attacker posts a malicious script in a forum comment, and every user who later views that forum page has the script executed in their browser. Which type of attack is this?",
+   "options": [
+    "reflected XSS",
+    "SQL injection",
+    "code injection",
+    "stored XSS"
+   ],
+   "answer": 3,
+   "explain_ru": "Скрипт сохранён на сервере и срабатывает у всех посетителей страницы — stored (persistent) XSS. Reflected требует клика по ссылке.",
+   "keywords": [
+    [
+     "stored XSS",
+     "хранимый XSS"
+    ],
+    [
+     "persistent",
+     "постоянный"
+    ]
+   ]
+  },
+  {
+   "type": "mc",
+   "q": "A company's misconfigured SMTP server is being used by outsiders to send large volumes of spam to unsuspecting users. Which email threat does this describe?",
+   "options": [
+    "homoglyphs",
+    "email spoofing",
+    "open mail relay server",
+    "attachment-based attack"
+   ],
+   "answer": 2,
+   "explain_ru": "Неправильно настроенный SMTP-сервер, через который чужие рассылают спам, — open mail relay. Homoglyphs — похожие символы, spoofing — поддельный отправитель.",
+   "keywords": [
+    [
+     "open mail relay",
+     "открытый почтовый ретранслятор"
+    ],
+    [
+     "SMTP",
+     "протокол отправки почты"
+    ]
+   ]
+  },
+  {
+   "type": "multi",
+   "q": "A network administrator wants to reduce the effectiveness of reconnaissance attacks. Which three methods are recommended? (Choose three.)",
+   "options": [
+    "Use encryption to make packet sniffer captures useless.",
+    "Implement a switched infrastructure.",
+    "Use anti-sniffer tools.",
+    "Enable gratuitous ARP on all hosts.",
+    "Configure DNS open resolvers.",
+    "Disable account lockout policies."
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Против разведки: аутентификация, шифрование, anti-sniffer tools, коммутируемая инфраструктура, firewall и IPS. Остальные варианты, наоборот, ослабляют защиту.",
+   "keywords": [
+    [
+     "anti-sniffer",
+     "обнаружение снифферов"
+    ],
+    [
+     "switched infrastructure",
+     "коммутируемая сеть"
+    ],
+    [
+     "encryption",
+     "шифрование"
+    ]
+   ]
+  },
+  {
+   "type": "multi",
+   "q": "Which two Cisco technologies are anti-spoofing features that help mitigate DoS attacks? (Choose two.)",
+   "options": [
+    "DHCP snooping",
+    "Fast Flux",
+    "Dynamic ARP Inspection",
+    "HTTP 302 cushioning",
+    "Domain Generation Algorithms"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explain_ru": "Anti-spoofing технологии Cisco: port security, DHCP snooping, IP Source Guard, Dynamic ARP Inspection (DAI), ACL. Fast Flux, 302 cushioning и DGA — техники атакующих.",
+   "keywords": [
+    [
+     "DHCP snooping",
+     "фильтрация DHCP"
+    ],
+    [
+     "DAI",
+     "Dynamic ARP Inspection"
+    ]
+   ]
+  },
+  {
+   "type": "match",
+   "q": "Match the worm mitigation phase to its action.",
+   "pairs": [
+    [
+     "containment",
+     "use segmentation and ACLs to limit the spread"
+    ],
+    [
+     "inoculation",
+     "patch all uninfected systems"
+    ],
+    [
+     "quarantine",
+     "identify and isolate infected machines"
+    ],
+    [
+     "treatment",
+     "actively disinfect or reinstall infected systems"
+    ]
+   ],
+   "explain_ru": "Порядок C-I-Q-T: containment — сдержать (ACL), inoculation — пропатчить здоровых, quarantine — изолировать больных, treatment — вылечить.",
+   "keywords": [
+    [
+     "containment",
+     "сдерживание"
+    ],
+    [
+     "treatment",
+     "лечение"
+    ]
+   ]
+  },
+  {
+   "type": "match",
+   "q": "Match the information provided by a rogue DHCP server to its result.",
+   "pairs": [
+    [
+     "wrong default gateway",
+     "man-in-the-middle attack"
+    ],
+    [
+     "wrong DNS server",
+     "user is directed to a malicious website"
+    ],
+    [
+     "wrong IP address",
+     "denial of service for the client"
+    ]
+   ],
+   "explain_ru": "Ложный шлюз → трафик идёт через атакующего (MitM); ложный DNS → вредоносный сайт; неверный IP → клиент не может работать (DoS).",
+   "keywords": [
+    [
+     "rogue DHCP",
+     "поддельный DHCP"
+    ],
+    [
+     "default gateway",
+     "шлюз по умолчанию"
+    ]
+   ]
+  }
+ ]
+}

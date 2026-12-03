@@ -1,0 +1,15 @@
+{
+  "name": "CyberOps Trainer — Cybersecurity Essentials",
+  "short_name": "CyberOps",
+  "description": "Конспекты, тесты и симулятор экзамена Cisco Cybersecurity Essentials 3.0. Работает оффлайн.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07100c",
+  "theme_color": "#07100c",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}
